@@ -13,13 +13,13 @@ Personal allow rules sync with the same TTL presets as blocks and win over any b
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Silent reject stays the default block. Multi-user self-host. |
-| [[../foam/decisions/ADR-002-default-list-sources\|ADR-002]] | Do not vendor Saracroche or other third-party dumps. |
-| [[../foam/decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose, minSdk 29, `CallScreeningService`. |
-| [[../foam/decisions/ADR-005-auth-model\|ADR-005]] | Reveal is instance-admin only. |
-| [[../foam/decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Member stats and the default admin feed stay hash/prefix. |
-| [[../foam/decisions/ADR-007-block-ttl-model\|ADR-007]] | Allow rules use the same presets and server source of truth. |
-| [[../foam/decisions/ADR-010-caller-number-storage\|ADR-010]] | Store the clear normalized number; display SHA-256 hex; explicit admin reveal of one event. |
+| [[../decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Silent reject stays the default block. Multi-user self-host. |
+| [[../decisions/ADR-002-default-list-sources\|ADR-002]] | Do not vendor Saracroche or other third-party dumps. |
+| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose, minSdk 29, `CallScreeningService`. |
+| [[../decisions/ADR-005-auth-model\|ADR-005]] | Reveal is instance-admin only. |
+| [[../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Member stats and the default admin feed stay hash/prefix. |
+| [[../decisions/ADR-007-block-ttl-model\|ADR-007]] | Allow rules use the same presets and server source of truth. |
+| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | Store the clear normalized number; display SHA-256 hex; explicit admin reveal of one event. |
 
 Do not violate accepted ADRs without superseding them.
 

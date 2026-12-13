@@ -37,4 +37,4 @@ This supersedes ADR-001 § privacy (“not clear full numbers”) and ADR-006’
 - [feat(android): allow rules, local screening modes, and admin number reveal](https://github.com/chatondearu/nomorecallcenter/issues/28)
 - [[ADR-001-mvp-product-constraints|ADR-001]]
 - [[ADR-006-mvp-stats-surface|ADR-006]]
-- [[../../prd/PRD-28-android-allow-and-screening-modes|PRD-28]]
+- [[../prd/PRD-28-android-allow-and-screening-modes|PRD-28]]

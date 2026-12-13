@@ -47,8 +47,8 @@ The three surfaces work, but they do not yet look like the design brief. Admin l
 
 ## Related project memory
 
-- ADRs: [[../foam/decisions/ADR-009-design-system|ADR-009]], [[../foam/decisions/ADR-010-caller-number-storage|ADR-010]], [[../foam/decisions/ADR-003-android-client-stack|ADR-003]]
-- Brief: [`DESIGN.md`](../DESIGN.md)
+- ADRs: [[../decisions/ADR-009-design-system|ADR-009]], [[../decisions/ADR-010-caller-number-storage|ADR-010]], [[../decisions/ADR-003-android-client-stack|ADR-003]]
+- Brief: [`DESIGN.md`](../../DESIGN.md)
 - Behavior: [[PRD-28-android-allow-and-screening-modes|PRD-28]]
 
 ## Open questions

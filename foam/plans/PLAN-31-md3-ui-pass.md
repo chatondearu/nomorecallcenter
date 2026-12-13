@@ -13,9 +13,9 @@ Restyle admin, the public landing, and the Android app from `DESIGN.md` and ADR-
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-009-design-system\|ADR-009]] | MD3 tokens, Uno on web, Roboto Flex, Compose on Android. Stitch is reference only. |
-| [[../foam/decisions/ADR-010-caller-number-storage\|ADR-010]] | Server UI shows a hash. Reveal is an explicit admin action. The device journal may show the caller number. |
-| [[../foam/decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose, Material 3. |
+| [[../decisions/ADR-009-design-system\|ADR-009]] | MD3 tokens, Uno on web, Roboto Flex, Compose on Android. Stitch is reference only. |
+| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | Server UI shows a hash. Reveal is an explicit admin action. The device journal may show the caller number. |
+| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose, Material 3. |
 
 Do not violate accepted ADRs without superseding them.
 

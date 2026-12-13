@@ -13,10 +13,10 @@ Bring a developer machine from a fresh `main` checkout to a repeatable loop: API
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-004-backend-stack|ADR-004]] | API in `@nmcc/app`; admin separate process; Postgres + Drizzle |
-| [[../foam/decisions/ADR-005-auth-model|ADR-005]] | Better Auth; first user admin; invite-only after bootstrap |
-| [[../foam/decisions/ADR-008-distribution-channels|ADR-008]] | Call Screening role required before “protected”; Android sideload / debug release |
-| [[../foam/decisions/ADR-003-android-client-stack|ADR-003]] | minSdk 29; offline bundled list works without API |
+| [[../decisions/ADR-004-backend-stack|ADR-004]] | API in `@nmcc/app`; admin separate process; Postgres + Drizzle |
+| [[../decisions/ADR-005-auth-model|ADR-005]] | Better Auth; first user admin; invite-only after bootstrap |
+| [[../decisions/ADR-008-distribution-channels|ADR-008]] | Call Screening role required before “protected”; Android sideload / debug release |
+| [[../decisions/ADR-003-android-client-stack|ADR-003]] | minSdk 29; offline bundled list works without API |
 
 ## Scope
 
@@ -79,8 +79,8 @@ Tracer bullets — finish each slice before the next.
 
 ## Verification
 
-- [x] Contributor docs: [doc/local-development.md](../doc/local-development.md) (+ README / `.env.example` cross-links)
-- [x] Web design loop: [design/README.md](../design/README.md), `pnpm dev:design`, Playwright captures
-- [x] Android emulator eyes — `NMCC_DESIGN_ROUTE` intent, `android:design:capture`, [android-emulator.md](../design/android-emulator.md)
+- [x] Contributor docs: [doc/local-development.md](../../doc/local-development.md) (+ README / `.env.example` cross-links)
+- [x] Web design loop: [design/README.md](../../design/README.md), `pnpm dev:design`, Playwright captures
+- [x] Android emulator eyes — `NMCC_DESIGN_ROUTE` intent, `android:design:capture`, [android-emulator.md](../../design/android-emulator.md)
 - [ ] PLAN-1 manual path checkbox marked done with evidence (date, device, commit `cc63940` or later)
 - [ ] No new ADR unless LAN auth needs a product change (env-only is enough for dev)

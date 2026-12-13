@@ -61,8 +61,8 @@ The first MD3 pass ([PRD-31](PRD-31-md3-ui-pass.md)) shipped working French scre
 
 ## Related project memory
 
-- ADRs: [[../foam/decisions/ADR-009-design-system|ADR-009]], [[../foam/decisions/ADR-010-caller-number-storage|ADR-010]], [[../foam/decisions/ADR-003-android-client-stack|ADR-003]]
-- Brief: [`DESIGN.md`](../DESIGN.md)
+- ADRs: [[../decisions/ADR-009-design-system|ADR-009]], [[../decisions/ADR-010-caller-number-storage|ADR-010]], [[../decisions/ADR-003-android-client-stack|ADR-003]]
+- Brief: [`DESIGN.md`](../../DESIGN.md)
 - Reference only: `design/stitch-reference/`
 - Previous pass: [[PRD-31-md3-ui-pass|PRD-31]]
 - Behavior: [[PRD-28-android-allow-and-screening-modes|PRD-28]]

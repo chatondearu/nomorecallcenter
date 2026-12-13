@@ -12,8 +12,8 @@ Replace the landing with the chosen public screen. Blocked by the shared kit iss
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-009-design-system\|ADR-009]] | Uno aliases, French, no Stitch myths, no Inter |
-| [[../foam/decisions/ADR-008-distribution-channels\|ADR-008]] | F-Droid notes and self-host docs are the outbound links |
+| [[../decisions/ADR-009-design-system\|ADR-009]] | Uno aliases, French, no Stitch myths, no Inter |
+| [[../decisions/ADR-008-distribution-channels\|ADR-008]] | F-Droid notes and self-host docs are the outbound links |
 
 ## Tasks
 

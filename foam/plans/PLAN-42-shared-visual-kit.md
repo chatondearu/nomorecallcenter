@@ -12,8 +12,8 @@ Rebuild the shared presentational components so later admin and site work share 
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-009-design-system\|ADR-009]] | Uno aliases, Roboto Flex, no Stitch HTML paste, no Inter |
-| [[../foam/decisions/ADR-010-caller-number-storage\|ADR-010]] | A row may show a hash or a number. The component does not decide server policy |
+| [[../decisions/ADR-009-design-system\|ADR-009]] | Uno aliases, Roboto Flex, no Stitch HTML paste, no Inter |
+| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | A row may show a hash or a number. The component does not decide server policy |
 
 ## Tasks
 

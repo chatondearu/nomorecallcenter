@@ -6,7 +6,7 @@
 
 Open-source Android call filter for **call-center number ranges** and **spam**, with a **self-hosted multi-user backend**, default FR call-center lists (ARCEP-derived), moderated community proposals, temporary or permanent personal blocks, and analytics that inform humans — not silent auto-publish.
 
-Normative MVP: [[../../prd/PRD-1-mvp-and-vision|PRD-1]].
+Normative MVP: [[../prd/PRD-1-mvp-and-vision|PRD-1]].
 
 ## Audience
 
@@ -15,7 +15,7 @@ Normative MVP: [[../../prd/PRD-1-mvp-and-vision|PRD-1]].
 
 ## Non-goals (MVP)
 
-See [[../../prd/PRD-1-mvp-and-vision|PRD-1]] and [[../decisions/ADR-001-mvp-product-constraints|ADR-001]].
+See [[../prd/PRD-1-mvp-and-vision|PRD-1]] and [[../decisions/ADR-001-mvp-product-constraints|ADR-001]].
 
 ## 12–24 month direction (non-normative)
 
