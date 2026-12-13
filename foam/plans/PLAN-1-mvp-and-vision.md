@@ -14,14 +14,14 @@ Implement the approved MVP: Kotlin Call Screening Android client + BAJO-shaped N
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Multi-user self-host; admin-moderated proposals; hash/prefix metadata; silent reject; FR lists first; AGPL + CC BY-SA lists |
-| [[../foam/decisions/ADR-002-default-list-sources\|ADR-002]] | Seed from ARCEP/data.gouv (LO 2.0); do not vendor Saracroche/Begone/PhoneBlock dumps |
-| [[../foam/decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin + Jetpack Compose; minSdk 29; native CallScreeningService |
-| [[../foam/decisions/ADR-004-backend-stack\|ADR-004]] | pnpm monorepo; Nuxt/Nitro REST; Postgres + Drizzle; Docker/Compose; no GraphQL MVP |
-| [[../foam/decisions/ADR-005-auth-model\|ADR-005]] | Better Auth + Drizzle; first-user admin; invite-only; email/password |
-| [[../foam/decisions/ADR-006-mvp-stats-surface\|ADR-006]] | User/instance counters; admin funnel + admin-only near-live event feed |
-| [[../foam/decisions/ADR-007-block-ttl-model\|ADR-007]] | Personal TTL presets; server source of truth; propose-to-global CTA |
-| [[../foam/decisions/ADR-008-distribution-channels\|ADR-008]] | GitHub Releases + F-Droid; OCI + compose; screening role onboarding |
+| [[../decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Multi-user self-host; admin-moderated proposals; hash/prefix metadata; silent reject; FR lists first; AGPL + CC BY-SA lists |
+| [[../decisions/ADR-002-default-list-sources\|ADR-002]] | Seed from ARCEP/data.gouv (LO 2.0); do not vendor Saracroche/Begone/PhoneBlock dumps |
+| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin + Jetpack Compose; minSdk 29; native CallScreeningService |
+| [[../decisions/ADR-004-backend-stack\|ADR-004]] | pnpm monorepo; Nuxt/Nitro REST; Postgres + Drizzle; Docker/Compose; no GraphQL MVP |
+| [[../decisions/ADR-005-auth-model\|ADR-005]] | Better Auth + Drizzle; first-user admin; invite-only; email/password |
+| [[../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | User/instance counters; admin funnel + admin-only near-live event feed |
+| [[../decisions/ADR-007-block-ttl-model\|ADR-007]] | Personal TTL presets; server source of truth; propose-to-global CTA |
+| [[../decisions/ADR-008-distribution-channels\|ADR-008]] | GitHub Releases + F-Droid; OCI + compose; screening role onboarding |
 
 Do not violate accepted ADRs without superseding them.
 

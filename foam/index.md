@@ -4,8 +4,8 @@ Map of Content (MOC). Start here before product or architecture decisions.
 
 ## How to use
 
-1. **New feature** → `cda-prd` → `prd/PRD-NNN-slug.md`, link ADRs.
-2. **Implementation** → `cda-plan` → `plans/PLAN-NNN-slug.md`.
+1. **New feature** → `cda-prd` → `foam/prd/PRD-NNN-slug.md`, link ADRs.
+2. **Implementation** → `cda-plan` → `foam/plans/PLAN-NNN-slug.md`.
 3. **Technical choice** → `foam/decisions/ADR-NNN-slug.md`.
 4. **Sync kanban** → `import-kanban.sh` refreshes [[features/shipped|shipped]] / [[features/backlog|backlog]].
 
@@ -42,21 +42,21 @@ Index: [[decisions/index|All ADRs]]
 
 | PRD | Status |
 | --- | ------ |
-| [[../prd/PRD-1-mvp-and-vision\|PRD-1]] MVP + vision | approved |
-| [[../plans/PLAN-1-mvp-and-vision\|PLAN-1]] MVP + vision | draft |
-| [[../plans/PLAN-2-local-dev-and-device-acceptance\|PLAN-2]] Local dev + device acceptance | in-progress |
-| [[../prd/PRD-28-android-allow-and-screening-modes\|PRD-28]] Allow rules + screening modes | approved |
-| [[../plans/PLAN-28-android-allow-and-screening-modes\|PLAN-28]] Allow rules + screening modes | draft |
-| [[../prd/PRD-31-md3-ui-pass\|PRD-31]] MD3 UI pass | approved |
-| [[../plans/PLAN-31-md3-ui-pass\|PLAN-31]] MD3 UI pass | draft |
-| [[../prd/PRD-41-rich-visual-pass\|PRD-41]] Rich visual pass | approved |
-| [[../plans/PLAN-42-shared-visual-kit\|PLAN-42]] Shared visual kit | draft |
-| [[../plans/PLAN-43-android-stitch-screens\|PLAN-43]] Android Stitch screens | draft |
-| [[../plans/PLAN-44-admin-stitch-shell\|PLAN-44]] Admin Stitch shell | draft |
-| [[../plans/PLAN-45-site-stitch-hero\|PLAN-45]] Public Stitch landing | draft |
+| [[prd/PRD-1-mvp-and-vision\|PRD-1]] MVP + vision | approved |
+| [[plans/PLAN-1-mvp-and-vision\|PLAN-1]] MVP + vision | draft |
+| [[plans/PLAN-2-local-dev-and-device-acceptance\|PLAN-2]] Local dev + device acceptance | in-progress |
+| [[prd/PRD-28-android-allow-and-screening-modes\|PRD-28]] Allow rules + screening modes | approved |
+| [[plans/PLAN-28-android-allow-and-screening-modes\|PLAN-28]] Allow rules + screening modes | draft |
+| [[prd/PRD-31-md3-ui-pass\|PRD-31]] MD3 UI pass | approved |
+| [[plans/PLAN-31-md3-ui-pass\|PLAN-31]] MD3 UI pass | draft |
+| [[prd/PRD-41-rich-visual-pass\|PRD-41]] Rich visual pass | approved |
+| [[plans/PLAN-42-shared-visual-kit\|PLAN-42]] Shared visual kit | draft |
+| [[plans/PLAN-43-android-stitch-screens\|PLAN-43]] Android Stitch screens | draft |
+| [[plans/PLAN-44-admin-stitch-shell\|PLAN-44]] Admin Stitch shell | draft |
+| [[plans/PLAN-45-site-stitch-hero\|PLAN-45]] Public Stitch landing | draft |
 
-- PRD template: `prd/template.md`
-- Plan template: `plans/template.md`
+- PRD template: `foam/prd/template.md`
+- Plan template: `foam/plans/template.md`
 
 ## Tags
 

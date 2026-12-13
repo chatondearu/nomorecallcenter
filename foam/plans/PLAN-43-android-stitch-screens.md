@@ -12,9 +12,9 @@ Restyle the Compose screens to the chosen Stitch hierarchy without changing scre
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose, Material 3 |
-| [[../foam/decisions/ADR-009-design-system\|ADR-009]] | Same color roles as the token file. No Inter |
-| [[../foam/decisions/ADR-010-caller-number-storage\|ADR-010]] | The device journal shows the caller number |
+| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose, Material 3 |
+| [[../decisions/ADR-009-design-system\|ADR-009]] | Same color roles as the token file. No Inter |
+| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | The device journal shows the caller number |
 
 ## Tasks
 

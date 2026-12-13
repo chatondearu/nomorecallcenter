@@ -8,7 +8,7 @@ Every feature, fix, or decision that affects product, architecture, or design
 must follow this sequence:
 
 1. Read this `AGENTS.md`, then `foam/index.md` (if present).
-2. Search **foam** (`foam/decisions/`, `prd/`, `plans/`) for related ADRs and specs.
+2. Search **foam** (`foam/decisions/`, `foam/prd/`, `foam/plans/`) for related ADRs and specs.
 3. Search **GitHub** for overlap before starting work:
    ```bash
    gh issue list --state all --search "keywords" --limit 20
@@ -16,8 +16,8 @@ must follow this sequence:
    ```
 4. If an issue, PR, ADR, or PRD already covers the topic — **read it** and
    confront the new proposal with recorded decisions. Cite sources.
-5. For non-trivial scope: ensure a Kanban issue, PRD (`prd/`), and plan
-   (`plans/`) exist or create them before coding.
+5. For non-trivial scope: ensure a Kanban issue, PRD (`foam/prd/`), and plan
+   (`foam/plans/`) exist or create them before coding.
 6. After shipping or deciding: update foam (ADR, PRD status, feature lists) and
    refresh this file when stack or skills change.
 
@@ -31,8 +31,8 @@ Skills: **cda-foam**, **cda-prd**, **cda-plan**,
 | ---- | ------- |
 | `foam/index.md` | Map of Content — start here |
 | `foam/decisions/` | Architecture Decision Records |
-| `prd/` | Product requirements |
-| `plans/` | Implementation checklists |
+| `foam/prd/` | Product requirements |
+| `foam/plans/` | Implementation checklists |
 | GitHub Project | Kanban execution status |
 
 Sync feature lists: `cda-foam/scripts/import-kanban.sh`.

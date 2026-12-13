@@ -5,8 +5,8 @@ Open-source Android call-screening client with a self-hosted multi-user backend
 
 Status: MVP packaging — OCI/compose, GitHub/F-Droid notes, self-host docs (Slice 7).
 
-Product docs: [`prd/PRD-1-mvp-and-vision.md`](prd/PRD-1-mvp-and-vision.md) ·
-[`plans/PLAN-1-mvp-and-vision.md`](plans/PLAN-1-mvp-and-vision.md) ·
+Product docs: [`prd/PRD-1-mvp-and-vision.md`](foam/prd/PRD-1-mvp-and-vision.md) ·
+[`plans/PLAN-1-mvp-and-vision.md`](foam/plans/PLAN-1-mvp-and-vision.md) ·
 [`DESIGN.md`](DESIGN.md)
 
 Full documentation: [`doc/README.md`](doc/README.md) ·

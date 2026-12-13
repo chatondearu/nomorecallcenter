@@ -226,6 +226,6 @@ Details: [`design/android-emulator.md`](../design/android-emulator.md). Emulator
 
 ## Checklist (device acceptance)
 
-Tracked in [plans/PLAN-2-local-dev-and-device-acceptance.md](../plans/PLAN-2-local-dev-and-device-acceptance.md):
+Tracked in [plans/PLAN-2-local-dev-and-device-acceptance.md](../foam/plans/PLAN-2-local-dev-and-device-acceptance.md):
 compose + admin + APK on a real device or emulator, silent reject on a seeded prefix
 with Call Screening granted.

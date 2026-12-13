@@ -12,8 +12,8 @@ Apply the shared kit inside one admin shell. Blocked by the shared kit issue.
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../foam/decisions/ADR-009-design-system\|ADR-009]] | Uno aliases, French, no Stitch HTML paste |
-| [[../foam/decisions/ADR-010-caller-number-storage\|ADR-010]] | Feed shows a hash. Reveal is one explicit POST |
+| [[../decisions/ADR-009-design-system\|ADR-009]] | Uno aliases, French, no Stitch HTML paste |
+| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | Feed shows a hash. Reveal is one explicit POST |
 
 ## Tasks
 

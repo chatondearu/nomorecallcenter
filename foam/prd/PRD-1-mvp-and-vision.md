@@ -118,15 +118,15 @@ Sketch for the Vision section of product memory / future PRDs — **not** MVP ga
 
 - Explore map: [#1](https://github.com/chatondearu/nomorecallcenter/issues/1)
 - ADRs:
-  - [[../foam/decisions/ADR-001-mvp-product-constraints|ADR-001]] MVP product constraints
-  - [[../foam/decisions/ADR-002-default-list-sources|ADR-002]] Default FR list sources
-  - [[../foam/decisions/ADR-003-android-client-stack|ADR-003]] Android client stack
-  - [[../foam/decisions/ADR-004-backend-stack|ADR-004]] Backend stack (BAJO-shaped)
-  - [[../foam/decisions/ADR-005-auth-model|ADR-005]] Auth model
-  - [[../foam/decisions/ADR-006-mvp-stats-surface|ADR-006]] Stats surface
-  - [[../foam/decisions/ADR-007-block-ttl-model|ADR-007]] Personal block TTL
-  - [[../foam/decisions/ADR-008-distribution-channels|ADR-008]] Distribution channels
-- Product: [[../foam/product/vision|Vision & positioning]]
+  - [[../decisions/ADR-001-mvp-product-constraints|ADR-001]] MVP product constraints
+  - [[../decisions/ADR-002-default-list-sources|ADR-002]] Default FR list sources
+  - [[../decisions/ADR-003-android-client-stack|ADR-003]] Android client stack
+  - [[../decisions/ADR-004-backend-stack|ADR-004]] Backend stack (BAJO-shaped)
+  - [[../decisions/ADR-005-auth-model|ADR-005]] Auth model
+  - [[../decisions/ADR-006-mvp-stats-surface|ADR-006]] Stats surface
+  - [[../decisions/ADR-007-block-ttl-model|ADR-007]] Personal block TTL
+  - [[../decisions/ADR-008-distribution-channels|ADR-008]] Distribution channels
+- Product: [[../product/vision|Vision & positioning]]
 
 ## Open questions
 

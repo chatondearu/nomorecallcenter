@@ -68,11 +68,11 @@ Shared lists stay block-only. Allow rules are personal rules on the account (ADR
 
 ## Related project memory
 
-- ADRs: [[../foam/decisions/ADR-010-caller-number-storage|ADR-010]] supersedes the hash-only storage point of [[../foam/decisions/ADR-001-mvp-product-constraints|ADR-001]] and [[../foam/decisions/ADR-006-mvp-stats-surface|ADR-006]]
-- Allow TTL: [[../foam/decisions/ADR-007-block-ttl-model|ADR-007]]
-- Lists: [[../foam/decisions/ADR-002-default-list-sources|ADR-002]]
-- Client: [[../foam/decisions/ADR-003-android-client-stack|ADR-003]]
-- Product: [[../foam/product/vision|Vision]]
+- ADRs: [[../decisions/ADR-010-caller-number-storage|ADR-010]] supersedes the hash-only storage point of [[../decisions/ADR-001-mvp-product-constraints|ADR-001]] and [[../decisions/ADR-006-mvp-stats-surface|ADR-006]]
+- Allow TTL: [[../decisions/ADR-007-block-ttl-model|ADR-007]]
+- Lists: [[../decisions/ADR-002-default-list-sources|ADR-002]]
+- Client: [[../decisions/ADR-003-android-client-stack|ADR-003]]
+- Product: [[../product/vision|Vision]]
 
 ## Open questions
 
