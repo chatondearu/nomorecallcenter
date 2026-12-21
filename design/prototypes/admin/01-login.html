@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Connexion (/login). States, side by side: idle · busy · error.
+    Findings (foam/design-audit/REPORT.md):
+    - ADM-01: the submit button is primary / on-primary (6.44:1 light, 7.73:1 dark), not on-primary on primary-container (1.29:1).
+    - ADM-05: field border is the outline role (4.5:1 on the field fill); the error is tied to the fields
+      with aria-invalid + aria-describedby instead of a paragraph between the fields and the button.
+    - X-04: the failure message is French and says how to fix it; the server text stays in the logs.
+    Each state is a copy of the same page, so the card title is an h2 here; it is the page h1 in the product.
+  -->
+  <svg hidden>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Connexion</strong>
+    <span class="muted">ADM-01, ADM-05</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <main class="states">
+    <!-- ---- Idle ---------------------------------------------------------- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Repos</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p class="cluster text-title-md" translate="no"><svg class="icon" style="color: var(--um3-primary)" aria-hidden="true"><use href="#i-shield"/></svg>nomorecallcenter</p>
+            <h2 class="text-headline-sm">Connexion administrateur</h2>
+          </div>
+          <div class="field">
+            <label class="field__label" for="idle-email">Adresse e-mail</label>
+            <input class="field__input" id="idle-email" type="email" name="email" autocomplete="username" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="field__label" for="idle-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="idle-password" type="password" name="password" autocomplete="current-password" spellcheck="false">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="idle-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
+          <p class="field__support">Un compte administrateur est requis. Les membres se connectent depuis l'application.</p>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Busy: the label stays readable, the fields keep their values --- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">En cours</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" aria-busy="true" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p class="cluster text-title-md" translate="no"><svg class="icon" style="color: var(--um3-primary)" aria-hidden="true"><use href="#i-shield"/></svg>nomorecallcenter</p>
+            <h2 class="text-headline-sm">Connexion administrateur</h2>
+          </div>
+          <div class="field">
+            <label class="field__label" for="busy-email">Adresse e-mail</label>
+            <input class="field__input" id="busy-email" type="email" name="email" autocomplete="username" spellcheck="false" value="admin@example.com" readonly>
+          </div>
+          <div class="field">
+            <label class="field__label" for="busy-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="busy-password" type="password" name="password" autocomplete="current-password" spellcheck="false" value="motdepasse-fictif" readonly>
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="busy-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block" aria-busy="true">Connexion…</button>
+          <p class="field__support">Un compte administrateur est requis. Les membres se connectent depuis l'application.</p>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Error: one message, tied to both fields, focused when it appears -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Erreur</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p class="cluster text-title-md" translate="no"><svg class="icon" style="color: var(--um3-primary)" aria-hidden="true"><use href="#i-shield"/></svg>nomorecallcenter</p>
+            <h2 class="text-headline-sm">Connexion administrateur</h2>
+          </div>
+          <div class="field">
+            <label class="field__label" for="error-email">Adresse e-mail</label>
+            <input class="field__input" id="error-email" type="email" name="email" autocomplete="username" spellcheck="false" value="admin@example.com" aria-invalid="true" aria-describedby="error-message">
+          </div>
+          <div class="field field--error">
+            <label class="field__label" for="error-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="error-password" type="password" name="password" autocomplete="current-password" spellcheck="false" value="motdepasse-fictif" aria-invalid="true" aria-describedby="error-message">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="error-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="error-message" role="alert" tabindex="-1">Adresse e-mail ou mot de passe incorrect. Vérifiez-les, puis réessayez.</p>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
+          <p class="field__support">Un compte administrateur est requis. Les membres se connectent depuis l'application.</p>
+        </form>
+      </div>
+    </figure>
+  </main>
+
+  <script>
+    // Prototype scaffolding, not product code: theme toggle and password visibility.
+    const root = document.documentElement
+    const theme = document.getElementById('theme')
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of theme.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    theme.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    for (const button of document.querySelectorAll('[data-reveal]')) {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.reveal)
+        const shown = input.type === 'password'
+        input.type = shown ? 'text' : 'password'
+        button.setAttribute('aria-pressed', String(shown))
+      })
+    }
+  </script>
+</body>
+</html>

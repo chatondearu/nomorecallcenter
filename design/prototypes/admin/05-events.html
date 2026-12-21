@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Événements · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Événements (/events). States, through the switch in the top strip
+    (also #table, #new, #reveal-dialog, #revealed, #filters):
+    table · new-events banner · reveal dialog · revealed · filters.
+    Findings (foam/design-audit/REPORT.md):
+    - ADM-06: new rows wait behind a banner, so nothing moves under the pointer; the dialog names the
+      member, the time and the prefix; a revealed number can be hidden again. The dialog says the reveal
+      is recorded and the row carries "Révélé · consigné" (decision 5, ADR-011).
+    - ADM-07: a table that leads with time, member (e-mail, not a UUID) and prefix; the status is a pill
+      with its own colour and word; the hash is short, muted and copyable.
+    - ADM-14: filters by status and by member, with the match count and a way to clear them.
+    - X-03: "Analysé" replaces "Filtré".
+    "Révéler le numéro" on any row opens the dialog for that row. Of the filter controls, only "Tous" and
+    "Bloqués" are wired (the Filtres state). Numbers come from the ARCEP ranges reserved for fiction.
+  -->
+  <svg hidden>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Événements</strong>
+    <span class="muted">ADM-06, ADM-07, ADM-14</span>
+    <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-go="table">Tableau</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="new">Nouveaux événements</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="reveal-dialog" data-event="e1" data-outcome="bloqué" data-when="aujourd'hui à 14:02" data-member="camille@example.com" data-prefix="+33 1 99">Dialogue de révélation</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="revealed" data-event="e1">Révélé</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="filters">Filtres</button>
+    </div>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="shell__bar">
+      <strong translate="no">nomorecallcenter</strong>
+      <button type="button" class="btn btn--text" id="menu" aria-expanded="false" aria-controls="admin-nav">Menu</button>
+    </div>
+    <aside class="shell__nav" id="admin-nav">
+      <p class="shell__brand"><span translate="no">nomorecallcenter</span><br><span class="text-body-sm muted">Administration</span></p>
+      <nav class="stack" style="--gap: var(--space-xs)" aria-label="Administration">
+        <a class="nav-item" href="02-overview.html"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Vue d'ensemble</a>
+        <a class="nav-item" href="03-moderation.html"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Modération<span class="nav-item__badge">3<span class="visually-hidden"> propositions en attente</span></span></a>
+        <a class="nav-item" href="04-members.html"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Membres et invitations</a>
+        <a class="nav-item" href="05-events.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>Événements</a>
+        <a class="nav-item" href="06-shared-list.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Liste partagée</a>
+      </nav>
+      <div class="stack" style="--gap: var(--space-xs); margin-top: auto; padding-top: var(--space-md); border-top: 1px solid var(--um3-outline-variant)">
+        <p class="muted" style="padding: 0 var(--space-12); overflow-wrap: anywhere">admin@example.com</p>
+        <a class="nav-item" href="01-login.html">Se déconnecter</a>
+      </div>
+    </aside>
+
+    <main class="shell__main" id="contenu">
+      <header class="page-header">
+        <div>
+          <h1 class="page-header__title">Événements</h1>
+          <p class="page-header__description" style="max-width: 72ch">Appels filtrés sur les téléphones des membres. Le fil montre le préfixe et une empreinte du numéro ; un numéro en clair se révèle appel par appel, et chaque révélation est consignée.</p>
+        </div>
+      </header>
+
+      <div class="stack">
+        <!-- ADM-14: filter by status and by member. -->
+        <form class="cluster" style="--gap: var(--space-md)" aria-label="Filtres" onsubmit="return false">
+          <div class="cluster" role="radiogroup" aria-label="Statut">
+            <button type="button" class="chip" role="radio" aria-checked="true" data-go="table" data-checked="table new reveal-dialog revealed">Tous</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-go="filters" data-checked="filters">Bloqués</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">Autorisés</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">Analysés</button>
+          </div>
+          <label class="cluster text-label-lg">Membre
+            <select class="field__input" style="width: auto" id="member-filter" name="member">
+              <option value="">Tous les membres</option>
+              <option value="camille">camille@example.com</option>
+              <option value="ines">ines@example.com</option>
+              <option value="louis">louis@example.com</option>
+              <option value="nadia">nadia@example.com</option>
+            </select>
+          </label>
+        </form>
+
+        <p class="muted num" role="status" data-show="table new reveal-dialog revealed">40 derniers événements · actualisation automatique, dernière à 14:02:05</p>
+        <p class="cluster muted num" role="status" data-show="filters">
+          <span>4 événements sur 40 : bloqués, camille@example.com</span>
+          <button type="button" class="btn btn--text btn--sm" data-go="table">Effacer les filtres</button>
+        </p>
+
+        <!-- ADM-06: new rows wait here instead of shifting the list every five seconds. -->
+        <div class="banner" role="status" data-show="new">
+          <span>3 nouveaux événements</span>
+          <button type="button" class="btn btn--text btn--sm" data-go="table">Afficher</button>
+        </div>
+
+        <!-- ADM-07: time, member and prefix lead; status is colour + word; the hash is muted. -->
+        <div class="table-wrap">
+          <table class="table table--stack">
+            <caption class="visually-hidden">Événements d'appel</caption>
+            <thead>
+              <tr><th scope="col">Heure</th><th scope="col">Membre</th><th scope="col">Préfixe</th><th scope="col">Statut</th><th scope="col">Empreinte</th><th scope="col" class="table__actions"><span class="visually-hidden">Numéro</span></th></tr>
+            </thead>
+            <tbody>
+              <tr data-event="e1" data-show="table reveal-dialog revealed filters">
+                <td data-label="Heure" class="num"><time datetime="2026-12-22T14:02">aujourd'hui 14:02</time></td>
+                <td data-label="Membre">camille@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 1 99</td>
+                <td data-label="Statut"><span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">9f2c41d0…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte 9f2c41d0"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e1" data-outcome="bloqué" data-when="aujourd'hui à 14:02" data-member="camille@example.com" data-prefix="+33 1 99">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 1 99 00 01 42</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e2" data-show="table reveal-dialog revealed">
+                <td data-label="Heure" class="num"><time datetime="2026-12-22T13:40">aujourd'hui 13:40</time></td>
+                <td data-label="Membre">louis@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 6 39</td>
+                <td data-label="Statut"><span class="pill pill--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Autorisé</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">41ab07c3…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte 41ab07c3"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e2" data-outcome="autorisé" data-when="aujourd'hui à 13:40" data-member="louis@example.com" data-prefix="+33 6 39">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 6 39 98 01 17</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e3" data-show="table reveal-dialog revealed filters">
+                <td data-label="Heure" class="num"><time datetime="2026-12-22T11:47">aujourd'hui 11:47</time></td>
+                <td data-label="Membre">camille@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 2 61</td>
+                <td data-label="Statut"><span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">c07d93e1…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte c07d93e1"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e3" data-outcome="bloqué" data-when="aujourd'hui à 11:47" data-member="camille@example.com" data-prefix="+33 2 61">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 2 61 91 00 77</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e4" data-show="table new reveal-dialog revealed">
+                <td data-label="Heure" class="num"><time datetime="2026-12-22T09:12">aujourd'hui 09:12</time></td>
+                <td data-label="Membre">nadia@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 4 65</td>
+                <td data-label="Statut"><span class="pill">Analysé</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">7be2a9f4…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte 7be2a9f4"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e4" data-outcome="analysé" data-when="aujourd'hui à 09:12" data-member="nadia@example.com" data-prefix="+33 4 65">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 4 65 71 00 23</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e5">
+                <td data-label="Heure" class="num"><time datetime="2026-12-21T18:20">hier 18:20</time></td>
+                <td data-label="Membre">camille@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 1 99</td>
+                <td data-label="Statut"><span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">9f2c41d0…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte 9f2c41d0"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e5" data-outcome="bloqué" data-when="hier à 18:20" data-member="camille@example.com" data-prefix="+33 1 99">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 1 99 00 01 42</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e6" data-show="table new reveal-dialog revealed">
+                <td data-label="Heure" class="num"><time datetime="2026-12-21T16:05">hier 16:05</time></td>
+                <td data-label="Membre">ines@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 5 36</td>
+                <td data-label="Statut"><span class="pill pill--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Autorisé</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">d3a8105b…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte d3a8105b"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e6" data-outcome="autorisé" data-when="hier à 16:05" data-member="ines@example.com" data-prefix="+33 5 36">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 5 36 49 03 12</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e7" data-show="table new reveal-dialog revealed">
+                <td data-label="Heure" class="num"><time datetime="2026-12-21T10:31">hier 10:31</time></td>
+                <td data-label="Membre">nadia@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 3 53</td>
+                <td data-label="Statut"><span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">2c6f0e88…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte 2c6f0e88"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e7" data-outcome="bloqué" data-when="hier à 10:31" data-member="nadia@example.com" data-prefix="+33 3 53">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 3 53 01 00 64</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+              <tr data-event="e8">
+                <td data-label="Heure" class="num"><time datetime="2026-12-20T17:48">20 déc. 17:48</time></td>
+                <td data-label="Membre">camille@example.com</td>
+                <td data-label="Préfixe" class="mono">+33 1 99</td>
+                <td data-label="Statut"><span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span></td>
+                <td data-label="Empreinte"><span class="cluster" style="--gap: 0; flex-wrap: nowrap"><span class="mono muted">e51b7a3d…</span><button type="button" class="icon-btn" aria-label="Copier l'empreinte e51b7a3d"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+                <td class="table__actions">
+                  <button type="button" class="btn btn--text btn--sm" data-masked data-go="reveal-dialog" data-event="e8" data-outcome="bloqué" data-when="le 20 déc. à 17:48" data-member="camille@example.com" data-prefix="+33 1 99">Révéler le numéro</button>
+                  <div class="cluster" style="justify-content: flex-end" data-revealed><span class="mono">+33 1 99 00 02 08</span><span class="pill pill--info">Révélé · consigné</span><button type="button" class="btn btn--text btn--sm" data-go="table">Masquer</button></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ADM-06, ADR-011: the dialog names the event and says, before the action, that the reveal is recorded. -->
+  <dialog class="dialog" data-open="reveal-dialog" data-back="table" aria-labelledby="reveal-title" aria-describedby="reveal-body">
+    <h2 class="dialog__title" id="reveal-title">Révéler le numéro de cet appel ?</h2>
+    <div class="dialog__body stack" id="reveal-body">
+      <p>Appel <span data-fill="outcome">bloqué</span> <span data-fill="when">aujourd'hui à 14:02</span> sur le téléphone de <strong data-fill="member">camille@example.com</strong>, préfixe <span class="mono" data-fill="prefix">+33 1 99</span>.</p>
+      <p>La révélation est consignée : votre compte (admin@example.com), cet événement, la date et l'heure. Le numéro s'affiche sur cette ligne et vous pourrez le masquer.</p>
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--text" data-go="table">Annuler</button>
+      <button type="button" class="btn btn--filled" data-go="revealed">Révéler le numéro</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Prototype scaffolding, not product code: state switch (mirrored in the URL hash), theme toggle, mobile menu.
+    // data-show="a b" shows an element in states a and b; data-go="a" switches to state a;
+    // data-fill reads the data-* values of the control that was used last.
+    const root = document.documentElement
+    const chips = [...document.querySelectorAll('#states [data-go]')]
+    const subject = {}
+
+    function show(state) {
+      document.body.dataset.state = state
+      for (const el of document.querySelectorAll('[data-show]'))
+        el.hidden = !el.dataset.show.split(' ').includes(state)
+      for (const el of document.querySelectorAll('[data-checked]'))
+        el.setAttribute('aria-checked', String(el.dataset.checked.split(' ').includes(state)))
+      for (const chip of chips)
+        chip.setAttribute('aria-checked', String(chip.dataset.go === state))
+      for (const el of document.querySelectorAll('[data-fill]')) {
+        if (subject[el.dataset.fill] !== undefined)
+          el.textContent = subject[el.dataset.fill]
+      }
+      // One row at a time shows its number: the one the dialog was opened for.
+      for (const row of document.querySelectorAll('tr[data-event]')) {
+        const revealed = state === 'revealed' && row.dataset.event === subject.event
+        row.querySelector('[data-masked]').hidden = revealed
+        row.querySelector('[data-revealed]').hidden = !revealed
+      }
+      document.getElementById('member-filter').value = state === 'filters' ? 'camille' : ''
+      for (const dialog of document.querySelectorAll('dialog')) {
+        if (dialog.dataset.open === state && !dialog.open)
+          dialog.showModal()
+        else if (dialog.dataset.open !== state && dialog.open)
+          dialog.close()
+      }
+      history.replaceState(null, '', `#${state}`)
+    }
+    function go(trigger) {
+      Object.assign(subject, trigger.dataset)
+      show(trigger.dataset.go)
+    }
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-go]')
+      if (trigger)
+        go(trigger)
+    })
+    // Escape closes a dialog: go back to the state behind it.
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('close', () => {
+        if (document.body.dataset.state === dialog.dataset.open)
+          show(dialog.dataset.back)
+      })
+    }
+    function fromHash(fallback) {
+      const chip = chips.find(chip => chip.dataset.go === location.hash.slice(1)) || fallback
+      if (chip)
+        go(chip)
+    }
+    addEventListener('hashchange', () => fromHash())
+    fromHash(chips[0])
+
+    const theme = document.getElementById('theme')
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of theme.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    theme.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    const menu = document.getElementById('menu')
+    menu.addEventListener('click', () => {
+      const open = document.getElementById('admin-nav').classList.toggle('is-open')
+      menu.setAttribute('aria-expanded', String(open))
+    })
+  </script>
+</body>
+</html>

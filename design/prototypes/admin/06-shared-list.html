@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liste partagée · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Liste partagée (new screen). States, through the switch in the top strip
+    (also #entries, #remove-dialog): entries · remove dialog.
+    Findings (foam/design-audit/REPORT.md):
+    - ADM-02: an approved pattern can be removed here, which is what makes approval reversible after
+      its undo toast is gone. Each entry shows who approved it, who proposed it and what it blocked.
+    - ADM-09: removal reaches every member's phone and can only come back through a new proposal,
+      so it is confirmed in a kit Dialog whose button repeats the verb.
+    - X-03: "Liste partagée" everywhere; the bundled list is "Liste ARCEP".
+    New screen: a product decision, implementation goes through intake with a PRD (report part 4).
+    "Retirer" on any row opens the dialog for that row.
+  -->
+  <svg hidden>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Liste partagée</strong>
+    <span class="muted">ADM-02</span>
+    <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-go="entries">Entrées</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="remove-dialog" data-pattern="+33 4 65 71" data-effect="Les numéros qui commencent par +33 4 65 71 ne seront plus bloqués par la liste partagée">Dialogue de retrait</button>
+    </div>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="shell__bar">
+      <strong translate="no">nomorecallcenter</strong>
+      <button type="button" class="btn btn--text" id="menu" aria-expanded="false" aria-controls="admin-nav">Menu</button>
+    </div>
+    <aside class="shell__nav" id="admin-nav">
+      <p class="shell__brand"><span translate="no">nomorecallcenter</span><br><span class="text-body-sm muted">Administration</span></p>
+      <nav class="stack" style="--gap: var(--space-xs)" aria-label="Administration">
+        <a class="nav-item" href="02-overview.html"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Vue d'ensemble</a>
+        <a class="nav-item" href="03-moderation.html"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Modération<span class="nav-item__badge">3<span class="visually-hidden"> propositions en attente</span></span></a>
+        <a class="nav-item" href="04-members.html"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Membres et invitations</a>
+        <a class="nav-item" href="05-events.html"><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>Événements</a>
+        <a class="nav-item" href="06-shared-list.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Liste partagée</a>
+      </nav>
+      <div class="stack" style="--gap: var(--space-xs); margin-top: auto; padding-top: var(--space-md); border-top: 1px solid var(--um3-outline-variant)">
+        <p class="muted" style="padding: 0 var(--space-12); overflow-wrap: anywhere">admin@example.com</p>
+        <a class="nav-item" href="01-login.html">Se déconnecter</a>
+      </div>
+    </aside>
+
+    <main class="shell__main" id="contenu">
+      <header class="page-header">
+        <div style="flex: 1 1 20rem">
+          <h1 class="page-header__title">Liste partagée</h1>
+          <p class="page-header__description" style="max-width: 72ch">Motifs approuvés en modération, bloqués sur le téléphone de tous les membres. La Liste ARCEP fournie avec l'application ne se modifie pas ici.</p>
+        </div>
+        <a class="btn btn--outlined" href="03-moderation.html">Examiner les propositions</a>
+      </header>
+
+      <div class="stack">
+        <p class="muted num">5 motifs · appliqués sur le téléphone des 6 membres à chaque synchronisation</p>
+
+        <div class="table-wrap">
+          <table class="table table--stack">
+            <caption class="visually-hidden">Motifs de la liste partagée</caption>
+            <thead>
+              <tr><th scope="col">Motif</th><th scope="col">Ajouté le</th><th scope="col">Approuvé par</th><th scope="col" class="table__num">Appels bloqués, 30 j</th><th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Motif"><div><span class="mono text-title-md">+33 4 65 71</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
+                <td data-label="Ajouté le" class="num">20 déc. 2026</td>
+                <td data-label="Approuvé par"><div>admin@example.com<br><span class="muted">proposé par ines@example.com</span></div></td>
+                <td data-label="Appels bloqués, 30 j" class="table__num">58</td>
+                <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="remove-dialog" data-pattern="+33 4 65 71" data-effect="Les numéros qui commencent par +33 4 65 71 ne seront plus bloqués par la liste partagée">Retirer<span class="visually-hidden"> +33 4 65 71</span></button></td>
+              </tr>
+              <tr>
+                <td data-label="Motif"><div><span class="mono text-title-md">+33 3 53 01</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
+                <td data-label="Ajouté le" class="num">17 déc. 2026</td>
+                <td data-label="Approuvé par"><div>admin@example.com<br><span class="muted">proposé par nadia@example.com</span></div></td>
+                <td data-label="Appels bloqués, 30 j" class="table__num">121</td>
+                <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="remove-dialog" data-pattern="+33 3 53 01" data-effect="Les numéros qui commencent par +33 3 53 01 ne seront plus bloqués par la liste partagée">Retirer<span class="visually-hidden"> +33 3 53 01</span></button></td>
+              </tr>
+              <tr>
+                <td data-label="Motif"><div><span class="mono text-title-md">+33 6 39 98 01 17</span><br><span class="muted">Numéro exact</span></div></td>
+                <td data-label="Ajouté le" class="num">9 déc. 2026</td>
+                <td data-label="Approuvé par"><div>admin@example.com<br><span class="muted">proposé par camille@example.com</span></div></td>
+                <td data-label="Appels bloqués, 30 j" class="table__num">4</td>
+                <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="remove-dialog" data-pattern="+33 6 39 98 01 17" data-effect="Le numéro +33 6 39 98 01 17 ne sera plus bloqué par la liste partagée">Retirer<span class="visually-hidden"> +33 6 39 98 01 17</span></button></td>
+              </tr>
+              <tr>
+                <td data-label="Motif"><div><span class="mono text-title-md">+33 5 36 49</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
+                <td data-label="Ajouté le" class="num">28 nov. 2026</td>
+                <td data-label="Approuvé par"><div>admin@example.com<br><span class="muted">proposé par louis@example.com</span></div></td>
+                <td data-label="Appels bloqués, 30 j" class="table__num">33</td>
+                <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="remove-dialog" data-pattern="+33 5 36 49" data-effect="Les numéros qui commencent par +33 5 36 49 ne seront plus bloqués par la liste partagée">Retirer<span class="visually-hidden"> +33 5 36 49</span></button></td>
+              </tr>
+              <tr>
+                <td data-label="Motif"><div><span class="mono text-title-md">+33 2 61 91</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
+                <td data-label="Ajouté le" class="num">14 nov. 2026</td>
+                <td data-label="Approuvé par"><div>admin@example.com<br><span class="muted">proposé par camille@example.com</span></div></td>
+                <td data-label="Appels bloqués, 30 j" class="table__num">96</td>
+                <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="remove-dialog" data-pattern="+33 2 61 91" data-effect="Les numéros qui commencent par +33 2 61 91 ne seront plus bloqués par la liste partagée">Retirer<span class="visually-hidden"> +33 2 61 91</span></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ADM-02, ADM-09: the dialog names the pattern and the effect; the confirm button repeats the verb. -->
+  <dialog class="dialog" data-open="remove-dialog" data-back="entries" aria-labelledby="remove-title" aria-describedby="remove-body">
+    <h2 class="dialog__title" id="remove-title">Retirer <span class="num" data-fill="pattern">+33 4 65 71</span> de la liste partagée ?</h2>
+    <div class="dialog__body stack" id="remove-body">
+      <p><span data-fill="effect">Les numéros qui commencent par +33 4 65 71 ne seront plus bloqués par la liste partagée</span>, dès la prochaine synchronisation des téléphones.</p>
+      <p>Les règles personnelles des membres ne changent pas. Pour remettre ce motif, il faudra une nouvelle proposition.</p>
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--text" data-go="entries">Annuler</button>
+      <button type="button" class="btn btn--danger" data-go="entries">Retirer de la liste</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Prototype scaffolding, not product code: state switch (mirrored in the URL hash), theme toggle, mobile menu.
+    // data-go="a" switches to state a; data-fill reads the data-* values of the control that was used last.
+    const root = document.documentElement
+    const chips = [...document.querySelectorAll('#states [data-go]')]
+    const subject = {}
+
+    function show(state) {
+      document.body.dataset.state = state
+      for (const chip of chips)
+        chip.setAttribute('aria-checked', String(chip.dataset.go === state))
+      for (const el of document.querySelectorAll('[data-fill]')) {
+        if (subject[el.dataset.fill] !== undefined)
+          el.textContent = subject[el.dataset.fill]
+      }
+      for (const dialog of document.querySelectorAll('dialog')) {
+        if (dialog.dataset.open === state && !dialog.open)
+          dialog.showModal()
+        else if (dialog.dataset.open !== state && dialog.open)
+          dialog.close()
+      }
+      history.replaceState(null, '', `#${state}`)
+    }
+    function go(trigger) {
+      Object.assign(subject, trigger.dataset)
+      show(trigger.dataset.go)
+    }
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-go]')
+      if (trigger)
+        go(trigger)
+    })
+    // Escape closes a dialog: go back to the state behind it.
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('close', () => {
+        if (document.body.dataset.state === dialog.dataset.open)
+          show(dialog.dataset.back)
+      })
+    }
+    function fromHash(fallback) {
+      const chip = chips.find(chip => chip.dataset.go === location.hash.slice(1)) || fallback
+      if (chip)
+        go(chip)
+    }
+    addEventListener('hashchange', () => fromHash())
+    fromHash(chips[0])
+
+    const theme = document.getElementById('theme')
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of theme.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    theme.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    const menu = document.getElementById('menu')
+    menu.addEventListener('click', () => {
+      const open = document.getElementById('admin-nav').classList.toggle('is-open')
+      menu.setAttribute('aria-expanded', String(open))
+    })
+  </script>
+</body>
+</html>
