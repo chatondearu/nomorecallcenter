@@ -45,7 +45,7 @@
     <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
       <button type="button" class="chip" role="radio" aria-checked="true" data-go="queue">File</button>
       <button type="button" class="chip" role="radio" aria-checked="false" data-go="approve-dialog" data-pattern="+33 6" data-scope="Tous les numéros qui commencent par +33 6" data-broad="true">Dialogue d'approbation</button>
-      <button type="button" class="chip" role="radio" aria-checked="false" data-go="toast" data-pattern="+33 1 99 00" data-result="ajouté à la liste partagée">Annulation</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="toast" data-pattern="+33 1 99 00" data-lead="" data-result="ajouté à la liste partagée">Annulation</button>
       <button type="button" class="chip" role="radio" aria-checked="false" data-go="done">Traitées</button>
       <button type="button" class="chip" role="radio" aria-checked="false" data-go="empty">File vide</button>
     </div>
@@ -78,9 +78,9 @@
 
     <main class="shell__main" id="contenu">
       <header class="page-header">
-        <div>
+        <div style="flex: 1 1 20rem">
           <h1 class="page-header__title">Modération</h1>
-          <p class="page-header__description">Propositions des membres pour la liste partagée. Un motif approuvé est bloqué sur le téléphone de tous les membres.</p>
+          <p class="page-header__description" style="max-width: 72ch">Propositions des membres pour la liste partagée. Un motif approuvé est bloqué sur le téléphone de tous les membres.</p>
         </div>
         <a class="btn btn--outlined" href="06-shared-list.html">Voir la liste partagée</a>
       </header>
@@ -115,7 +115,7 @@
                   <td class="table__actions">
                     <div class="cluster" style="justify-content: flex-end">
                       <button type="button" class="btn btn--tonal btn--sm" data-go="approve-dialog" data-pattern="+33 1 99 00" data-scope="Tous les numéros qui commencent par +33 1 99 00" data-broad="false">Approuver<span class="visually-hidden"> +33 1 99 00</span></button>
-                      <button type="button" class="btn btn--outlined btn--sm" data-go="toast" data-pattern="+33 1 99 00" data-result="rejeté">Rejeter<span class="visually-hidden"> +33 1 99 00</span></button>
+                      <button type="button" class="btn btn--outlined btn--sm" data-go="toast" data-pattern="+33 1 99 00" data-lead="Proposition" data-result="rejetée">Rejeter<span class="visually-hidden"> +33 1 99 00</span></button>
                     </div>
                   </td>
                 </tr>
@@ -127,7 +127,7 @@
                   <td class="table__actions">
                     <div class="cluster" style="justify-content: flex-end">
                       <button type="button" class="btn btn--tonal btn--sm" data-go="approve-dialog" data-pattern="+33 6" data-scope="Tous les numéros qui commencent par +33 6" data-broad="true">Approuver<span class="visually-hidden"> +33 6</span></button>
-                      <button type="button" class="btn btn--outlined btn--sm" data-go="toast" data-pattern="+33 6" data-result="rejeté">Rejeter<span class="visually-hidden"> +33 6</span></button>
+                      <button type="button" class="btn btn--outlined btn--sm" data-go="toast" data-pattern="+33 6" data-lead="Proposition" data-result="rejetée">Rejeter<span class="visually-hidden"> +33 6</span></button>
                     </div>
                   </td>
                 </tr>
@@ -139,7 +139,7 @@
                   <td class="table__actions">
                     <div class="cluster" style="justify-content: flex-end">
                       <button type="button" class="btn btn--tonal btn--sm" data-go="approve-dialog" data-pattern="+33 2 61 91 00 77" data-scope="Le numéro +33 2 61 91 00 77" data-broad="false">Approuver<span class="visually-hidden"> +33 2 61 91 00 77</span></button>
-                      <button type="button" class="btn btn--outlined btn--sm" data-go="toast" data-pattern="+33 2 61 91 00 77" data-result="rejeté">Rejeter<span class="visually-hidden"> +33 2 61 91 00 77</span></button>
+                      <button type="button" class="btn btn--outlined btn--sm" data-go="toast" data-pattern="+33 2 61 91 00 77" data-lead="Proposition" data-result="rejetée">Rejeter<span class="visually-hidden"> +33 2 61 91 00 77</span></button>
                     </div>
                   </td>
                 </tr>
@@ -167,7 +167,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td data-label="Motif"><div><span class="mono text-title-md">+33 4 65 71</span><br><span class="muted">Préfixe · 1 million de numéros</span></div></td>
+                  <td data-label="Motif"><div><span class="mono text-title-md">+33 4 65 71</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
                   <td data-label="Décision"><span class="pill pill--info">Approuvée</span></td>
                   <td data-label="Par">admin@example.com</td>
                   <td data-label="Le" class="num">20 déc. 2026</td>
@@ -181,7 +181,7 @@
                   <td class="table__actions"></td>
                 </tr>
                 <tr>
-                  <td data-label="Motif"><div><span class="mono text-title-md">+33 3 53 01</span><br><span class="muted">Préfixe · 1 million de numéros</span></div></td>
+                  <td data-label="Motif"><div><span class="mono text-title-md">+33 3 53 01</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
                   <td data-label="Décision"><span class="pill pill--info">Approuvée</span></td>
                   <td data-label="Par">admin@example.com</td>
                   <td data-label="Le" class="num">17 déc. 2026</td>
@@ -194,6 +194,27 @@
                   <td data-label="Le" class="num">12 déc. 2026</td>
                   <td class="table__actions"></td>
                 </tr>
+                <tr>
+                  <td data-label="Motif"><div><span class="mono text-title-md">+33 6 39 98 01 17</span><br><span class="muted">Numéro exact</span></div></td>
+                  <td data-label="Décision"><span class="pill pill--info">Approuvée</span></td>
+                  <td data-label="Par">admin@example.com</td>
+                  <td data-label="Le" class="num">9 déc. 2026</td>
+                  <td class="table__actions"><a class="btn btn--text btn--sm" href="06-shared-list.html">Voir dans la liste partagée</a></td>
+                </tr>
+                <tr>
+                  <td data-label="Motif"><div><span class="mono text-title-md">+33 5 36 49</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
+                  <td data-label="Décision"><span class="pill pill--info">Approuvée</span></td>
+                  <td data-label="Par">admin@example.com</td>
+                  <td data-label="Le" class="num">28 nov. 2026</td>
+                  <td class="table__actions"><a class="btn btn--text btn--sm" href="06-shared-list.html">Voir dans la liste partagée</a></td>
+                </tr>
+                <tr>
+                  <td data-label="Motif"><div><span class="mono text-title-md">+33 2 61 91</span><br><span class="muted">Préfixe · 10&#8239;000 numéros</span></div></td>
+                  <td data-label="Décision"><span class="pill pill--info">Approuvée</span></td>
+                  <td data-label="Par">admin@example.com</td>
+                  <td data-label="Le" class="num">14 nov. 2026</td>
+                  <td class="table__actions"><a class="btn btn--text btn--sm" href="06-shared-list.html">Voir dans la liste partagée</a></td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -204,7 +225,7 @@
 
   <!-- ADM-02, ADM-09: the dialog names the effect and its reach; the confirm button repeats the verb. -->
   <dialog class="dialog" data-open="approve-dialog" data-back="queue" aria-labelledby="approve-title" aria-describedby="approve-body">
-    <h2 class="dialog__title" id="approve-title">Bloquer <span class="mono" data-fill="pattern">+33 6</span> pour tous les membres ?</h2>
+    <h2 class="dialog__title" id="approve-title">Bloquer <span class="num" data-fill="pattern">+33 6</span> pour tous les membres ?</h2>
     <div class="dialog__body stack" id="approve-body">
       <p><span data-fill="scope">Tous les numéros qui commencent par +33 6</span> : rejet silencieux sur le téléphone des 6 membres, dès leur prochaine synchronisation.</p>
       <div class="banner banner--watch" data-if="broad">
@@ -214,14 +235,14 @@
     </div>
     <div class="dialog__actions">
       <button type="button" class="btn btn--text" data-go="queue">Annuler</button>
-      <button type="button" class="btn btn--filled" data-go="toast" data-result="ajouté à la liste partagée">Approuver et bloquer</button>
+      <button type="button" class="btn btn--filled" data-go="toast" data-lead="" data-result="ajouté à la liste partagée">Approuver et bloquer</button>
     </div>
   </dialog>
 
   <!-- X-06: the toast names the object and offers undo, for an approval and for a rejection. -->
   <div class="toast-region" data-show="toast">
     <div class="toast" role="status">
-      <span><span class="mono" data-fill="pattern">+33 1 99 00</span> <span data-fill="result">ajouté à la liste partagée</span></span>
+      <span><span data-fill="lead"></span> <span class="mono" data-fill="pattern">+33 1 99 00</span> <span data-fill="result">ajouté à la liste partagée</span></span>
       <button type="button" class="btn btn--text btn--sm" data-go="queue">Annuler</button>
     </div>
   </div>
