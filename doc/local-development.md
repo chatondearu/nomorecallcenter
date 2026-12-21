@@ -12,17 +12,17 @@ Android APK. Operators following a production-like install should still read
 | **Node 22 + pnpm 10** | Migrations, seeds, `pnpm dev:admin`, acceptance scripts |
 | **JDK 17 + Android SDK 35** | Only for `android/` builds (optional for API-only work) |
 
-**Recommended:** [Nix + direnv](../README.md#dev-shell-nix--direnv) at the repo root
-(`direnv allow`, then `nix develop -c …` for any command). Without Nix, install the
-same versions yourself and set `JAVA_HOME` / `ANDROID_HOME` per
+**Recommended:** [Mise](../mise.toml) for Node + pnpm (`mise install`, then
+`mise exec -- …`), and `nix develop -c …` for the Android toolchain. Without them,
+install the same versions yourself and set `JAVA_HOME` / `ANDROID_HOME` per
 [android/README.md](../android/README.md).
 
 ## First-time setup
 
 ```bash
 git clone …/nomorecallcenter.git && cd nomorecallcenter
-direnv allow                    # if you use direnv
-nix develop -c pnpm install     # or: pnpm install
+mise install                    # Node 22 + pnpm
+mise exec -- pnpm install       # or: pnpm install with mise activated
 
 cp .env.example .env            # gitignored; Compose reads it automatically
 ```
