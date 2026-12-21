@@ -1,0 +1,1498 @@
+/*
+ * Prototype kit (design audit phase 2, step 0). Plain CSS classes for the
+ * component list of foam/design-audit/REPORT.md, part 3.4 point 5.
+ * Needs tokens.css first. Colours come from --um3-* roles only: no hex here.
+ * Markup for every class: design/prototypes/index.html, section "Kit".
+ *
+ * Expressions (set on <body> or a wrapper):
+ *   default   admin web, "calm console": 40 px controls, 8 px radius, body 14 / 20
+ *   .site     public site: same controls, body 16 / 24
+ *   .android  stock Material 3 sizes, used inside .device (412 x 915)
+ *
+ * Contents: base · type · layout helpers · Button · Field · CopyField ·
+ * StatusPill · Chip · Segmented · Switch · Card · StatTile · ProtectionCard ·
+ * EventRow · ListItem (JournalRow, RuleRow) · SettingsSection · Tabs ·
+ * DataTable · EmptyState · PageHeader · NavItem + admin shell · Banner ·
+ * Dialog · Toast / snackbar · Menu · Bottom sheet · Bar · Skeleton ·
+ * Android device frame (app bar, navigation bar, FAB) · prototype scaffolding.
+ */
+
+/* ---- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--um3-surface);
+  color: var(--um3-on-surface);
+  font: var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul[class],
+ol[class] {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--um3-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Type roles (future Uno shortcuts: text-title-lg, text-body-md, ...) -- */
+
+.text-display-lg { font: var(--type-display-lg); }
+.text-display-md { font: var(--type-display-md); }
+.text-display-sm { font: var(--type-display-sm); }
+.text-headline-lg { font: var(--type-headline-lg); }
+.text-headline-md { font: var(--type-headline-md); }
+.text-headline-sm { font: var(--type-headline-sm); }
+.text-title-lg { font: var(--type-title-lg); }
+.text-title-md { font: var(--type-title-md); }
+.text-title-sm { font: var(--type-title-sm); }
+.text-body-lg { font: var(--type-body-lg); }
+.text-body-md { font: var(--type-body-md); }
+.text-body-sm { font: var(--type-body-sm); }
+.text-label-lg { font: var(--type-label-lg); }
+.text-label-md { font: var(--type-label-md); }
+.text-label-sm { font: var(--type-label-sm); }
+
+.muted { color: var(--um3-on-surface-variant); }
+
+/* Phone numbers, prefixes, counts: tabular figures. Hashes: mono as well. */
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.link {
+  color: var(--um3-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Layout helpers ------------------------------------------------------ */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, var(--space-md));
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap, var(--space-sm));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--min, 220px), 1fr));
+  gap: var(--gap, var(--space-md));
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.icon--sm {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- Button -------------------------------------------------------------- */
+/* Variants: --filled --tonal --outlined --text --danger. States: :disabled, [aria-busy="true"]. */
+
+.btn,
+.icon-btn {
+  --_layer: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.btn {
+  min-height: var(--control-h);
+  padding: 0 var(--space-md);
+  border-radius: var(--control-radius);
+  font: var(--type-label-lg);
+  white-space: nowrap;
+}
+
+.btn:hover,
+.icon-btn:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.btn:active,
+.icon-btn:active {
+  --_layer: color-mix(in srgb, currentColor var(--state-pressed), transparent);
+}
+
+.btn--filled {
+  background-color: var(--um3-primary);
+  color: var(--um3-on-primary);
+}
+
+.btn--tonal {
+  background-color: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+.btn--outlined {
+  border-color: var(--um3-outline);
+}
+
+.btn--text {
+  padding: 0 var(--space-12);
+}
+
+.btn--danger {
+  background-color: var(--um3-error);
+  color: var(--um3-on-error);
+}
+
+.btn--danger.btn--text,
+.btn--danger.btn--outlined {
+  background-color: transparent;
+  color: var(--um3-error);
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: 0 var(--space-12);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"],
+.icon-btn:disabled {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--um3-on-surface) 12%, transparent);
+  background-image: none;
+  color: color-mix(in srgb, var(--um3-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.btn--text:disabled,
+.btn--outlined:disabled,
+.icon-btn:disabled {
+  background-color: transparent;
+}
+
+/* Busy keeps the label readable: small ring + "Connexion…" (AND-23). */
+.btn[aria-busy="true"] {
+  pointer-events: none;
+}
+
+.btn[aria-busy="true"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: kit-spin 0.8s linear infinite;
+}
+
+@keyframes kit-spin {
+  to { transform: rotate(360deg); }
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  color: var(--um3-on-surface-variant);
+}
+
+.android .icon-btn {
+  width: 48px;
+  height: 48px;
+}
+
+/* Touch widths: 44 px minimum (ADM-13). */
+@media (max-width: 47.99em) {
+  .btn,
+  .btn--sm,
+  .nav-item {
+    min-height: var(--target-min);
+  }
+
+  .icon-btn {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+}
+
+/* ---- Field (label, control, supporting / error text) -------------------- */
+
+.field {
+  --field-label-bg: var(--um3-surface);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field__label {
+  font: var(--type-label-lg);
+  color: var(--um3-on-surface);
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field__input {
+  width: 100%;
+  min-height: var(--field-h);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--um3-outline);
+  border-radius: var(--field-radius);
+  background: var(--um3-surface-container-lowest);
+  color: var(--um3-on-surface);
+}
+
+.field__input::placeholder {
+  color: var(--um3-on-surface-variant);
+}
+
+.field__input:hover {
+  border-color: var(--um3-on-surface);
+}
+
+/* Focus keeps the global 2 px outline, so it also shows on a field in error. */
+.field__input:focus-visible {
+  border-color: var(--um3-primary);
+}
+
+.field__input:disabled {
+  border-color: color-mix(in srgb, var(--um3-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--um3-on-surface) 38%, transparent);
+}
+
+/* Trailing icon button (password visibility, clear). */
+.field__control .icon-btn {
+  position: absolute;
+  right: 0;
+}
+
+.field__control .field__input:has(+ .icon-btn) {
+  padding-right: 48px;
+}
+
+.field__support {
+  font: var(--type-body-sm);
+  color: var(--um3-on-surface-variant);
+}
+
+.field--error .field__input,
+.field__input[aria-invalid="true"] {
+  border-color: var(--um3-error);
+  box-shadow: inset 0 0 0 1px var(--um3-error);
+}
+
+.field--error .field__label,
+.field--error .field__support {
+  color: var(--um3-error);
+}
+
+/* Android: stock M3 outlined text field, label resting on the outline. */
+.android .field__label {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: var(--space-12);
+  padding: 0 var(--space-xs);
+  background: var(--field-label-bg);
+  font: var(--type-body-sm);
+  color: var(--um3-on-surface-variant);
+}
+
+.android .field__input {
+  padding: 0 var(--space-md);
+  background: transparent;
+  font: var(--type-body-lg);
+}
+
+.android .field__support {
+  padding: 0 var(--space-md);
+}
+
+.android .field:focus-within .field__label {
+  color: var(--um3-primary);
+}
+
+.android .field--error .field__label {
+  color: var(--um3-error);
+}
+
+/* ---- CopyField (read-only value + copy action, SITE-03) ------------------ */
+
+.copy-field {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--field-h);
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: var(--field-radius);
+  background: var(--um3-surface-container);
+  overflow: hidden;
+}
+
+.copy-field__value {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding: var(--space-sm) var(--space-12);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.copy-field .btn {
+  min-height: auto;
+  border-radius: 0;
+}
+
+/* ---- StatusPill (always with the word) ----------------------------------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 24px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--um3-surface-container-highest);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-md);
+  white-space: nowrap;
+}
+
+.pill .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.pill--blocked {
+  background: var(--um3-status-blocked-container);
+  color: var(--um3-on-status-blocked-container);
+}
+
+.pill--allowed {
+  background: var(--um3-status-allowed-container);
+  color: var(--um3-on-status-allowed-container);
+}
+
+.pill--watch {
+  background: var(--um3-status-watch-container);
+  color: var(--um3-on-status-watch-container);
+}
+
+.pill--info {
+  background: var(--um3-tertiary-container);
+  color: var(--um3-on-tertiary-container);
+}
+
+/* ---- Chip (duration presets, filters) ------------------------------------ */
+/* <button class="chip" aria-pressed="true"> or role="radio" aria-checked="true". */
+
+.chip {
+  --_layer: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--um3-outline);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-lg);
+  cursor: pointer;
+}
+
+.android .chip {
+  border-radius: var(--radius-sm);
+}
+
+.chip:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-checked="true"] {
+  border-color: transparent;
+  background-color: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+/* ---- Segmented button (Bloquer / Autoriser, match type, AND-07) ---------- */
+/* <div class="segmented" role="radiogroup"><button role="radio" aria-checked="true">. */
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--um3-outline);
+  border-radius: var(--control-radius);
+  overflow: hidden;
+}
+
+.segmented > * {
+  --_layer: transparent;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: calc(var(--control-h) - 2px);
+  padding: 0 var(--space-md);
+  border: 0;
+  border-left: 1px solid var(--um3-outline);
+  background-color: transparent;
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-surface);
+  font: var(--type-label-lg);
+  cursor: pointer;
+}
+
+.segmented > :first-child {
+  border-left: 0;
+}
+
+.segmented > :hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.segmented > [aria-checked="true"],
+.segmented > [aria-pressed="true"] {
+  background-color: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+.segmented--block {
+  display: flex;
+}
+
+/* ---- Switch -------------------------------------------------------------- */
+/* <input type="checkbox" role="switch" class="switch">; put it in a <label class="list-item"> so the whole row toggles (AND-11). */
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid var(--um3-outline);
+  border-radius: var(--radius-full);
+  background: var(--um3-surface-container-highest);
+  cursor: pointer;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--um3-outline);
+  transform: translateY(-50%);
+  transition: left var(--motion-fast), width var(--motion-fast), height var(--motion-fast);
+}
+
+.switch:checked {
+  border-color: var(--um3-primary);
+  background: var(--um3-primary);
+}
+
+.switch:checked::before {
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--um3-on-primary);
+}
+
+.switch:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ---- Card ---------------------------------------------------------------- */
+
+.card {
+  padding: var(--space-md);
+  border-radius: var(--card-radius);
+  background: var(--um3-surface-container);
+}
+
+.card--outlined {
+  border: 1px solid var(--um3-outline-variant);
+  background: var(--um3-surface);
+}
+
+.card--low {
+  background: var(--um3-surface-container-low);
+}
+
+/* ---- StatTile ------------------------------------------------------------ */
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-radius: var(--card-radius);
+  background: var(--um3-surface-container);
+}
+
+.stat-tile__label {
+  font: var(--type-label-lg);
+  color: var(--um3-on-surface-variant);
+}
+
+.stat-tile__value {
+  font: var(--type-headline-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile__support {
+  font: var(--type-body-sm);
+  color: var(--um3-on-surface-variant);
+}
+
+/* ---- ProtectionCard (active / inactive / unavailable, mode line) --------- */
+
+.protection-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-xs) var(--space-md);
+  align-items: center;
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--um3-surface-container-high);
+  color: var(--um3-on-surface);
+}
+
+/* The brand moment: primary, not primary-container (report 3.4, point 1). */
+.protection-card--active {
+  background: var(--um3-primary);
+  color: var(--um3-on-primary);
+}
+
+.protection-card--inactive {
+  background: var(--um3-error-container);
+  color: var(--um3-on-error-container);
+}
+
+.protection-card__icon {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  fill: currentColor;
+}
+
+.protection-card__title {
+  font: var(--type-title-lg);
+}
+
+.protection-card__mode {
+  font: var(--type-body-md);
+}
+
+.protection-card__action {
+  grid-column: 1 / -1;
+  margin-top: var(--space-sm);
+}
+
+/* On the filled card a button inverts to stay the single primary action. */
+.protection-card--active .btn--filled {
+  background-color: var(--um3-on-primary);
+  color: var(--um3-primary);
+}
+
+.protection-card--inactive .btn--filled {
+  background-color: var(--um3-error);
+  color: var(--um3-on-error);
+}
+
+/* ---- EventRow (compact card row: site mock, admin below 768) ------------- */
+
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-md);
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: var(--card-radius);
+  background: var(--um3-surface);
+}
+
+.event-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-row__title {
+  font: var(--type-title-sm);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-row__meta {
+  font: var(--type-body-sm);
+  color: var(--um3-on-surface-variant);
+}
+
+.event-row__time {
+  flex: none;
+  font: var(--type-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--um3-on-surface-variant);
+}
+
+/* ---- ListItem: JournalRow, RuleRow, settings rows ------------------------ */
+/* <li class="list-item"> static · <button|a|label class="list-item"> interactive. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list--divided > * + * {
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.list-item {
+  --_layer: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  background-color: transparent;
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-surface);
+  text-align: left;
+  text-decoration: none;
+}
+
+button.list-item,
+a.list-item,
+label.list-item {
+  cursor: pointer;
+}
+
+button.list-item:hover,
+a.list-item:hover,
+label.list-item:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.list-item__leading {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--um3-surface-container-highest);
+  color: var(--um3-on-surface-variant);
+}
+
+.list-item__leading--blocked {
+  background: var(--um3-status-blocked-container);
+  color: var(--um3-on-status-blocked-container);
+}
+
+.list-item__leading--allowed {
+  background: var(--um3-status-allowed-container);
+  color: var(--um3-on-status-allowed-container);
+}
+
+.list-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-item__headline {
+  font: var(--type-body-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.list-item__support {
+  font: var(--type-body-md);
+  color: var(--um3-on-surface-variant);
+}
+
+.list-item__trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--type-label-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--um3-on-surface-variant);
+}
+
+/* Day group in the journal: "Aujourd'hui", "Hier", "lun. 14 déc." (AND-16). */
+.day-header {
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+  font: var(--type-title-sm);
+  color: var(--um3-on-surface-variant);
+}
+
+/* ---- SettingsSection ----------------------------------------------------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.section + .section {
+  margin-top: var(--space-sm);
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.section__title {
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+  font: var(--type-title-sm);
+  color: var(--um3-primary);
+}
+
+/* ---- Tabs ---------------------------------------------------------------- */
+/* <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">. */
+
+.tabs {
+  display: flex;
+  gap: var(--space-xs);
+  border-bottom: 1px solid var(--um3-outline-variant);
+  overflow-x: auto;
+}
+
+.tab {
+  --_layer: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: 0 var(--space-md);
+  border: 0;
+  background-color: transparent;
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-surface-variant);
+  font: var(--type-title-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--um3-primary);
+}
+
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: var(--space-md);
+  bottom: 0;
+  left: var(--space-md);
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--um3-primary);
+}
+
+.android .tabs {
+  gap: 0;
+}
+
+.android .tab {
+  flex: 1;
+  justify-content: center;
+}
+
+/* ---- DataTable ----------------------------------------------------------- */
+/* <div class="table-wrap"><table class="table">. Add .table--stack + td[data-label] to stack rows below 600 px. */
+
+.table-wrap {
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: var(--card-radius);
+  background: var(--um3-surface);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body-md);
+}
+
+.table th,
+.table td {
+  height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  font: var(--type-label-md);
+  color: var(--um3-on-surface-variant);
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.table tbody tr:hover {
+  background: color-mix(in srgb, var(--um3-on-surface) 4%, transparent);
+}
+
+.table .table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table .table__actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 37.49em) {
+  .table--stack thead {
+    display: none;
+  }
+
+  .table--stack tbody tr {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-12) var(--space-md);
+  }
+
+  .table--stack td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    height: auto;
+    padding: 0;
+    text-align: right;
+  }
+
+  .table--stack td[data-label]::before {
+    content: attr(data-label);
+    font: var(--type-label-md);
+    color: var(--um3-on-surface-variant);
+  }
+}
+
+/* ---- EmptyState (icon, one sentence, one action) ------------------------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+  color: var(--um3-on-surface-variant);
+}
+
+.empty-state .icon {
+  width: 40px;
+  height: 40px;
+}
+
+.empty-state__title {
+  font: var(--type-title-md);
+  color: var(--um3-on-surface);
+}
+
+.empty-state .btn {
+  margin-top: var(--space-sm);
+}
+
+/* ---- PageHeader ---------------------------------------------------------- */
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.page-header__title {
+  font: var(--type-headline-sm);
+}
+
+.page-header__description {
+  margin-top: var(--space-xs);
+  color: var(--um3-on-surface-variant);
+}
+
+/* ---- NavItem + admin shell ----------------------------------------------- */
+
+.nav-item {
+  --_layer: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--control-h);
+  padding: 0 var(--space-12);
+  border-radius: var(--control-radius);
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-lg);
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.nav-item[aria-current="page"] {
+  background-color: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+.nav-item__badge {
+  margin-left: auto;
+  font: var(--type-label-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.shell__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-12);
+  border-right: 1px solid var(--um3-outline-variant);
+  background: var(--um3-surface-container-low);
+}
+
+.shell__brand {
+  padding: var(--space-sm) var(--space-12) var(--space-md);
+  font: var(--type-title-md);
+}
+
+.shell__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: 1120px;
+  padding: var(--space-lg);
+}
+
+.shell__bar {
+  display: none;
+}
+
+@media (max-width: 47.99em) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .shell__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-xs) var(--space-md);
+    border-bottom: 1px solid var(--um3-outline-variant);
+  }
+
+  .shell__nav {
+    display: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--um3-outline-variant);
+  }
+
+  .shell__nav.is-open {
+    display: flex;
+  }
+
+  .shell__main {
+    padding: var(--space-md);
+  }
+}
+
+/* ---- Banner (stale data, new events, inline notice) ---------------------- */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--control-radius);
+  background: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+.banner > :first-child {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.banner--watch {
+  background: var(--um3-status-watch-container);
+  color: var(--um3-on-status-watch-container);
+}
+
+.banner--error {
+  background: var(--um3-error-container);
+  color: var(--um3-on-error-container);
+}
+
+.banner .btn {
+  color: inherit;
+}
+
+/* ---- Dialog -------------------------------------------------------------- */
+/* Native <dialog class="dialog">, or static inside .scrim to show the state on a page. */
+
+.dialog {
+  width: min(100% - 2 * var(--space-md), 28rem);
+  padding: var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--um3-surface-container-high);
+  color: var(--um3-on-surface);
+  box-shadow: var(--elevation-3);
+}
+
+.android .dialog {
+  border-radius: var(--radius-xl);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--um3-scrim) 32%, transparent);
+}
+
+.dialog__title {
+  font: var(--type-headline-sm);
+}
+
+.dialog__body {
+  margin-top: var(--space-md);
+  color: var(--um3-on-surface-variant);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.scrim {
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg) var(--space-md);
+  background: color-mix(in srgb, var(--um3-scrim) 32%, transparent);
+}
+
+/* ---- Toast / snackbar (names the object, offers undo, X-06) -------------- */
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: fit-content;
+  max-width: min(100%, 36rem);
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--um3-inverse-surface);
+  color: var(--um3-inverse-on-surface);
+  box-shadow: var(--elevation-3);
+}
+
+.android .toast {
+  width: auto;
+  border-radius: var(--radius-xs);
+}
+
+.toast > :first-child {
+  flex: 1;
+  padding: var(--space-sm) 0;
+}
+
+.toast .btn {
+  color: var(--um3-inverse-primary);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 10;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  left: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  pointer-events: none;
+}
+
+.toast-region > * {
+  pointer-events: auto;
+}
+
+/* ---- Menu (row overflow: Prolonger, Rendre permanente, Supprimer) -------- */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 11rem;
+  padding: var(--space-sm) 0;
+  border-radius: var(--radius-xs);
+  background: var(--um3-surface-container);
+  box-shadow: var(--elevation-3);
+}
+
+.menu__item {
+  --_layer: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--control-h);
+  padding: 0 var(--space-md);
+  border: 0;
+  background-color: transparent;
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-surface);
+  font: var(--type-label-lg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.android .menu__item {
+  min-height: 48px;
+  font: var(--type-body-lg);
+}
+
+.menu__item:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+.menu__item--danger {
+  color: var(--um3-error);
+}
+
+/* ---- Bottom sheet (journal entry actions, AND-04) ------------------------ */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 var(--space-md);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--um3-surface-container-low);
+  box-shadow: var(--elevation-1);
+}
+
+.sheet__handle {
+  align-self: center;
+  width: 32px;
+  height: 4px;
+  margin: var(--space-md) 0;
+  border-radius: var(--radius-full);
+  background: var(--um3-on-surface-variant);
+  opacity: 0.4;
+}
+
+.sheet__header {
+  padding: 0 var(--space-lg) var(--space-md);
+}
+
+/* ---- Bar (proportional share with the count as text, AND-22) ------------- */
+/* <div class="bar"><span style="--value: 62%"></span></div> */
+
+.bar {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--um3-surface-container-highest);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  width: var(--value, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--um3-primary);
+}
+
+/* ---- Skeleton (hold the layout while loading, AND-21) -------------------- */
+
+.skeleton {
+  display: block;
+  min-height: 1em;
+  border-radius: var(--radius-xs);
+  background: var(--um3-surface-container-highest);
+  animation: kit-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes kit-pulse {
+  to { opacity: 0.5; }
+}
+
+/* ---- Android device frame ------------------------------------------------ */
+/*
+ * <div class="device android">
+ *   <header class="app-bar">…</header>
+ *   <main class="device__content">…</main>
+ *   <nav class="nav-bar">…</nav>
+ * </div>
+ * Overlays inside the frame: .device__overlay (scrim + sheet or dialog), .device .toast, .fab.
+ */
+
+.device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 412px;
+  height: 915px;
+  max-width: 100%;
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: 28px;
+  background: var(--um3-surface);
+  color: var(--um3-on-surface);
+  font: var(--body);
+  overflow: hidden;
+}
+
+.device__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.device__content--padded {
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+.device__overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--um3-scrim) 32%, transparent);
+}
+
+.device__overlay--center {
+  align-items: center;
+  justify-content: center;
+}
+
+.device .toast {
+  position: absolute;
+  z-index: 3;
+  right: var(--space-md);
+  bottom: 96px;
+  left: var(--space-md);
+}
+
+.app-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 64px;
+  padding: 0 var(--space-xs);
+  background: var(--um3-surface);
+}
+
+.app-bar__title {
+  flex: 1;
+  padding: 0 var(--space-12);
+  font: var(--type-title-lg);
+}
+
+.nav-bar {
+  flex: none;
+  display: flex;
+  min-height: 80px;
+  background: var(--um3-surface-container);
+}
+
+.nav-bar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border: 0;
+  background: transparent;
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-md);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-bar__item .icon {
+  box-sizing: content-box;
+  padding: var(--space-xs) 20px;
+  border-radius: var(--radius-full);
+}
+
+.nav-bar__item[aria-current="page"] {
+  color: var(--um3-on-surface);
+}
+
+.nav-bar__item[aria-current="page"] .icon {
+  background: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+/* Extended FAB: "Ajouter une règle" (AND-08). */
+.fab {
+  --_layer: transparent;
+  position: absolute;
+  z-index: 1;
+  right: var(--space-md);
+  bottom: 96px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 56px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--um3-primary-container);
+  background-image: linear-gradient(var(--_layer), var(--_layer));
+  color: var(--um3-on-primary-container);
+  font: var(--type-label-lg);
+  box-shadow: var(--elevation-3);
+  cursor: pointer;
+}
+
+.fab:hover {
+  --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
+}
+
+/* ---- Prototype scaffolding (not product components) ---------------------- */
+
+/* Top strip of every prototype page: back to the hub, page name, theme toggle. */
+.proto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--um3-outline-variant);
+  background: var(--um3-surface-container-low);
+  font: var(--type-body-md);
+}
+
+/* States side by side: <section class="states"><figure class="state"><figcaption class="state__label">. */
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-md);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.state__label {
+  font: var(--type-label-lg);
+  color: var(--um3-on-surface-variant);
+}

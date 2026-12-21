@@ -33,13 +33,14 @@ Same **MD3 role names** and hex values on all three (Android via generated `Colo
 
 - **Seed**: `#1A6352` (Deep Forest Pine)  
 - **Scheme**: MD3 tonal spot (generate full light/dark via `@material/material-color-utilities` in the Nuxt shared layer — BAJO-style)  
-- **Token file**: `design/tokens/md3-colors.json` (checked-in light snapshot from Stitch; dark regenerated from seed)
+- **Canonical palette** (ADR-009, amendment 2026-12-21): the generated tonal-spot roles, light and dark. Light `primary` is `#0f6b57`. The Stitch snapshot is retired. Current values: `design/prototypes/assets/tokens.css` (`node design/prototypes/generate-tokens.mjs`).
+- **Token file**: `design/tokens/md3-colors.json` holds the seed, status sources, radii and spacing. Its `light` block is the retired Stitch snapshot until the token generator replaces it; do not copy hex values from it.
 
 ### Semantic extras (not raw hex in components)
 
 | Role | Meaning |
 | ---- | ------- |
-| primary / primary-container | Protection active, primary CTAs |
+| primary | Protection active, primary CTAs (filled). `primary-container` is the light tonal container, not a dark block |
 | secondary | Framing, secondary chips |
 | tertiary | Technical metadata, sync/instance hints |
 | error | Destructive / blocked emphasis (use sparingly) |

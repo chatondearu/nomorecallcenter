@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototypes · nomorecallcenter</title>
+  <!-- Theme: same three lines on every prototype page, before the stylesheets. -->
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/kit.css">
+  <style>
+    /* Hub-only layout. Prototype pages should not need more than tokens.css + kit.css. */
+    .hub { max-width: 1200px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-xl); --gap: var(--space-xl); }
+    .hub h2 { font: var(--type-headline-sm); }
+    .hub h3 { font: var(--type-title-md); }
+    .hub section { --gap: var(--space-md); }
+    @media (min-width: 64em) { .hub-nav { position: sticky; top: 0; z-index: 5; } }
+    .swatch { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md); min-height: 88px; padding: var(--space-12); border: 1px solid var(--um3-outline-variant); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); font: var(--type-label-md); }
+    .swatch output { font: var(--type-body-sm); font-variant-numeric: tabular-nums; }
+    .specimen { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-md); border: 1px dashed var(--um3-outline-variant); border-radius: var(--radius-md); min-width: 0; }
+    .specimen > h4 { font: var(--type-label-md); color: var(--um3-on-surface-variant); }
+    .shape { display: grid; place-items: center; width: 72px; height: 56px; border: 1px solid var(--um3-outline); background: var(--um3-surface-container); font: var(--type-label-md); }
+    .space { height: 16px; background: var(--um3-primary); border-radius: 2px; }
+    pre { margin: 0; padding: var(--space-md); border-radius: var(--radius-md); background: var(--um3-surface-container); font: 400 0.8125rem/1.25rem var(--font-mono); overflow-x: auto; }
+    code { font-family: var(--font-mono); font-size: 0.92em; }
+  </style>
+</head>
+<body>
+  <!-- Icons: Material Symbols glyphs (Apache-2.0), inlined. Copy the symbols a page needs. -->
+  <svg hidden>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+  </svg>
+
+  <header class="proto-bar hub-nav">
+    <strong>nomorecallcenter · prototypes</strong>
+    <nav class="cluster" aria-label="Sections">
+      <a class="btn btn--text btn--sm" href="#pages">Pages</a>
+      <a class="btn btn--text btn--sm" href="#direction">Direction</a>
+      <a class="btn btn--text btn--sm" href="#tokens">Tokens</a>
+      <a class="btn btn--text btn--sm" href="#kit">Kit</a>
+      <a class="btn btn--text btn--sm" href="#conventions">Conventions</a>
+    </nav>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <main class="hub stack">
+    <header class="stack" style="--gap: var(--space-sm)">
+      <h1 class="text-headline-lg">Audit design, phase 2 : prototypes</h1>
+      <p class="muted text-body-lg">
+        Pages HTML statiques, une par écran, qui montrent la direction « socle MD3, deux expressions » avant tout changement de code produit.
+        Rapport : <a class="link" href="../../foam/design-audit/REPORT.md">foam/design-audit/REPORT.md</a> ·
+        étape 0 : <a class="link" href="../../foam/design-audit/STEP0.md">STEP0.md</a> ·
+        captures « avant » : <a class="link" href="../audit/README.md">design/audit/</a>.
+      </p>
+    </header>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="pages">
+      <h2>Pages prévues</h2>
+      <p class="muted">Étape 1 du plan. Les liens pointent vers les fichiers à créer ; une page livrée passe de « À venir » à « Prête ».</p>
+
+      <h3>Android · cadre 412 × 915</h3>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th>Fichier</th><th>Écran</th><th>États</th><th>Constats</th><th>Avancement</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Fichier"><a class="link" href="android/01-onboarding.html">android/01-onboarding.html</a></td><td data-label="Écran">Premier lancement (nouveau)</td><td data-label="États">valeur · demande du rôle · rôle refusé</td><td data-label="Constats">AND-06</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/02-home.html">android/02-home.html</a></td><td data-label="Écran">Accueil</td><td data-label="États">active · inactive · rôle indisponible · contacts uniquement · journal vide</td><td data-label="Constats">AND-01, AND-14, AND-19</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/03-journal.html">android/03-journal.html</a></td><td data-label="Écran">Historique + fiche d'un appel (nouveau)</td><td data-label="États">groupé par jour · actions · vide</td><td data-label="Constats">AND-04, AND-16, AND-02</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/04-rules.html">android/04-rules.html</a></td><td data-label="Écran">Règles</td><td data-label="États">Personnelles · Liste partagée · vide · menu de ligne · annulation</td><td data-label="Constats">AND-03, AND-07, AND-10, AND-11, AND-20</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/05-rule-form.html">android/05-rule-form.html</a></td><td data-label="Écran">Ajouter / modifier une règle</td><td data-label="États">vide · aperçu · erreur de saisie · enregistrée</td><td data-label="Constats">AND-08, AND-09</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/06-stats.html">android/06-stats.html</a></td><td data-label="Écran">Statistiques</td><td data-label="États">appareil · portées distantes désactivées · chargement · données · vide</td><td data-label="Constats">AND-12, AND-21, AND-22</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/07-settings.html">android/07-settings.html</a></td><td data-label="Écran">Paramètres</td><td data-label="États">sections · autorisation refusée · outil de test · À propos</td><td data-label="Constats">AND-13, AND-15, AND-25</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/08-instance.html">android/08-instance.html</a></td><td data-label="Écran">Connexion à l'instance</td><td data-label="États">repos · en cours · quatre erreurs · « J'ai une invitation »</td><td data-label="Constats">AND-05, AND-23</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/09-system.html">android/09-system.html</a></td><td data-label="Écran">Notification + icône du lanceur</td><td data-label="États">notification · icône adaptative</td><td data-label="Constats">AND-17</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Admin · 1440 et 375</h3>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th>Fichier</th><th>Écran</th><th>États</th><th>Constats</th><th>Avancement</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Fichier"><a class="link" href="admin/01-login.html">admin/01-login.html</a></td><td data-label="Écran">Connexion</td><td data-label="États">repos · en cours · erreur</td><td data-label="Constats">ADM-01, ADM-05</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="admin/02-overview.html">admin/02-overview.html</a></td><td data-label="Écran">Vue d'ensemble</td><td data-label="États">données · périmées · instance neuve</td><td data-label="Constats">ADM-08, ADM-10</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="admin/03-moderation.html">admin/03-moderation.html</a></td><td data-label="Écran">Modération</td><td data-label="États">file avec éléments de décision · dialogue d'approbation · annulation · onglet Traitées · vide</td><td data-label="Constats">ADM-02, ADM-03, ADM-09, ADM-11</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="admin/04-members.html">admin/04-members.html</a></td><td data-label="Écran">Membres et invitations</td><td data-label="États">membres · invitations · créée (copier le lien) · dialogue de révocation</td><td data-label="Constats">ADM-04, X-01</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="admin/05-events.html">admin/05-events.html</a></td><td data-label="Écran">Événements</td><td data-label="États">tableau · bandeau de nouveaux événements · dialogue de révélation · révélé (consigné, ADR-011) · filtres</td><td data-label="Constats">ADM-06, ADM-07, ADM-14</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="admin/06-shared-list.html">admin/06-shared-list.html</a></td><td data-label="Écran">Liste partagée (nouveau)</td><td data-label="États">entrées · dialogue de retrait</td><td data-label="Constats">ADM-02</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Site public · 375, 768 et 1440</h3>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th>Fichier</th><th>Écran</th><th>États</th><th>Constats</th><th>Avancement</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Fichier"><a class="link" href="site/01-landing.html">site/01-landing.html</a></td><td data-label="Écran">Site de présentation</td><td data-label="États">accroche · fonctionnement · vie privée · obtenir l'application · héberger · pied de page</td><td data-label="Constats">SITE-01 à SITE-06</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="site/02-join.html">site/02-join.html</a></td><td data-label="Écran">Rejoindre une instance (nouveau)</td><td data-label="États">formulaire · invitation invalide ou expirée · compte créé, étapes suivantes</td><td data-label="Constats">X-01</td><td data-label="Avancement"><span class="pill pill--watch">À venir</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="direction">
+      <h2>Direction : socle MD3, deux expressions</h2>
+      <div class="grid" style="--min: 320px">
+        <div class="card stack" style="--gap: var(--space-sm)">
+          <h3>Ce qui change</h3>
+          <ol class="stack" style="--gap: var(--space-sm); padding-left: 1.25rem; list-style: decimal">
+            <li><strong>Une seule source de tokens.</strong> Schéma tonal-spot généré depuis la graine <span class="mono">#1A6352</span>, clair et sombre. L'instantané Stitch est retiré.</li>
+            <li><strong>Statuts en rôles complets.</strong> Bloqué, Autorisé, En attente : couleur, conteneur et leurs « on », toujours avec le mot.</li>
+            <li><strong>Android : Material 3 d'origine.</strong> Composants et formes Compose, pas de widget maison quand un composant existe.</li>
+            <li><strong>Web : « console calme ».</strong> Mêmes rôles, densité web : contrôles de 40 px, rayon 8 px, cartes 12 px, tableaux pour les listes d'administration.</li>
+            <li><strong>Un kit à la taille du produit.</strong> La liste de la section Kit, rien de plus.</li>
+            <li><strong>Une seule voix.</strong> Le glossaire du rapport, sur les trois surfaces.</li>
+          </ol>
+        </div>
+        <div class="card stack" style="--gap: var(--space-sm)">
+          <h3>Décisions du mainteneur (2026-12-21)</h3>
+          <ol class="stack" style="--gap: var(--space-sm); padding-left: 1.25rem; list-style: decimal">
+            <li>Palette canonique : tonal-spot généré depuis la graine, pas l'instantané Stitch (ADR-009, amendement).</li>
+            <li>Une invitation s'utilise sur une page web de l'instance : <span class="mono">site/02-join.html</span>.</li>
+            <li>« Proposer à la liste partagée » revient comme action d'une entrée du journal et d'une ligne de règle, pour les règles de blocage seulement.</li>
+            <li>Profil de densité web et Reka UI acceptés.</li>
+            <li>La révélation d'un numéro par un administrateur est consignée et affichée comme telle (ADR-011).</li>
+          </ol>
+        </div>
+        <div class="card stack" style="--gap: var(--space-sm)">
+          <h3>Glossaire</h3>
+          <dl class="stack" style="--gap: var(--space-xs)">
+            <div class="cluster"><dt class="muted">Produit</dt><dd>nomorecallcenter</dd></div>
+            <div class="cluster"><dt class="muted">Fonction, rôle système</dt><dd>Filtrage d'appels</dd></div>
+            <div class="cluster"><dt class="muted">Effets d'une règle</dt><dd>Bloquer · Autoriser</dd></div>
+            <div class="cluster"><dt class="muted">Issue d'un appel</dt><dd>Bloqué · Autorisé</dd></div>
+            <div class="cluster"><dt class="muted">Compteur d'appels vus</dt><dd>Analysés</dd></div>
+            <div class="cluster"><dt class="muted">Comportement d'un blocage</dt><dd>Rejet silencieux</dd></div>
+            <div class="cluster"><dt class="muted">Adresse du serveur</dt><dd>Adresse de l'instance</dd></div>
+            <div class="cluster"><dt class="muted">Liste modérée</dt><dd>Liste partagée</dd></div>
+            <div class="cluster"><dt class="muted">Liste fournie</dt><dd>Liste ARCEP</dd></div>
+            <div class="cluster"><dt class="muted">Fin de session</dt><dd>Se déconnecter</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="tokens">
+      <h2>Tokens</h2>
+      <p class="muted">
+        <span class="mono">assets/tokens.css</span> est généré par <span class="mono">node design/prototypes/generate-tokens.mjs</span>.
+        Chaque pastille affiche le contraste WCAG mesuré dans le thème courant.
+      </p>
+
+      <h3>Paires de rôles</h3>
+      <div class="grid" style="--min: 150px; --gap: var(--space-sm)" id="swatches">
+        <div class="swatch" style="--bg: var(--um3-primary); --fg: var(--um3-on-primary)">primary<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-primary-container); --fg: var(--um3-on-primary-container)">primary-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-secondary); --fg: var(--um3-on-secondary)">secondary<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-secondary-container); --fg: var(--um3-on-secondary-container)">secondary-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-tertiary); --fg: var(--um3-on-tertiary)">tertiary<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-tertiary-container); --fg: var(--um3-on-tertiary-container)">tertiary-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-error); --fg: var(--um3-on-error)">error<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-error-container); --fg: var(--um3-on-error-container)">error-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface); --fg: var(--um3-on-surface)">surface<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface); --fg: var(--um3-on-surface-variant)">on-surface-variant<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface-container-low); --fg: var(--um3-on-surface)">surface-container-low<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface-container); --fg: var(--um3-on-surface)">surface-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface-container-high); --fg: var(--um3-on-surface)">surface-container-high<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface-container-highest); --fg: var(--um3-on-surface-variant)">surface-container-highest<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface); --fg: var(--um3-primary)">primary sur surface<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-surface); --fg: var(--um3-outline)">outline (bordure, pas de texte)<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-inverse-surface); --fg: var(--um3-inverse-on-surface)">inverse-surface<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-inverse-surface); --fg: var(--um3-inverse-primary)">inverse-primary<output></output></div>
+      </div>
+
+      <h3>Statuts</h3>
+      <div class="grid" style="--min: 150px; --gap: var(--space-sm)">
+        <div class="swatch" style="--bg: var(--um3-status-blocked); --fg: var(--um3-on-status-blocked)">status-blocked<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-status-blocked-container); --fg: var(--um3-on-status-blocked-container)">status-blocked-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-status-allowed); --fg: var(--um3-on-status-allowed)">status-allowed<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-status-allowed-container); --fg: var(--um3-on-status-allowed-container)">status-allowed-container<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-status-watch); --fg: var(--um3-on-status-watch)">status-watch<output></output></div>
+        <div class="swatch" style="--bg: var(--um3-status-watch-container); --fg: var(--um3-on-status-watch-container)">status-watch-container<output></output></div>
+      </div>
+
+      <div class="grid" style="--min: 320px">
+        <div class="stack" style="--gap: var(--space-sm)">
+          <h3>Échelle typographique</h3>
+          <p class="text-display-sm">display-sm 36 / 44</p>
+          <p class="text-headline-lg">headline-lg 32 / 40</p>
+          <p class="text-headline-md">headline-md 28 / 36</p>
+          <p class="text-headline-sm">headline-sm 24 / 32</p>
+          <p class="text-title-lg">title-lg 22 / 28</p>
+          <p class="text-title-md">title-md 16 / 24, 500</p>
+          <p class="text-title-sm">title-sm 14 / 20, 500</p>
+          <p class="text-body-lg">body-lg 16 / 24 : site et Android</p>
+          <p class="text-body-md">body-md 14 / 20 : admin</p>
+          <p class="text-body-sm">body-sm 12 / 16</p>
+          <p class="text-label-lg">label-lg 14 / 20, 500</p>
+          <p class="text-label-md">label-md 12 / 16, 500</p>
+          <p class="text-label-sm">label-sm 11 / 16, 500</p>
+          <p class="mono">+33 1 99 00 01 42 · 9f2c41d07ab3 (mono, chiffres tabulaires)</p>
+        </div>
+        <div class="stack">
+          <h3>Formes</h3>
+          <div class="cluster">
+            <div class="shape" style="border-radius: var(--radius-xs)">xs 4</div>
+            <div class="shape" style="border-radius: var(--radius-sm)">sm 8</div>
+            <div class="shape" style="border-radius: var(--radius-md)">md 12</div>
+            <div class="shape" style="border-radius: var(--radius-lg)">lg 16</div>
+            <div class="shape" style="border-radius: var(--radius-xl)">xl 24</div>
+            <div class="shape" style="border-radius: var(--radius-full)">full</div>
+          </div>
+          <h3>Espacements</h3>
+          <div class="stack" style="--gap: var(--space-xs)">
+            <div class="cluster"><div class="space" style="width: var(--space-xs)"></div><span class="text-label-md">xs 4</span></div>
+            <div class="cluster"><div class="space" style="width: var(--space-sm)"></div><span class="text-label-md">sm 8</span></div>
+            <div class="cluster"><div class="space" style="width: var(--space-12)"></div><span class="text-label-md">12 (demi-pas)</span></div>
+            <div class="cluster"><div class="space" style="width: var(--space-md)"></div><span class="text-label-md">md 16</span></div>
+            <div class="cluster"><div class="space" style="width: var(--space-lg)"></div><span class="text-label-md">lg 24</span></div>
+            <div class="cluster"><div class="space" style="width: var(--space-xl)"></div><span class="text-label-md">xl 32</span></div>
+          </div>
+          <h3>Expressions</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Classe</th><th>Corps</th><th>Contrôle</th><th>Champ</th><th>Cible</th></tr></thead>
+              <tbody>
+                <tr><td>défaut (admin)</td><td>14 / 20</td><td>40 px, rayon 8</td><td>40 px, rayon 8</td><td>44 px</td></tr>
+                <tr><td><span class="mono">.site</span></td><td>16 / 24</td><td>40 px, rayon 8</td><td>40 px, rayon 8</td><td>44 px</td></tr>
+                <tr><td><span class="mono">.android</span></td><td>16 / 24</td><td>40 dp, pilule</td><td>56 dp, rayon 4</td><td>48 dp</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="kit">
+      <h2>Kit</h2>
+      <p class="muted">Balisage de référence pour <span class="mono">assets/kit.css</span>. Copiez un bloc tel quel ; les libellés suivent le glossaire.</p>
+
+      <h3>Expression web</h3>
+      <div class="grid" style="--min: 340px">
+        <div class="specimen">
+          <h4>Button : filled · tonal · outlined · text · danger · occupé · désactivé</h4>
+          <div class="cluster">
+            <button type="button" class="btn btn--filled">Approuver et bloquer</button>
+            <button type="button" class="btn btn--tonal">Copier le lien</button>
+            <button type="button" class="btn btn--outlined">Rejeter</button>
+            <button type="button" class="btn btn--text">Annuler</button>
+            <button type="button" class="btn btn--danger">Révoquer</button>
+            <button type="button" class="btn btn--danger btn--text">Retirer</button>
+            <button type="button" class="btn btn--filled" aria-busy="true">Connexion…</button>
+            <button type="button" class="btn btn--filled" disabled>Créer une invitation</button>
+            <button type="button" class="btn btn--tonal btn--sm">Petit, 36 px</button>
+            <button type="button" class="icon-btn" aria-label="Plus d'actions"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>Field : texte d'aide · erreur · bouton de fin</h4>
+          <div class="field">
+            <label class="field__label" for="k-email">Adresse e-mail du destinataire (facultatif)</label>
+            <input class="field__input" id="k-email" type="email" autocomplete="off" placeholder="prenom@example.org" aria-describedby="k-email-help">
+            <p class="field__support" id="k-email-help">Aucun e-mail n'est envoyé : transmettez le lien vous-même.</p>
+          </div>
+          <div class="field field--error">
+            <label class="field__label" for="k-pass">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="k-pass" type="password" value="motdepasse" aria-invalid="true" aria-describedby="k-pass-err">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="k-pass-err">Adresse e-mail ou mot de passe incorrect.</p>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>CopyField</h4>
+          <div class="field">
+            <span class="field__label" id="k-copy">Adresse de l'instance</span>
+            <div class="copy-field" role="group" aria-labelledby="k-copy">
+              <output class="copy-field__value">https://appels.example.org</output>
+              <button type="button" class="btn btn--tonal"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg>Copier l'adresse</button>
+            </div>
+            <p class="field__support" role="status">Adresse copiée.</p>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>StatusPill · Chip · Segmented · Switch</h4>
+          <div class="cluster">
+            <span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span>
+            <span class="pill pill--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Autorisé</span>
+            <span class="pill pill--watch">En attente</span>
+            <span class="pill">Analysé</span>
+            <span class="pill pill--info">Test</span>
+          </div>
+          <div class="cluster" role="radiogroup" aria-label="Durée">
+            <button type="button" class="chip" role="radio" aria-checked="false">1 h</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">24 h</button>
+            <button type="button" class="chip" role="radio" aria-checked="true">7 j</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">30 j</button>
+            <button type="button" class="chip" role="radio" aria-checked="false">Permanente</button>
+          </div>
+          <div class="cluster">
+            <div class="segmented" role="radiogroup" aria-label="Effet">
+              <button type="button" role="radio" aria-checked="true">Bloquer</button>
+              <button type="button" role="radio" aria-checked="false">Autoriser</button>
+            </div>
+            <input type="checkbox" role="switch" class="switch" aria-label="Exemple désactivé">
+            <input type="checkbox" role="switch" class="switch" aria-label="Exemple activé" checked>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>PageHeader · Tabs · Banner</h4>
+          <div class="page-header">
+            <div>
+              <h4 class="page-header__title">Modération</h4>
+              <p class="page-header__description">Propositions des membres pour la liste partagée.</p>
+            </div>
+            <a class="btn btn--outlined" href="#kit">Voir la liste partagée</a>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Propositions">
+            <button type="button" class="tab" role="tab" aria-selected="true">En attente <span class="pill pill--watch num">3</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false">Traitées</button>
+          </div>
+          <div class="banner" role="status">
+            <span>3 nouveaux événements</span>
+            <button type="button" class="btn btn--text btn--sm">Afficher</button>
+          </div>
+          <div class="banner banner--watch" role="status">
+            <span>Données non actualisées. Dernière mise à jour à 14:02:05.</span>
+            <button type="button" class="btn btn--text btn--sm">Réessayer</button>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>StatTile</h4>
+          <div class="grid" style="--min: 130px; --gap: var(--space-sm)">
+            <div class="stat-tile"><span class="stat-tile__label">Analysés</span><span class="stat-tile__value">1 284</span><span class="stat-tile__support">30 derniers jours</span></div>
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">312</span><span class="stat-tile__support">30 derniers jours</span></div>
+          </div>
+        </div>
+
+        <div class="specimen" style="grid-column: 1 / -1">
+          <h4>DataTable (.table--stack : lignes empilées sous 600 px)</h4>
+          <div class="table-wrap">
+            <table class="table table--stack">
+              <thead>
+                <tr><th>Heure</th><th>Membre</th><th>Préfixe</th><th>Statut</th><th>Empreinte</th><th class="table__actions"><span class="visually-hidden">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Heure" class="num">aujourd'hui 14:02</td>
+                  <td data-label="Membre">camille@example.com</td>
+                  <td data-label="Préfixe" class="mono">+33 1 99</td>
+                  <td data-label="Statut"><span class="pill pill--blocked">Bloqué</span></td>
+                  <td data-label="Empreinte" class="mono muted">9f2c41d0…</td>
+                  <td class="table__actions"><button type="button" class="btn btn--text btn--sm">Révéler le numéro</button></td>
+                </tr>
+                <tr>
+                  <td data-label="Heure" class="num">aujourd'hui 11:47</td>
+                  <td data-label="Membre">camille@example.com</td>
+                  <td data-label="Préfixe" class="mono">+33 6 39</td>
+                  <td data-label="Statut"><span class="pill pill--allowed">Autorisé</span></td>
+                  <td data-label="Empreinte" class="mono muted">41ab07c3…</td>
+                  <td class="table__actions"><button type="button" class="btn btn--text btn--sm">Révéler le numéro</button></td>
+                </tr>
+                <tr>
+                  <td data-label="Heure" class="num">hier 18:20</td>
+                  <td data-label="Membre">admin@example.com</td>
+                  <td data-label="Préfixe" class="mono">+33 2 61</td>
+                  <td data-label="Statut"><span class="pill">Analysé</span></td>
+                  <td data-label="Empreinte" class="mono muted">c07d93e1…</td>
+                  <td class="table__actions"><span class="mono">+33 2 61 91 00 77</span> <span class="pill pill--info">Révélé · consigné</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>Dialog (statique dans .scrim ; sinon &lt;dialog class="dialog"&gt;)</h4>
+          <div class="scrim">
+            <div class="dialog" role="alertdialog" aria-labelledby="k-dlg-title" aria-describedby="k-dlg-body">
+              <h4 class="dialog__title" id="k-dlg-title">Bloquer +33 1 99… pour tous les membres ?</h4>
+              <p class="dialog__body" id="k-dlg-body">Tous les numéros qui commencent par +33 1 99 seront rejetés en silence sur le téléphone de chaque membre.</p>
+              <div class="dialog__actions">
+                <button type="button" class="btn btn--text">Annuler</button>
+                <button type="button" class="btn btn--filled">Approuver et bloquer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>Toast avec annulation · Menu</h4>
+          <div class="toast" role="status">
+            <span>+33 1 99 ajouté à la liste partagée</span>
+            <button type="button" class="btn btn--text btn--sm">Annuler</button>
+          </div>
+          <div class="menu" role="menu">
+            <button type="button" class="menu__item" role="menuitem">Prolonger</button>
+            <button type="button" class="menu__item" role="menuitem">Rendre permanente</button>
+            <button type="button" class="menu__item" role="menuitem">Proposer à la liste partagée</button>
+            <button type="button" class="menu__item menu__item--danger" role="menuitem">Supprimer</button>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>NavItem (dans .shell__nav)</h4>
+          <nav class="stack" style="--gap: var(--space-xs)" aria-label="Exemple de navigation">
+            <a class="nav-item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Vue d'ensemble</a>
+            <a class="nav-item" href="#kit" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Modération<span class="nav-item__badge">3</span></a>
+            <a class="nav-item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Membres et invitations</a>
+            <a class="nav-item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>Événements</a>
+            <a class="nav-item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Liste partagée</a>
+          </nav>
+        </div>
+
+        <div class="specimen">
+          <h4>ProtectionCard : active · inactive · mode</h4>
+          <div class="protection-card protection-card--active">
+            <svg class="protection-card__icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p class="protection-card__title">Protection active</p>
+            <p class="protection-card__mode">Rejet silencieux des numéros bloqués</p>
+          </div>
+          <div class="protection-card protection-card--active">
+            <svg class="protection-card__icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p class="protection-card__title">Protection active</p>
+            <p class="protection-card__mode">Contacts uniquement : les numéros inconnus sont rejetés</p>
+          </div>
+          <div class="protection-card protection-card--inactive">
+            <svg class="protection-card__icon" aria-hidden="true"><use href="#i-error"/></svg>
+            <p class="protection-card__title">Protection inactive</p>
+            <p class="protection-card__mode">Le filtrage d'appels n'est pas activé sur ce téléphone.</p>
+            <div class="protection-card__action"><button type="button" class="btn btn--filled">Activer le filtrage</button></div>
+          </div>
+        </div>
+
+        <div class="specimen">
+          <h4>EventRow · EmptyState · Bar · Skeleton</h4>
+          <div class="event-row">
+            <span class="list-item__leading list-item__leading--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg></span>
+            <div class="event-row__body">
+              <p class="event-row__title">+33 1 99 •• •• ••</p>
+              <p class="event-row__meta">Démarchage · Liste ARCEP</p>
+            </div>
+            <span class="pill pill--blocked">Bloqué</span>
+            <time class="event-row__time" datetime="2026-12-21T14:02">14:02</time>
+          </div>
+          <div class="cluster">
+            <span class="mono" style="width: 5rem">+33 1 62</span>
+            <div class="bar" style="flex: 1" role="img" aria-label="62 % des appels bloqués"><span style="--value: 62%"></span></div>
+            <span class="num">194</span>
+          </div>
+          <span class="skeleton" style="width: 60%"></span>
+          <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>
+            <p class="empty-state__title">Aucune proposition en attente</p>
+            <p>Les propositions des membres apparaîtront ici.</p>
+            <a class="btn btn--tonal" href="#kit">Voir la liste partagée</a>
+          </div>
+        </div>
+      </div>
+
+      <h3>Expression Android</h3>
+      <div class="states" style="padding: 0">
+        <figure class="state">
+          <figcaption class="state__label">ProtectionCard · JournalRow · feuille d'actions</figcaption>
+          <div class="device android">
+            <header class="app-bar"><h4 class="app-bar__title">Accueil</h4></header>
+            <main class="device__content">
+              <div style="padding: 0 var(--space-md)">
+                <div class="protection-card protection-card--active">
+                  <svg class="protection-card__icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                  <p class="protection-card__title">Protection active</p>
+                  <p class="protection-card__mode">Rejet silencieux des numéros bloqués</p>
+                </div>
+              </div>
+              <p class="day-header">Aujourd'hui</p>
+              <ul class="list">
+                <li><button type="button" class="list-item">
+                  <span class="list-item__leading list-item__leading--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg></span>
+                  <span class="list-item__body"><span class="list-item__headline">+33 1 99 00 01 42</span><br><span class="list-item__support">Bloqué · Liste ARCEP</span></span>
+                  <span class="list-item__trailing">14:02</span>
+                </button></li>
+                <li><button type="button" class="list-item">
+                  <span class="list-item__leading list-item__leading--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+                  <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autorisé · règle personnelle</span></span>
+                  <span class="list-item__trailing">11:47</span>
+                </button></li>
+              </ul>
+            </main>
+            <nav class="nav-bar" aria-label="Exemple de barre de navigation">
+              <a class="nav-bar__item" href="#kit" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+              <a class="nav-bar__item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+              <a class="nav-bar__item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Stats</a>
+              <a class="nav-bar__item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Réglages</a>
+            </nav>
+            <div class="device__overlay">
+              <div class="sheet" role="dialog" aria-label="Actions pour +33 1 99 00 01 42">
+                <span class="sheet__handle"></span>
+                <div class="sheet__header">
+                  <p class="text-title-lg num">+33 1 99 00 01 42</p>
+                  <p class="muted">Bloqué aujourd'hui à 14:02 · Liste ARCEP, préfixe +33 1 99</p>
+                </div>
+                <ul class="list">
+                  <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="list-item__body">Autoriser ce numéro</span></button></li>
+                  <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg><span class="list-item__body">Bloquer définitivement</span></button></li>
+                  <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span class="list-item__body">Proposer à la liste partagée</span></button></li>
+                  <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="list-item__body">Copier le numéro</span></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <figure class="state">
+          <figcaption class="state__label">Tabs · RuleRow (ligne entière = interrupteur) · FAB · snackbar</figcaption>
+          <div class="device android">
+            <header class="app-bar"><h4 class="app-bar__title">Règles</h4></header>
+            <div class="tabs" role="tablist" aria-label="Listes">
+              <button type="button" class="tab" role="tab" aria-selected="true">Personnelles</button>
+              <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée</button>
+            </div>
+            <main class="device__content">
+              <ul class="list list--divided">
+                <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+                  <label class="list-item">
+                    <span class="list-item__body"><span class="list-item__headline">+33 1 99…</span><br><span class="list-item__support">Bloquer · expire dans 3 jours</span></span>
+                    <input type="checkbox" role="switch" class="switch" checked>
+                  </label>
+                  <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 1 99"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </li>
+                <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+                  <label class="list-item">
+                    <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
+                    <input type="checkbox" role="switch" class="switch" checked>
+                  </label>
+                  <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </li>
+                <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+                  <label class="list-item">
+                    <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · désactivée</span></span>
+                    <input type="checkbox" role="switch" class="switch">
+                  </label>
+                  <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+                </li>
+              </ul>
+            </main>
+            <button type="button" class="fab" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</button>
+            <div class="toast" role="status">
+              <span>Règle +33 4 65 supprimée</span>
+              <button type="button" class="btn btn--text">Annuler</button>
+            </div>
+            <nav class="nav-bar" aria-label="Exemple de barre de navigation">
+              <a class="nav-bar__item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+              <a class="nav-bar__item" href="#kit" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+              <a class="nav-bar__item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Stats</a>
+              <a class="nav-bar__item" href="#kit"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Réglages</a>
+            </nav>
+          </div>
+        </figure>
+
+        <figure class="state">
+          <figcaption class="state__label">Formulaire · SettingsSection · EmptyState</figcaption>
+          <div class="device android">
+            <header class="app-bar">
+              <button type="button" class="icon-btn" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+              <h4 class="app-bar__title">Ajouter une règle</h4>
+            </header>
+            <main class="device__content">
+              <div class="stack" style="padding: var(--space-sm) var(--space-md) var(--space-md)">
+                <div class="field">
+                  <label class="field__label" for="k-num">Numéro ou début de numéro</label>
+                  <input class="field__input num" id="k-num" type="tel" inputmode="tel" value="0199" aria-describedby="k-num-help">
+                  <p class="field__support" id="k-num-help">Sera enregistré : +33 1 99… Bloque tous les numéros qui commencent ainsi.</p>
+                </div>
+                <div class="segmented segmented--block" role="radiogroup" aria-label="Effet">
+                  <button type="button" role="radio" aria-checked="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Bloquer</button>
+                  <button type="button" role="radio" aria-checked="false">Autoriser</button>
+                </div>
+                <div class="cluster" role="radiogroup" aria-label="Durée">
+                  <button type="button" class="chip" role="radio" aria-checked="false">1 h</button>
+                  <button type="button" class="chip" role="radio" aria-checked="false">24 h</button>
+                  <button type="button" class="chip" role="radio" aria-checked="true">7 j</button>
+                  <button type="button" class="chip" role="radio" aria-checked="false">30 j</button>
+                  <button type="button" class="chip" role="radio" aria-checked="false">Permanente</button>
+                </div>
+                <button type="button" class="btn btn--filled btn--block">Enregistrer la règle</button>
+              </div>
+              <div class="section">
+                <h4 class="section__title">Filtrage</h4>
+                <label class="list-item">
+                  <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros inconnus sont rejetés.</span></span>
+                  <input type="checkbox" role="switch" class="switch">
+                </label>
+              </div>
+              <div class="section">
+                <h4 class="section__title">Instance</h4>
+                <button type="button" class="list-item">
+                  <span class="list-item__body"><span class="list-item__headline">Connecter une instance</span><br><span class="list-item__support">Liste partagée et statistiques communes</span></span>
+                </button>
+              </div>
+              <div class="empty-state">
+                <svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>
+                <p class="empty-state__title">Aucun appel filtré pour l'instant</p>
+                <p>Les appels bloqués et autorisés apparaîtront ici.</p>
+              </div>
+            </main>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="conventions">
+      <h2>Conventions pour les pages</h2>
+      <ul class="stack" style="--gap: var(--space-sm); padding-left: 1.25rem; list-style: disc">
+        <li>Une page = un fichier HTML autonome + <span class="mono">assets/tokens.css</span> + <span class="mono">assets/kit.css</span>. Pas de couleur en dur, pas de police distante (Roboto Flex et Roboto Mono si installées, sinon la police système).</li>
+        <li>Expression : <span class="mono">&lt;body&gt;</span> nu pour l'admin, <span class="mono">&lt;body class="site"&gt;</span> pour le site, <span class="mono">&lt;div class="device android"&gt;</span> pour chaque écran Android.</li>
+        <li>États côte à côte dans <span class="mono">&lt;section class="states"&gt;</span>, un <span class="mono">&lt;figure class="state"&gt;</span> par état avec son <span class="mono">state__label</span>.</li>
+        <li>Thème : le script ci-dessous dans <span class="mono">&lt;head&gt;</span> ; sans choix, la page suit le système. Le choix fait ici est mémorisé (<span class="mono">localStorage</span>, clé <span class="mono">nmcc-proto-theme</span>).</li>
+        <li>Icônes : glyphes Material Symbols en SVG, copiés depuis le bloc <span class="mono">&lt;svg hidden&gt;</span> en tête de cette page.</li>
+        <li>Textes en français, termes du glossaire. Numéros de téléphone fictifs : plages ARCEP réservées (01 99 00, 02 61 91, 06 39 98…).</li>
+      </ul>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Accueil · Android · prototypes nomorecallcenter&lt;/title&gt;
+  &lt;script&gt;
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  &lt;/script&gt;
+  &lt;link rel="stylesheet" href="../assets/tokens.css"&gt;
+  &lt;link rel="stylesheet" href="../assets/kit.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header class="proto-bar"&gt;
+    &lt;a class="link" href="../index.html"&gt;Prototypes&lt;/a&gt;
+    &lt;strong&gt;Android · Accueil&lt;/strong&gt;
+    &lt;span class="muted"&gt;AND-01, AND-14, AND-19&lt;/span&gt;
+  &lt;/header&gt;
+  &lt;section class="states"&gt;
+    &lt;figure class="state"&gt;
+      &lt;figcaption class="state__label"&gt;Protection active&lt;/figcaption&gt;
+      &lt;div class="device android"&gt;…&lt;/div&gt;
+    &lt;/figure&gt;
+  &lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle: "" follows the system, otherwise data-theme on <html>.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+      measure()
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+
+    // WCAG contrast of each swatch, read from the rendered colours.
+    function luminance(color) {
+      const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3)
+        .map(v => v / 255)
+        .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    function measure() {
+      for (const swatch of document.querySelectorAll('.swatch')) {
+        const style = getComputedStyle(swatch)
+        const [hi, lo] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a)
+        swatch.querySelector('output').textContent = `${((hi + 0.05) / (lo + 0.05)).toFixed(2)} : 1`
+      }
+    }
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', measure)
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>
