@@ -37,6 +37,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-008-distribution-channels|ADR-008]] — Distribution channels MVP (accepted)
 - [[decisions/ADR-009-design-system|ADR-009]] — Design system MD3 (accepted)
 - [[decisions/ADR-010-caller-number-storage|ADR-010]] — Caller number storage and admin reveal (accepted)
+- [[decisions/ADR-011-admin-reveal-is-recorded|ADR-011]] — Admin number reveal is recorded and shown as such (accepted)
 
 ## PRDs & plans
 

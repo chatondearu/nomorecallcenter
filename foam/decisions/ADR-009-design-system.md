@@ -18,6 +18,19 @@ Explore map lacked a UI system. Stitch (Google Labs) produced a first MD3-orient
 6. **Stitch export**: kept under `design/stitch-reference/` as **IA/reference only** — never the implementation source of truth.
 7. **Agent guardrails**: `.cursor/rules/design-system.mdc`.
 
+## Amendments
+
+### 2026-12-21 — Generated palette is canonical (design audit, decision 1)
+
+Decision 2 gains: the **`SchemeTonalSpot` output generated from the seed `#1A6352`** is the canonical palette, light and dark, on every surface. The Stitch light snapshot is retired: the `light` block of `design/tokens/md3-colors.json` and the values hand-copied into Android's `Color.kt` are no longer a source of truth.
+
+- Why: web and Android rendered different colours under the same role names (audit finding X-02). The web already generated its roles from the seed; Android used the snapshot, whose `primary` and `primaryContainer` are not tonal-spot tones.
+- What changes for a reader: `primary` is `#0f6b57` (was `#004a3c` on Android), `primaryContainer` is a light container in the light theme. The brand's deep-pine moment (active protection card, filled buttons) uses **`primary`**, not `primaryContainer`. PRD-31's success metric "primary `#004a3c`" now reads "primary generated from seed `#1A6352`".
+- Current generated values: [`design/prototypes/assets/tokens.css`](../../design/prototypes/assets/tokens.css), written by `design/prototypes/generate-tokens.mjs`.
+- Still to build: decision 4 (one generator writing the JSON, the web variables and `Color.kt`). Until then the JSON `light` block and `Color.kt` keep the retired values.
+
+Source: [`foam/design-audit/REPORT.md`](../design-audit/REPORT.md) part 3.4 point 1 and part 4 decision 1; figures in [`foam/design-audit/STEP0.md`](../design-audit/STEP0.md).
+
 ## Alternatives considered
 
 | Alternative | Why rejected |

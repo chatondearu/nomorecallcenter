@@ -1,0 +1,30 @@
+{
+  "note": "Colours read with getComputedStyle on the running dev UI; ratios are WCAG 2.x.",
+  "ADM-01 FilledButton label on its container (/login \"Se connecter\")": {
+    "text": "rgb(255, 255, 255)",
+    "background": "rgb(162, 242, 217)",
+    "border": "rgb(229, 231, 235)",
+    "ratio": 1.29
+  },
+  "ADM-01 FilledButton label on its container (site \"Copier\")": {
+    "text": "rgb(255, 255, 255)",
+    "background": "rgb(162, 242, 217)",
+    "border": "rgb(229, 231, 235)",
+    "ratio": 1.29
+  },
+  "ADM-05 OutlinedField border on the form surface": {
+    "border": "rgb(191, 201, 196)",
+    "surface": "rgb(245, 251, 247)",
+    "ratio": 1.62
+  },
+  "ADM-05 OutlinedField border on the field fill": {
+    "border": "rgb(191, 201, 196)",
+    "fill": "rgb(239, 245, 241)",
+    "ratio": 1.54
+  },
+  "ADM-05 OutlinedField fill on the form surface": {
+    "fill": "rgb(239, 245, 241)",
+    "surface": "rgb(245, 251, 247)",
+    "ratio": 1.05
+  }
+}
