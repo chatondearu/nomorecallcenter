@@ -35,9 +35,9 @@ Android SDK (platforms 35 + build-tools 34/35), and docker-compose.
 
 ```bash
 # First time (or after cloning)
-direnv allow          # interactive terminals with direnv
-# Agents / CI without direnv: wrap every command
-nix develop -c pnpm install
+mise install          # Node 22 + pnpm (mise.toml); `mise activate` in your shell
+mise exec -- pnpm install
+# Android needs the JDK/SDK from the flake:
 nix develop -c bash -c 'cd android && ./gradlew :matcher:test :app:assembleDebug'
 ```
 
