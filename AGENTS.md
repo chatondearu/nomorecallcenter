@@ -80,4 +80,4 @@ Cursor rule (if present): `.cursor/rules/product-memory.mdc`.
 - Design (ADR-009): `DESIGN.md` + `design/tokens/md3-colors.json` seed `#1A6352`; UnoCSS MD3 in `@nmcc/shared`.
 - Verify: `pnpm install` → `pnpm smoke` (compose up → `GET /api/health` → drizzle migrate). Auth: `pnpm auth:acceptance`. Lists: `pnpm lists:acceptance`. Rules: `pnpm rules:acceptance`. Stats: `pnpm stats:acceptance`. Admin UI: `pnpm admin:acceptance`. **Local dev:** `doc/local-development.md`. **Design loop (`cda-design-loop`):** `pnpm dev:design` → `pnpm design:auth` → `pnpm design:capture` (`design/routes.json`). **Android eyes:** `pnpm android:emulator:daemon` → `pnpm android:design:capture` (`design/android-emulator.md`). Android: `cd android && ./gradlew :matcher:test :app:assembleDebug`.
 - License: AGPL-3.0-only (`LICENSE`); list attribution `NOTICE` (ARCEP LO 2.0 → CC BY-SA).
-- OCI: `modules/app/Dockerfile` + `.github/workflows/oci-api.yml` → GHCR `nmcc-api`; compose `DOCKER_IMAGE_API`.
+- OCI: `modules/{app,admin,db}/Dockerfile` + `.github/workflows/oci.yml` → GHCR `nmcc-api`, `nmcc-admin`, `nmcc-migrate` (one-shot drizzle migrate); compose `DOCKER_IMAGE_API`.
