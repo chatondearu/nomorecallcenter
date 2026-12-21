@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rejoindre une instance · Site · prototypes nomorecallcenter</title>
+  <!--
+    Design audit phase 2, step 1: invitation redemption, new screen (foam/design-audit/REPORT.md, part 4).
+    Maintainer decision 2: an invitation is redeemed on a web page of the instance, /rejoindre?invitation=<token>.
+    States (switch under the prototype bar, or #formulaire · #invalide · #compte-cree in the URL):
+      form · invalid or expired invitation · success with next steps.
+    Findings addressed:
+      X-01   the invitation link opens a page: account creation, then app download and instance address
+      X-03   glossary terms (Adresse de l'instance, Filtrage d'appels)
+      X-04   one French message for the server's "Invite not found, used, or expired"
+      X-05   light and dark from the generated roles
+    Grounding (modules/app/server/lib/auth.ts): sign-up takes name, e-mail, password and inviteToken;
+    an invitation may be bound to one e-mail and expires (7 days by default); the server gives a single
+    refusal for an unknown, used or expired token, so the page cannot tell which one it was.
+    New for the product, to scope at intake: the page itself, and a read of the invitation
+    (instance, bound e-mail, expiry) before the form is shown.
+  -->
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body class="site">
+  <!-- Icons: Material Symbols glyphs (Apache-2.0), copied from the hub. -->
+  <svg hidden>
+    <symbol id="i-error" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+  </svg>
+
+  <!-- Prototype scaffolding, not part of the page: bar, then the state switch. -->
+  <aside aria-label="Barre du prototype">
+    <div class="proto-bar">
+      <a class="link" href="../index.html">Prototypes</a>
+      <strong>Site · Rejoindre une instance</strong>
+      <span class="muted">X-01</span>
+      <a class="link" href="01-landing.html">Page précédente&nbsp;: Présentation</a>
+      <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+        <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+        <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+        <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="États de la page" id="states">
+      <button type="button" class="tab" role="tab" id="tab-formulaire" aria-controls="etat-formulaire" aria-selected="true" data-state="formulaire">Formulaire</button>
+      <button type="button" class="tab" role="tab" id="tab-invalide" aria-controls="etat-invalide" aria-selected="false" data-state="invalide">Invitation invalide ou expirée</button>
+      <button type="button" class="tab" role="tab" id="tab-compte-cree" aria-controls="etat-compte-cree" aria-selected="false" data-state="compte-cree">Compte créé, étapes suivantes</button>
+    </div>
+  </aside>
+
+  <a class="site-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="site-wrap site-wrap--narrow site-header">
+    <a class="site-header__brand" href="01-landing.html" translate="no">nomorecallcenter</a>
+    <span class="mono muted text-body-md">appels.example.org</span>
+  </header>
+
+  <main class="site-wrap site-wrap--narrow site-main" id="contenu">
+
+    <!-- ============================ State 1: form ============================ -->
+    <section class="stack" style="--gap: var(--space-lg)" id="etat-formulaire" role="tabpanel" aria-labelledby="tab-formulaire">
+      <header class="stack" style="--gap: var(--space-sm)">
+        <h1 class="text-headline-md">Rejoindre cette instance</h1>
+        <p class="muted">
+          Vous êtes invité sur <span class="mono">appels.example.org</span>, une instance <span translate="no">nomorecallcenter</span>.
+          Créez votre compte ici, puis connectez l’application Android.
+        </p>
+        <p class="text-body-md muted">Invitation valable jusqu’au 29&nbsp;décembre&nbsp;2026.</p>
+      </header>
+
+      <form class="stack" style="--gap: var(--space-md)" id="join-form">
+        <div class="field">
+          <label class="field__label" for="join-name">Nom</label>
+          <input class="field__input" id="join-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <!-- The invitation is bound to this e-mail: shown, not editable. An unbound invitation gets an empty, editable field. -->
+        <div class="field">
+          <label class="field__label" for="join-email">Adresse e-mail</label>
+          <input class="field__input" id="join-email" name="email" type="email" autocomplete="email" value="camille@example.org" readonly aria-describedby="join-email-help">
+          <p class="field__support" id="join-email-help">L’invitation est liée à cette adresse&nbsp;: elle ne peut pas être modifiée.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="join-password">Mot de passe</label>
+          <div class="field__control">
+            <input class="field__input" id="join-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="join-password-help">
+            <button type="button" class="icon-btn" id="toggle-password" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+          <p class="field__support" id="join-password-help">8&nbsp;caractères au minimum.</p>
+        </div>
+        <button type="submit" class="btn btn--filled btn--block">Créer mon compte</button>
+      </form>
+
+      <p class="text-body-md muted">
+        Avant de créer un compte&nbsp;:
+        <a class="link" href="01-landing.html#vie-privee">ce que cette instance enregistre</a>.
+      </p>
+    </section>
+
+    <!-- ============================ State 2: invalid or expired invitation ============================ -->
+    <section class="stack" style="--gap: var(--space-md)" id="etat-invalide" role="tabpanel" aria-labelledby="tab-invalide" hidden>
+      <span class="list-item__leading"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg></span>
+      <h1 class="text-headline-md">Cette invitation n’est plus valable</h1>
+      <p class="muted">
+        Le lien a expiré, a déjà servi à créer un compte, ou il est incomplet.
+        Aucun compte n’a été créé.
+      </p>
+      <p class="muted">
+        Demandez un nouveau lien à la personne qui administre <span class="mono">appels.example.org</span>.
+        Si vous avez déjà un compte, connectez-vous depuis l’application.
+      </p>
+      <div>
+        <a class="btn btn--tonal" href="01-landing.html">Découvrir nomorecallcenter</a>
+      </div>
+    </section>
+
+    <!-- ============================ State 3: account created, next steps ============================ -->
+    <section class="stack" style="--gap: var(--space-lg)" id="etat-compte-cree" role="tabpanel" aria-labelledby="tab-compte-cree" hidden>
+      <header class="stack" style="--gap: var(--space-sm)">
+        <span class="list-item__leading list-item__leading--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h1 class="text-headline-md">Compte créé</h1>
+        <p class="muted">
+          Vous êtes membre de <span class="mono">appels.example.org</span>.
+          Il reste trois étapes, sur votre téléphone Android.
+        </p>
+      </header>
+
+      <ol class="steps" role="list">
+        <li>
+          <h2 class="steps__title">Installez l’application</h2>
+          <p class="muted">Pour Android 10 ou plus récent. Android vous demandera d’autoriser l’installation.</p>
+          <a class="btn btn--filled" href="https://github.com/chatondearu/nomorecallcenter/releases">Télécharger depuis GitHub</a>
+        </li>
+        <li>
+          <h2 class="steps__title">Connectez l’instance</h2>
+          <p class="muted">
+            Dans l’application, ouvrez Paramètres puis «&nbsp;Connecter une instance&nbsp;».
+            Collez cette adresse, puis connectez-vous avec <span class="mono">camille@example.org</span> et votre mot de passe.
+          </p>
+          <div class="field" style="width: 100%">
+            <span class="field__label" id="address-label">Adresse de l’instance</span>
+            <div class="copy-field" role="group" aria-labelledby="address-label">
+              <output class="copy-field__value" id="address">https://appels.example.org</output>
+              <button type="button" class="btn btn--tonal" id="copy-address"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg>Copier l’adresse</button>
+            </div>
+            <p class="field__support" id="copy-status" role="status" style="min-height: 1rem"></p>
+          </div>
+        </li>
+        <li>
+          <h2 class="steps__title">Activez le filtrage d’appels</h2>
+          <p class="muted">Android vous demande de confier ce rôle à l’application. Une fois accordé, l’accueil indique «&nbsp;Protection active&nbsp;».</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-wrap site-wrap--narrow">
+    <div class="site-footer">
+      <nav class="cluster" style="--gap: var(--space-xs); margin-inline: calc(-1 * var(--space-12))" aria-label="Pied de page">
+        <a class="btn btn--text btn--sm" href="https://github.com/chatondearu/nomorecallcenter">Code source</a>
+        <a class="btn btn--text btn--sm" href="https://github.com/chatondearu/nomorecallcenter/blob/main/LICENSE">Licence AGPL-3.0</a>
+        <a class="btn btn--text btn--sm" href="01-landing.html#vie-privee">Confidentialité</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle: "" follows the system, otherwise data-theme on <html> (same key as the hub).
+    const themeGroup = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of themeGroup.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    themeGroup.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    // State switch: one state visible at a time, mirrored in the URL hash so a state can be linked.
+    const tabs = [...document.querySelectorAll('#states [data-state]')]
+    function showState(state) {
+      const known = tabs.some(tab => tab.dataset.state === state) ? state : 'formulaire'
+      for (const tab of tabs) {
+        const selected = tab.dataset.state === known
+        tab.setAttribute('aria-selected', String(selected))
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected
+      }
+      history.replaceState(null, '', `#${known}`)
+      scrollTo(0, 0)
+    }
+    document.getElementById('states').addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-state]')
+      if (tab)
+        showState(tab.dataset.state)
+    })
+    addEventListener('hashchange', () => showState(location.hash.slice(1)))
+    showState(location.hash.slice(1))
+
+    // Prototype flow: a valid form leads to the success state. No request is sent.
+    document.getElementById('join-form').addEventListener('submit', (event) => {
+      event.preventDefault()
+      showState('compte-cree')
+    })
+
+    const password = document.getElementById('join-password')
+    document.getElementById('toggle-password').addEventListener('click', (event) => {
+      const show = password.type === 'password'
+      password.type = show ? 'text' : 'password'
+      event.currentTarget.setAttribute('aria-pressed', String(show))
+    })
+
+    // CopyField: success and failure are both announced in the status line.
+    document.getElementById('copy-address').addEventListener('click', async () => {
+      const status = document.getElementById('copy-status')
+      try {
+        await navigator.clipboard.writeText(document.getElementById('address').textContent.trim())
+        status.textContent = 'Adresse copiée.'
+      }
+      catch {
+        status.textContent = 'La copie a échoué. Sélectionnez l’adresse à la main.'
+      }
+    })
+  </script>
+</body>
+</html>
