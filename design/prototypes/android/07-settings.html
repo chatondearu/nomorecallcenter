@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paramètres · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Paramètres (route `settings`). foam/design-audit/REPORT.md, part 4, step 1.
+    AND-13  Four sections: Filtrage, Notifications, Instance, À propos. Instance is one row:
+            not connected → "Connecter une instance" (opens 08-instance, which owns the
+            address); connected → e-mail, address, "Se déconnecter" as a text button.
+            No "Enregistrer l'URL", no permanent "Enregistré".
+    AND-15  SMS filtering is one switch here, marked experimental, with what is read and the
+            fact that it may not work. The audit also proposed "nothing leaves the phone":
+            not written, because SmsFilterReceiver queues an event for the instance exactly
+            as a blocked call does.
+    AND-25  "À propos": version, licence, source, ARCEP attribution, what the instance receives.
+    Also: AND-14 a refused contacts permission answers with a snackbar and a way to fix it;
+    AND-02 / AND-19 "Tester un numéro" writes nothing and hosts the "last call" diagnostic;
+    AND-11 whole-row switches; X-03 "Adresse de l'instance", "Se déconnecter".
+  -->
+  <svg hidden>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Paramètres</h1>
+    <span class="muted">AND-13, AND-15, AND-25</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <section class="states">
+    <!-- ========================================================== sections -->
+    <figure class="state">
+      <figcaption class="state__label">Sections (instance connectée)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
+        <div class="device__content">
+          <div class="section">
+            <h3 class="section__title">Filtrage</h3>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Bloquer les numéros masqués</span><br><span class="list-item__support">Les appels sans numéro sont rejetés.</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label>
+            <!-- One switch, with the reason and the limit next to the request (AND-15). -->
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Filtrer aussi les SMS (expérimental)</span><br><span class="list-item__support">Écarte les SMS des numéros bloqués. Seul le numéro de l'expéditeur est lu, jamais le texte. Peut rester sans effet sur ce téléphone.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+            <a class="list-item" href="#test-tool">
+              <span class="list-item__body"><span class="list-item__headline">Tester un numéro</span><br><span class="list-item__support">Voir ce que ferait le filtrage, sans rien enregistrer.</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          </div>
+          <div class="section">
+            <h3 class="section__title">Notifications</h3>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Notifier un appel bloqué</span><br><span class="list-item__support">L'appel reste rejeté en silence. La notification n'émet aucun son.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+          </div>
+          <div class="section">
+            <h3 class="section__title">Instance</h3>
+            <!-- Status comes from the session, not from a stored e-mail (AND-05). -->
+            <div class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">camille@example.com</span><br><span class="list-item__support">https://appels.example.org</span></span>
+              <button type="button" class="btn btn--text">Se déconnecter</button>
+            </div>
+          </div>
+          <div class="section">
+            <h3 class="section__title">À propos</h3>
+            <a class="list-item" href="#about">
+              <span class="list-item__body"><span class="list-item__headline">À propos de nomorecallcenter</span><br><span class="list-item__support">Version 0.1.1 · licence, code source, données</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          </div>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ================================================ permission refused -->
+    <figure class="state">
+      <figcaption class="state__label">Autorisation refusée (contacts), instance non connectée</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
+        <div class="device__content">
+          <div class="section">
+            <h3 class="section__title">Filtrage</h3>
+            <!-- The switch stays off and the snackbar says why and how to fix it (AND-14). -->
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Bloquer les numéros masqués</span><br><span class="list-item__support">Les appels sans numéro sont rejetés.</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Filtrer aussi les SMS (expérimental)</span><br><span class="list-item__support">Écarte les SMS des numéros bloqués. Seul le numéro de l'expéditeur est lu, jamais le texte. Peut rester sans effet sur ce téléphone.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+            <a class="list-item" href="#test-tool">
+              <span class="list-item__body"><span class="list-item__headline">Tester un numéro</span><br><span class="list-item__support">Voir ce que ferait le filtrage, sans rien enregistrer.</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          </div>
+          <div class="section">
+            <h3 class="section__title">Notifications</h3>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Notifier un appel bloqué</span><br><span class="list-item__support">L'appel reste rejeté en silence. La notification n'émet aucun son.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+          </div>
+          <div class="section">
+            <h3 class="section__title">Instance</h3>
+            <a class="list-item" href="08-instance.html">
+              <span class="list-item__body"><span class="list-item__headline">Connecter une instance</span><br><span class="list-item__support">Liste partagée et statistiques communes. Facultatif.</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          </div>
+          <div class="section">
+            <h3 class="section__title">À propos</h3>
+            <a class="list-item" href="#about">
+              <span class="list-item__body"><span class="list-item__headline">À propos de nomorecallcenter</span><br><span class="list-item__support">Version 0.1.1 · licence, code source, données</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="toast" role="status">
+          <span>Accès aux contacts refusé : « Contacts uniquement » reste désactivé.</span>
+          <button type="button" class="btn btn--text">Ouvrir les réglages</button>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ========================================================= test tool -->
+    <figure class="state" id="test-tool">
+      <figcaption class="state__label">Outil de test (Paramètres › Tester un numéro)</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">Tester un numéro</h2>
+        </header>
+        <div class="device__content">
+          <form class="stack" style="padding: var(--space-sm) var(--space-md) var(--space-md)" onsubmit="return false">
+            <p class="muted">Aucun appel n'est passé. Le test n'ajoute rien à l'historique ni aux statistiques.</p>
+            <div class="field">
+              <label class="field__label" for="t-number">Numéro à tester</label>
+              <input class="field__input num" id="t-number" type="tel" inputmode="tel" autocomplete="off" value="01 99 00 01 42">
+            </div>
+            <button type="submit" class="btn btn--filled btn--block">Tester ce numéro</button>
+            <!-- The result is labelled as a test and stays on this screen (AND-02). -->
+            <div class="card stack" style="--gap: var(--space-sm)" role="status">
+              <span class="pill pill--info" style="align-self: flex-start">Test</span>
+              <p class="text-title-md cluster"><svg class="icon" style="color: var(--um3-status-blocked)" aria-hidden="true"><use href="#i-block"/></svg>+33 1 99 00 01 42 serait bloqué</p>
+              <p class="muted">Règle appliquée : Liste ARCEP, +33 1 99…</p>
+              <a class="btn btn--text" style="align-self: flex-start; margin-left: calc(-1 * var(--space-12))" href="04-rules.html">Voir la règle</a>
+            </div>
+          </form>
+          <div class="section" style="border-top: 1px solid var(--um3-outline-variant)">
+            <h3 class="section__title">Diagnostic</h3>
+            <!-- Moved from Accueil, where it read as an alarm for every new user (AND-19). -->
+            <div class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Dernier appel transmis par Android</span><br><span class="list-item__support">Aujourd'hui à 14:02 · +33 4 65 71 00 23 · bloqué</span></span>
+            </div>
+            <p class="text-body-sm muted" style="padding: 0 var(--space-md) var(--space-md)">Si cette ligne reste vide après un appel reçu, le filtrage d'appels n'est pas actif sur ce téléphone.</p>
+          </div>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ============================================================= about -->
+    <figure class="state" id="about">
+      <figcaption class="state__label">À propos (Paramètres › À propos)</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">À propos</h2>
+        </header>
+        <div class="device__content">
+          <ul class="list">
+            <li class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">nomorecallcenter</span><br><span class="list-item__support">Version 0.1.1</span></span>
+            </li>
+            <li><a class="list-item" href="https://www.gnu.org/licenses/agpl-3.0.html">
+              <span class="list-item__body"><span class="list-item__headline">Licence</span><br><span class="list-item__support">GNU AGPL, version 3</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-open"/></svg>
+            </a></li>
+            <li><a class="list-item" href="https://github.com/chatondearu/nomorecallcenter">
+              <span class="list-item__body"><span class="list-item__headline">Code source</span><br><span class="list-item__support">github.com/chatondearu/nomorecallcenter</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-open"/></svg>
+            </a></li>
+            <!-- NOTICE: Licence Ouverte 2.0 asks for the source and the date of its last update. -->
+            <li><a class="list-item" href="https://www.data.gouv.fr/datasets/ressources-en-numerotation-telephonique">
+              <span class="list-item__body"><span class="list-item__headline">Liste ARCEP</span><br><span class="list-item__support">Dérivée des données ouvertes de l'ARCEP (Licence Ouverte 2.0), mises à jour le 1 déc. 2026.</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-open"/></svg>
+            </a></li>
+          </ul>
+          <div class="section" style="border-top: 1px solid var(--um3-outline-variant)">
+            <h3 class="section__title">Ce que reçoit votre instance</h3>
+            <!-- ADR-010 (number storage, reveal) and ADR-011 (reveal is recorded). -->
+            <div class="stack" style="--gap: var(--space-sm); padding: 0 var(--space-md) var(--space-md)">
+              <p>Sans instance connectée, rien ne quitte ce téléphone.</p>
+              <p>Avec une instance : pour chaque appel filtré, le numéro, l'heure et le résultat (bloqué ou autorisé). Les autres membres n'en voient qu'une empreinte et le début du numéro.</p>
+              <p>Un administrateur peut révéler un numéro ; chaque révélation est consignée.</p>
+              <p>Vos contacts ne sont jamais envoyés.</p>
+            </div>
+          </div>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+  </section>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>

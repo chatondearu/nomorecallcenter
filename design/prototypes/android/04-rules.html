@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Règles · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Règles (route `rules`). foam/design-audit/REPORT.md, part 4, step 1.
+    AND-03  Every personal rule is listed, sorted by expiry; the tab count equals the list.
+            Duration is a property of each row, not a filter.
+    AND-07  Primary tabs switch the two lists. No chip on this screen any more.
+    AND-10  A row states its lifecycle in words ("expire dans 3 jours"); its menu offers
+            Prolonger and Rendre permanente (API: rules/[id]/renew, make-permanent).
+    AND-11  The whole row is the switch: <label class="list-item"> around the control.
+    AND-20  Delete lives in the row menu, far from the switch, with an undo snackbar
+            instead of a confirmation dialog.
+    Also: AND-08 list first, "Ajouter une règle" as an extended FAB (form: 05-rule-form);
+    X-03 "Liste partagée" / "Liste ARCEP"; X-04 no ids, no ISO dates; decision 3: "Proposer
+    à la liste partagée" in the row menu of a block rule only.
+    A prefix prints with a trailing ellipsis (+33 1 99…), an exact number in full.
+  -->
+  <svg hidden>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Règles</h1>
+    <span class="muted">AND-03, AND-07, AND-10, AND-11, AND-20</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <section class="states">
+    <!-- ====================================================== Personnelles -->
+    <figure class="state">
+      <figcaption class="state__label">Personnelles</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content">
+          <!-- Sorted by expiry, soonest first; permanent rules last (AND-03). -->
+          <ul class="list list--divided">
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 4 65 71…</span><br><span class="list-item__support">Bloquer · expire dans 5 heures</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 4 65 71"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 1 99…</span><br><span class="list-item__support">Bloquer · expire dans 3 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 1 99"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 3 53 01 00 12"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
+                <input type="checkbox" role="switch" class="switch">
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+          </ul>
+        </div>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ==================================================== Liste partagée -->
+    <figure class="state">
+      <figcaption class="state__label">Liste partagée</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="false">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Liste partagée (38)</button>
+        </div>
+        <div class="device__content">
+          <!-- Shared entries cannot be edited here: a switch per row, no menu, no FAB. -->
+          <p class="muted" style="padding: var(--space-md) var(--space-md) 0">Débuts de numéro bloqués pour tous les membres. Désactivez ceux que vous voulez laisser passer sur ce téléphone.</p>
+          <h3 class="day-header">Ajouts de votre instance (2)</h3>
+          <ul class="list list--divided">
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 5 36 49…</span><br><span class="list-item__support">Bloquer · ajouté le 12 déc.</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · ajouté le 3 déc.</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+          </ul>
+          <h3 class="day-header">Liste ARCEP (36)</h3>
+          <ul class="list list--divided">
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 1 62…</span><br><span class="list-item__support">Bloquer · démarchage</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 1 63…</span><br><span class="list-item__support">Bloquer · démarchage</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 2 70…</span><br><span class="list-item__support">Bloquer · démarchage · désactivée</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label></li>
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 2 71…</span><br><span class="list-item__support">Bloquer · démarchage</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 3 77…</span><br><span class="list-item__support">Bloquer · démarchage</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+            <li><label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">+33 3 78…</span><br><span class="list-item__support">Bloquer · démarchage</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label></li>
+          </ul>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ============================================================= empty -->
+    <figure class="state">
+      <figcaption class="state__label">Vide (aucune règle personnelle)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (0)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content" style="justify-content: center">
+          <!-- The one action of this empty state is the FAB just below it (AND-21). -->
+          <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>
+            <p class="empty-state__title">Aucune règle personnelle</p>
+            <p>Bloquez ou autorisez un numéro, ou tous les numéros qui commencent de la même façon.</p>
+          </div>
+        </div>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ========================================================== row menu -->
+    <figure class="state">
+      <figcaption class="state__label">Menu d'une ligne (règle de blocage temporaire)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content">
+          <ul class="list list--divided">
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 4 65 71…</span><br><span class="list-item__support">Bloquer · expire dans 5 heures</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 4 65 71"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 1 99…</span><br><span class="list-item__support">Bloquer · expire dans 3 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 1 99" aria-haspopup="menu" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 3 53 01 00 12"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
+                <input type="checkbox" role="switch" class="switch">
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+          </ul>
+        </div>
+        <!--
+          Menu of the second row. Lifecycle first (AND-10), delete last and apart from the
+          switch (AND-20). "Proposer à la liste partagée" shows for a block rule only, and
+          only with a connected instance (decision 3). A permanent rule has no "Prolonger"
+          and no "Rendre permanente".
+        -->
+        <div class="menu" role="menu" aria-label="Actions pour la règle +33 1 99" style="position: absolute; z-index: 2; top: 200px; right: var(--space-sm)">
+          <a class="menu__item" role="menuitem" href="05-rule-form.html" style="text-decoration: none">Modifier</a>
+          <button type="button" class="menu__item" role="menuitem">Prolonger de 7 jours</button>
+          <button type="button" class="menu__item" role="menuitem">Rendre permanente</button>
+          <button type="button" class="menu__item" role="menuitem">Proposer à la liste partagée</button>
+          <button type="button" class="menu__item menu__item--danger" role="menuitem">Supprimer</button>
+        </div>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ===================================================== undo snackbar -->
+    <figure class="state">
+      <figcaption class="state__label">Annulation après suppression</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (4)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content">
+          <ul class="list list--divided">
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 4 65 71…</span><br><span class="list-item__support">Bloquer · expire dans 5 heures</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 4 65 71"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 3 53 01 00 12"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
+                <input type="checkbox" role="switch" class="switch">
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+          </ul>
+        </div>
+        <!-- The FAB rises above the snackbar. The snackbar names the object and offers undo (X-06, AND-20). -->
+        <a class="fab" href="05-rule-form.html" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <div class="toast" role="status">
+          <span>Règle +33 1 99… supprimée</span>
+          <button type="button" class="btn btn--text">Annuler</button>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+  </section>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>

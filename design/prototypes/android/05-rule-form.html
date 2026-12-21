@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajouter une règle · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Ajouter / modifier une règle (full-screen form opened by the FAB of 04-rules, by "Modifier"
+    in a row menu, and prefilled by "Autoriser ce numéro" in 03-journal).
+    foam/design-audit/REPORT.md, part 4, step 1.
+    AND-08  The form left the list: full screen, close button, one primary action.
+            Editing uses the same screen, titled "Modifier la règle", fields prefilled.
+    AND-09  Visible labels plus supporting text ("Pays", "Numéro ou début de numéro"); the
+            matcher words "Préfixe / Exact" become "Début de numéro / Numéro exact"; the
+            number field opens the phone keyboard (Compose: KeyboardType.Phone); a disabled
+            button states its reason.
+    AND-07  Segmented buttons for the two single choices, chips for duration only.
+    Kept from the current form (verdict ok): the "Sera enregistré : …" preview.
+    Saved: back on the list with a snackbar that names the rule (X-06).
+  -->
+  <svg hidden>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Ajouter / modifier une règle</h1>
+    <span class="muted">AND-08, AND-09</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <section class="states">
+    <!-- ============================================================= empty -->
+    <figure class="state">
+      <figcaption class="state__label">Vide</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="04-rules.html" aria-label="Fermer sans enregistrer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>
+          <h2 class="app-bar__title">Ajouter une règle</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="e-country">Pays</label>
+            <select class="field__input" id="e-country" autocomplete="off">
+              <option selected>France (+33)</option>
+              <option>Belgique (+32)</option>
+              <option>Suisse (+41)</option>
+              <option>Luxembourg (+352)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="e-number">Numéro ou début de numéro</label>
+            <input class="field__input num" id="e-number" type="tel" inputmode="tel" autocomplete="off" aria-describedby="e-number-help">
+            <p class="field__support" id="e-number-help">Ex. 0199 bloque tous les numéros qui commencent ainsi.</p>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="e-scope">La règle s'applique à</p>
+            <div class="segmented segmented--block" role="radiogroup" aria-labelledby="e-scope">
+              <button type="button" role="radio" aria-checked="true">Début de numéro</button>
+              <button type="button" role="radio" aria-checked="false">Numéro exact</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="e-effect">Effet</p>
+            <div class="segmented segmented--block" role="radiogroup" aria-labelledby="e-effect">
+              <button type="button" role="radio" aria-checked="true">Bloquer</button>
+              <button type="button" role="radio" aria-checked="false">Autoriser</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="e-ttl">Durée</p>
+            <div class="cluster" role="radiogroup" aria-labelledby="e-ttl">
+              <button type="button" class="chip" role="radio" aria-checked="false">1 h</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">24 h</button>
+              <button type="button" class="chip" role="radio" aria-checked="true">7 j</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">30 j</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Permanente</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm); margin-top: auto">
+            <!-- A disabled primary says why (AND-09). -->
+            <button type="submit" class="btn btn--filled btn--block" disabled aria-describedby="e-why">Enregistrer la règle</button>
+            <p class="text-body-sm muted" id="e-why" style="text-align: center">Saisissez au moins 2 chiffres pour enregistrer.</p>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- =========================================================== preview -->
+    <figure class="state">
+      <figcaption class="state__label">Aperçu</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="04-rules.html" aria-label="Fermer sans enregistrer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>
+          <h2 class="app-bar__title">Ajouter une règle</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="p-country">Pays</label>
+            <select class="field__input" id="p-country" autocomplete="off">
+              <option selected>France (+33)</option>
+              <option>Belgique (+32)</option>
+              <option>Suisse (+41)</option>
+              <option>Luxembourg (+352)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="p-number">Numéro ou début de numéro</label>
+            <input class="field__input num" id="p-number" type="tel" inputmode="tel" autocomplete="off" value="0199" aria-describedby="p-number-help">
+            <!-- Feed-forward: what will be stored and what it does, before saving. -->
+            <p class="field__support" id="p-number-help" role="status">Sera enregistré : <strong class="num">+33 1 99…</strong> Bloque pendant 7 jours tous les numéros qui commencent ainsi.</p>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="p-scope">La règle s'applique à</p>
+            <div class="segmented segmented--block" role="radiogroup" aria-labelledby="p-scope">
+              <button type="button" role="radio" aria-checked="true">Début de numéro</button>
+              <button type="button" role="radio" aria-checked="false">Numéro exact</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="p-effect">Effet</p>
+            <div class="segmented segmented--block" role="radiogroup" aria-labelledby="p-effect">
+              <button type="button" role="radio" aria-checked="true">Bloquer</button>
+              <button type="button" role="radio" aria-checked="false">Autoriser</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="p-ttl">Durée</p>
+            <div class="cluster" role="radiogroup" aria-labelledby="p-ttl">
+              <button type="button" class="chip" role="radio" aria-checked="false">1 h</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">24 h</button>
+              <button type="button" class="chip" role="radio" aria-checked="true">7 j</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">30 j</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Permanente</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm); margin-top: auto">
+            <button type="submit" class="btn btn--filled btn--block">Enregistrer la règle</button>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ================================================== validation error -->
+    <figure class="state">
+      <figcaption class="state__label">Erreur de saisie</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="04-rules.html" aria-label="Fermer sans enregistrer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>
+          <h2 class="app-bar__title">Ajouter une règle</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="v-country">Pays</label>
+            <select class="field__input" id="v-country" autocomplete="off">
+              <option selected>France (+33)</option>
+              <option>Belgique (+32)</option>
+              <option>Suisse (+41)</option>
+              <option>Luxembourg (+352)</option>
+            </select>
+          </div>
+          <!-- The message sits on the field, says what is wrong and both ways out (NN9). -->
+          <div class="field field--error">
+            <label class="field__label" for="v-number">Numéro ou début de numéro</label>
+            <input class="field__input num" id="v-number" type="tel" inputmode="tel" autocomplete="off" value="01 99 00 01" aria-invalid="true" aria-describedby="v-number-err">
+            <p class="field__support" id="v-number-err" role="alert">Numéro incomplet : il manque 2 chiffres. Complétez-le, ou choisissez « Début de numéro ».</p>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="v-scope">La règle s'applique à</p>
+            <div class="segmented segmented--block" role="radiogroup" aria-labelledby="v-scope">
+              <button type="button" role="radio" aria-checked="false">Début de numéro</button>
+              <button type="button" role="radio" aria-checked="true">Numéro exact</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="v-effect">Effet</p>
+            <div class="segmented segmented--block" role="radiogroup" aria-labelledby="v-effect">
+              <button type="button" role="radio" aria-checked="false">Bloquer</button>
+              <button type="button" role="radio" aria-checked="true">Autoriser</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <p class="text-label-lg" id="v-ttl">Durée</p>
+            <div class="cluster" role="radiogroup" aria-labelledby="v-ttl">
+              <button type="button" class="chip" role="radio" aria-checked="false">1 h</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">24 h</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">7 j</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">30 j</button>
+              <button type="button" class="chip" role="radio" aria-checked="true">Permanente</button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm); margin-top: auto">
+            <button type="submit" class="btn btn--filled btn--block">Enregistrer la règle</button>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ============================================================= saved -->
+    <figure class="state">
+      <figcaption class="state__label">Enregistrée : retour à la liste</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content">
+          <ul class="list list--divided">
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 4 65 71…</span><br><span class="list-item__support">Bloquer · expire dans 5 heures</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 4 65 71"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <!-- The new rule, at its place in the expiry order. -->
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 1 99…</span><br><span class="list-item__support">Bloquer · expire dans 7 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 1 99"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 3 53 01 00 12"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
+                <input type="checkbox" role="switch" class="switch" checked>
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
+                <input type="checkbox" role="switch" class="switch">
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+          </ul>
+        </div>
+        <a class="fab" href="05-rule-form.html" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <div class="toast" role="status">
+          <span>Règle +33 1 99… ajoutée</span>
+          <button type="button" class="btn btn--text">Annuler</button>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+  </section>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>

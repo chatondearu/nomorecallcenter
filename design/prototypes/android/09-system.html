@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification et icône · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+  <style>
+    /* Android system chrome drawn around the two app assets. Not kit components. */
+    .sys-status { display: flex; justify-content: space-between; padding: var(--space-12) var(--space-lg); font: var(--type-label-lg); }
+    .sys-shade { flex: 1; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--um3-surface-container-low); }
+    .sys-notification { display: grid; grid-template-columns: auto 1fr; gap: var(--space-xs) var(--space-12); padding: var(--space-md); border-radius: var(--radius-xl); background: var(--um3-surface-container-highest); color: var(--um3-on-surface); text-decoration: none; }
+    .sys-notification__icon { grid-row: span 3; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--um3-primary); color: var(--um3-on-primary); }
+    .sys-placeholder { height: 72px; border-radius: var(--radius-xl); background: var(--um3-surface-container-highest); opacity: 0.6; }
+    .sys-home { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-xl); padding: var(--space-lg) var(--space-md); background: var(--um3-surface-container-high); }
+    .sys-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+    .sys-app { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); min-width: 0; font: var(--type-label-md); }
+    .sys-app > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sys-app__placeholder { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--um3-surface-container-lowest); }
+    /* The launcher icon: flat `primary` background layer, shield glyph as foreground layer. */
+    .launcher-icon { flex: none; display: grid; place-items: center; width: var(--size, 56px); height: var(--size, 56px); border-radius: var(--mask, var(--radius-full)); background: var(--um3-primary); color: var(--um3-on-primary); }
+    .launcher-icon .icon { width: 50%; height: 50%; }
+    .launcher-icon--themed { background: var(--um3-primary-container); color: var(--um3-on-primary-container); }
+    .launcher-icon--layer { position: relative; border-radius: 0; }
+    .launcher-icon--layer::after { content: ""; position: absolute; inset: 0; margin: auto; width: 61%; height: 61%; border: 1px dashed var(--um3-on-primary); border-radius: var(--radius-full); }
+    ul.spec { max-width: 412px; padding-left: 1.25rem; list-style: disc; color: var(--um3-on-surface-variant); }
+  </style>
+</head>
+<body>
+  <!--
+    Notification « Appel bloqué » + launcher icon (system surfaces A8, A9).
+    foam/design-audit/REPORT.md, part 4, step 1.
+    AND-17  The channel is IMPORTANCE_LOW: no sound, no vibration, listed under
+            "Silencieuses", as the setting promises ("L'appel reste rejeté en silence").
+            Small icon = the app's shield, not the system alert triangle. Tapping opens the
+            call in the journal (03-journal). The text names the rule in words, not a raw pattern.
+    Taste note of the report (not rated): the launcher glyph read as a clock and was a plain
+    vector. Here: an adaptive icon, shield foreground inside the 66 dp safe zone, flat
+    `primary` background, plus the monochrome layer for themed icons (Android 13+).
+    The status bar, the shade, the launcher grid and the other apps are Android's, drawn as
+    neutral placeholders.
+  -->
+  <svg hidden>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Notification et icône du lanceur</h1>
+    <span class="muted">AND-17</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <section class="states">
+    <!-- ====================================================== notification -->
+    <figure class="state">
+      <figcaption class="state__label">Notification « Appel bloqué » dans le volet</figcaption>
+      <div class="device android">
+        <div class="sys-status" aria-hidden="true"><span class="num">14:02</span><span>mar. 22 déc.</span></div>
+        <div class="sys-shade">
+          <p class="text-label-lg muted" style="padding: var(--space-sm) var(--space-sm) 0">Notifications</p>
+          <div class="sys-placeholder" role="img" aria-label="Notification d'une autre application"></div>
+          <!-- Low importance: Android lists it here, without sound or vibration (AND-17). -->
+          <p class="text-label-lg muted" style="padding: var(--space-md) var(--space-sm) 0">Silencieuses</p>
+          <a class="sys-notification" href="03-journal.html">
+            <span class="sys-notification__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <span class="text-body-sm muted">nomorecallcenter · maintenant</span>
+            <span class="text-title-sm">Appel bloqué</span>
+            <span class="text-body-md muted"><span class="num">+33 1 99 00 01 42</span> · Liste ARCEP</span>
+          </a>
+        </div>
+      </div>
+      <ul class="spec stack" style="--gap: var(--space-xs)">
+        <li>Canal « Appels bloqués » : importance basse, ni son ni vibration.</li>
+        <li>Petite icône : le bouclier de l'application.</li>
+        <li>Toucher la notification ouvre cet appel dans l'historique.</li>
+        <li>Désactivée par défaut (Paramètres › Notifications).</li>
+      </ul>
+    </figure>
+
+    <!-- ===================================================== adaptive icon -->
+    <figure class="state">
+      <figcaption class="state__label">Icône adaptative sur l'écran d'accueil</figcaption>
+      <div class="device android">
+        <div class="sys-status" style="background: var(--um3-surface-container-high)" aria-hidden="true"><span class="num">14:02</span><span>mar. 22 déc.</span></div>
+        <div class="sys-home">
+          <div class="sys-apps">
+            <div class="sys-app" aria-hidden="true"><span class="sys-app__placeholder"></span><span>&nbsp;</span></div>
+            <div class="sys-app">
+              <span class="launcher-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span>nomorecallcenter</span>
+            </div>
+            <div class="sys-app" aria-hidden="true"><span class="sys-app__placeholder"></span><span>&nbsp;</span></div>
+            <div class="sys-app" aria-hidden="true"><span class="sys-app__placeholder"></span><span>&nbsp;</span></div>
+          </div>
+          <div class="sys-apps" aria-hidden="true">
+            <div class="sys-app"><span class="sys-app__placeholder"></span></div>
+            <div class="sys-app"><span class="sys-app__placeholder"></span></div>
+            <div class="sys-app"><span class="sys-app__placeholder"></span></div>
+            <div class="sys-app"><span class="sys-app__placeholder"></span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="spec stack" style="--gap: var(--space-xs)">
+        <li>Le libellé « nomorecallcenter » (16 caractères) dépasse une cellule de lanceur : coupure à vérifier sur appareil.</li>
+      </ul>
+    </figure>
+
+    <!-- =========================================== adaptive icon, details -->
+    <figure class="state">
+      <figcaption class="state__label">Icône adaptative : calques, masques, version monochrome</figcaption>
+      <div class="card card--outlined stack" style="width: 412px; max-width: 100%; --gap: var(--space-lg)">
+        <div class="stack" style="--gap: var(--space-sm)">
+          <h2 class="text-title-md">Calques (108 × 108 dp)</h2>
+          <div class="cluster" style="--gap: var(--space-lg); align-items: flex-start">
+            <div class="stack" style="--gap: var(--space-xs)">
+              <span class="launcher-icon launcher-icon--layer" style="--size: 108px" role="img" aria-label="Calque de fond uni et bouclier au premier plan, dans la zone sûre"><svg class="icon" style="width: 40%; height: 40%" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="text-label-md muted">Fond + premier plan</span>
+            </div>
+            <p class="muted" style="flex: 1; min-width: 10rem">Fond : aplat <span class="mono">primary</span>. Premier plan : le bouclier, à l'intérieur de la zone sûre de 66 dp (pointillés), pour qu'aucun masque ne le rogne.</p>
+          </div>
+        </div>
+        <div class="stack" style="--gap: var(--space-sm)">
+          <h2 class="text-title-md">Masques des lanceurs</h2>
+          <div class="cluster" style="--gap: var(--space-lg)">
+            <div class="stack" style="--gap: var(--space-xs); align-items: center">
+              <span class="launcher-icon" style="--size: 72px"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="text-label-md muted">Cercle</span>
+            </div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center">
+              <span class="launcher-icon" style="--size: 72px; --mask: 32%"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="text-label-md muted">Squircle</span>
+            </div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center">
+              <span class="launcher-icon" style="--size: 72px; --mask: var(--radius-lg)"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="text-label-md muted">Carré arrondi</span>
+            </div>
+          </div>
+        </div>
+        <div class="stack" style="--gap: var(--space-sm)">
+          <h2 class="text-title-md">Version monochrome (icônes à thème, Android 13 et plus)</h2>
+          <div class="cluster" style="--gap: var(--space-lg)">
+            <span class="launcher-icon launcher-icon--themed" style="--size: 72px" role="img" aria-label="Icône à thème : bouclier sur fond teinté"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <p class="muted" style="flex: 1; min-width: 10rem">Le même bouclier, fourni comme calque monochrome : Android le teinte avec les couleurs du fond d'écran. Teintes d'exemple.</p>
+          </div>
+        </div>
+        <p class="text-body-sm muted">L'icône réelle ne suit pas le thème : son fond reste le <span class="mono">primary</span> du schéma clair. Ici elle utilise les rôles du thème affiché, comme le reste du prototype.</p>
+      </div>
+    </figure>
+  </section>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistiques · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Statistiques (route `stats`). foam/design-audit/REPORT.md, part 4, step 1.
+    AND-12  A scope shows only its own numbers. Without a session the two remote scopes are
+            disabled and say why; while a remote scope loads the screen shows skeletons, never
+            the device numbers; the per-day chart exists on the device only, so it is absent
+            from the remote scopes instead of standing under the wrong label.
+    AND-21  A fresh page is one empty state, not two zeros and seven flat bars.
+    AND-22  Shares are plain proportional bars with the count printed next to them.
+    Also: AND-07 the scope switch is a segmented button; X-03 "Bloqués", "Analysés",
+    "Autorisés"; the recent-activity list left this screen for 03-journal.
+    Scope labels: "Cet appareil" (journal of this phone), "Mon compte" (the member's calls
+    as the instance counts them, API scope `personal`), "Instance" (all members).
+  -->
+  <svg hidden>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Statistiques</h1>
+    <span class="muted">AND-12, AND-21, AND-22</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <section class="states">
+    <!-- ============================================================ device -->
+    <figure class="state">
+      <figcaption class="state__label">Cet appareil (instance connectée)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Statistiques</h2></header>
+        <div class="device__content device__content--padded" style="gap: var(--space-lg)">
+          <div class="segmented segmented--block" role="radiogroup" aria-label="Portée des chiffres">
+            <button type="button" role="radio" aria-checked="true">Cet appareil</button>
+            <button type="button" role="radio" aria-checked="false">Mon compte</button>
+            <button type="button" role="radio" aria-checked="false">Instance</button>
+          </div>
+          <div class="grid" style="--min: 150px; --gap: var(--space-sm)">
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">12</span><span class="stat-tile__support">7 derniers jours</span></div>
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">41</span><span class="stat-tile__support">30 derniers jours</span></div>
+          </div>
+          <section class="stack" style="--gap: var(--space-sm)" aria-labelledby="d-days">
+            <h3 class="text-title-md" id="d-days">Appels bloqués par jour</h3>
+            <ol class="column-chart">
+              <li><span class="num">1</span><span class="column-chart__bar" style="--value: 25%"></span><span>mer.</span></li>
+              <li><span class="num">0</span><span class="column-chart__bar" style="--value: 0%"></span><span>jeu.</span></li>
+              <li><span class="num">3</span><span class="column-chart__bar" style="--value: 75%"></span><span>ven.</span></li>
+              <li><span class="num">0</span><span class="column-chart__bar" style="--value: 0%"></span><span>sam.</span></li>
+              <li><span class="num">2</span><span class="column-chart__bar" style="--value: 50%"></span><span>dim.</span></li>
+              <li><span class="num">4</span><span class="column-chart__bar" style="--value: 100%"></span><span>lun.</span></li>
+              <li><span class="num">2</span><span class="column-chart__bar" style="--value: 50%"></span><span>auj.</span></li>
+            </ol>
+          </section>
+          <section class="stack" style="--gap: var(--space-sm)" aria-labelledby="d-top">
+            <h3 class="text-title-md" id="d-top">Débuts de numéro les plus bloqués</h3>
+            <p class="text-body-sm muted">30 derniers jours</p>
+            <!-- A plain bar, the count as text: no progress semantics (AND-22). -->
+            <ul class="stack" style="--gap: var(--space-12)">
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 1 62…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 100%"></span></div><span class="num" style="width: 2rem; text-align: right">17</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 9 48…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 65%"></span></div><span class="num" style="width: 2rem; text-align: right">11</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 2 70…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 47%"></span></div><span class="num" style="width: 2rem; text-align: right">8</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 4 24…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 29%"></span></div><span class="num" style="width: 2rem; text-align: right">5</span></li>
+            </ul>
+          </section>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ============================================ remote scopes disabled -->
+    <figure class="state">
+      <figcaption class="state__label">Portées distantes désactivées (aucune instance connectée)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Statistiques</h2></header>
+        <div class="device__content device__content--padded" style="gap: var(--space-lg)">
+          <div class="stack" style="--gap: var(--space-sm)">
+            <!-- The constraint prevents the error instead of reporting it (AND-12). -->
+            <div class="segmented segmented--block" role="radiogroup" aria-label="Portée des chiffres" aria-describedby="r-why">
+              <button type="button" role="radio" aria-checked="true">Cet appareil</button>
+              <button type="button" role="radio" aria-checked="false" disabled>Mon compte</button>
+              <button type="button" role="radio" aria-checked="false" disabled>Instance</button>
+            </div>
+            <div class="cluster" style="justify-content: space-between">
+              <p class="text-body-md muted" id="r-why" style="flex: 1; min-width: 12rem">Connectez une instance pour voir les chiffres de votre compte et de l'instance.</p>
+              <a class="btn btn--text" href="08-instance.html">Connecter une instance</a>
+            </div>
+          </div>
+          <div class="grid" style="--min: 150px; --gap: var(--space-sm)">
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">12</span><span class="stat-tile__support">7 derniers jours</span></div>
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">41</span><span class="stat-tile__support">30 derniers jours</span></div>
+          </div>
+          <section class="stack" style="--gap: var(--space-sm)" aria-labelledby="r-days">
+            <h3 class="text-title-md" id="r-days">Appels bloqués par jour</h3>
+            <ol class="column-chart">
+              <li><span class="num">1</span><span class="column-chart__bar" style="--value: 25%"></span><span>mer.</span></li>
+              <li><span class="num">0</span><span class="column-chart__bar" style="--value: 0%"></span><span>jeu.</span></li>
+              <li><span class="num">3</span><span class="column-chart__bar" style="--value: 75%"></span><span>ven.</span></li>
+              <li><span class="num">0</span><span class="column-chart__bar" style="--value: 0%"></span><span>sam.</span></li>
+              <li><span class="num">2</span><span class="column-chart__bar" style="--value: 50%"></span><span>dim.</span></li>
+              <li><span class="num">4</span><span class="column-chart__bar" style="--value: 100%"></span><span>lun.</span></li>
+              <li><span class="num">2</span><span class="column-chart__bar" style="--value: 50%"></span><span>auj.</span></li>
+            </ol>
+          </section>
+          <section class="stack" style="--gap: var(--space-sm)" aria-labelledby="r-top">
+            <h3 class="text-title-md" id="r-top">Débuts de numéro les plus bloqués</h3>
+            <p class="text-body-sm muted">30 derniers jours</p>
+            <ul class="stack" style="--gap: var(--space-12)">
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 1 62…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 100%"></span></div><span class="num" style="width: 2rem; text-align: right">17</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 9 48…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 65%"></span></div><span class="num" style="width: 2rem; text-align: right">11</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 2 70…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 47%"></span></div><span class="num" style="width: 2rem; text-align: right">8</span></li>
+            </ul>
+          </section>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- =========================================================== loading -->
+    <figure class="state">
+      <figcaption class="state__label">Chargement (portée Instance)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Statistiques</h2></header>
+        <div class="device__content device__content--padded" style="gap: var(--space-lg)">
+          <div class="segmented segmented--block" role="radiogroup" aria-label="Portée des chiffres">
+            <button type="button" role="radio" aria-checked="false">Cet appareil</button>
+            <button type="button" role="radio" aria-checked="false">Mon compte</button>
+            <button type="button" role="radio" aria-checked="true">Instance</button>
+          </div>
+          <!-- Placeholders hold the layout; no device number stands in for a remote one (AND-12). -->
+          <div class="stack" style="--gap: var(--space-lg)" aria-busy="true" aria-label="Chargement des chiffres de l'instance">
+            <div class="grid" style="--min: 150px; --gap: var(--space-sm)">
+              <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="skeleton" style="width: 4rem; height: 2.25rem"></span><span class="stat-tile__support">7 derniers jours</span></div>
+              <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="skeleton" style="width: 4rem; height: 2.25rem"></span><span class="stat-tile__support">30 derniers jours</span></div>
+            </div>
+            <span class="skeleton" style="width: 70%; height: 1.25rem"></span>
+            <div class="stack" style="--gap: var(--space-sm)">
+              <h3 class="text-title-md">Débuts de numéro les plus bloqués</h3>
+              <span class="skeleton" style="height: 1.5rem"></span>
+              <span class="skeleton" style="height: 1.5rem; width: 85%"></span>
+              <span class="skeleton" style="height: 1.5rem; width: 60%"></span>
+            </div>
+          </div>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ============================================================== data -->
+    <figure class="state">
+      <figcaption class="state__label">Données (portée Instance)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Statistiques</h2></header>
+        <div class="device__content device__content--padded" style="gap: var(--space-lg)">
+          <div class="segmented segmented--block" role="radiogroup" aria-label="Portée des chiffres">
+            <button type="button" role="radio" aria-checked="false">Cet appareil</button>
+            <button type="button" role="radio" aria-checked="false">Mon compte</button>
+            <button type="button" role="radio" aria-checked="true">Instance</button>
+          </div>
+          <div class="grid" style="--min: 150px; --gap: var(--space-sm)">
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">87</span><span class="stat-tile__support">7 derniers jours</span></div>
+            <div class="stat-tile"><span class="stat-tile__label">Bloqués</span><span class="stat-tile__value">312</span><span class="stat-tile__support">30 derniers jours</span></div>
+          </div>
+          <p class="muted">Sur 7 jours, tous membres confondus : <span class="num">412</span> appels analysés, <span class="num">325</span> autorisés.</p>
+          <section class="stack" style="--gap: var(--space-sm)" aria-labelledby="n-top">
+            <h3 class="text-title-md" id="n-top">Débuts de numéro les plus bloqués</h3>
+            <p class="text-body-sm muted">30 derniers jours</p>
+            <ul class="stack" style="--gap: var(--space-12)">
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 1 62…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 100%"></span></div><span class="num" style="width: 2rem; text-align: right">194</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 9 48…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 31%"></span></div><span class="num" style="width: 2rem; text-align: right">61</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 2 70…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 19%"></span></div><span class="num" style="width: 2rem; text-align: right">37</span></li>
+              <li class="cluster" style="flex-wrap: nowrap"><span class="mono" style="width: 5.5rem">+33 4 24…</span><div class="bar" style="flex: 1" aria-hidden="true"><span style="--value: 10%"></span></div><span class="num" style="width: 2rem; text-align: right">20</span></li>
+            </ul>
+          </section>
+          <!-- The per-day chart is device-only: absent here, named so nobody looks for it (AND-12). -->
+          <p class="text-body-sm muted">Le détail par jour n'existe que pour « Cet appareil ».</p>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ============================================================= empty -->
+    <figure class="state">
+      <figcaption class="state__label">Vide (aucun appel bloqué)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Statistiques</h2></header>
+        <div class="device__content device__content--padded" style="gap: var(--space-lg)">
+          <div class="segmented segmented--block" role="radiogroup" aria-label="Portée des chiffres">
+            <button type="button" role="radio" aria-checked="true">Cet appareil</button>
+            <button type="button" role="radio" aria-checked="false">Mon compte</button>
+            <button type="button" role="radio" aria-checked="false">Instance</button>
+          </div>
+          <!-- One empty state replaces two zeros and seven flat bars (AND-21). -->
+          <div class="empty-state" style="margin: auto 0">
+            <svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>
+            <p class="empty-state__title">Pas encore de chiffres</p>
+            <p>Les appels bloqués seront comptés ici dès le premier.</p>
+          </div>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+  </section>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>

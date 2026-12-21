@@ -13,7 +13,7 @@
  * StatusPill · Chip · Segmented · Switch · Card · StatTile · ProtectionCard ·
  * EventRow · ListItem (JournalRow, RuleRow) · SettingsSection · Tabs ·
  * DataTable · EmptyState · PageHeader · NavItem + admin shell · Banner ·
- * Dialog · Toast / snackbar · Menu · Bottom sheet · Bar · Skeleton ·
+ * Dialog · Toast / snackbar · Menu · Bottom sheet · Bar · Column chart · Skeleton ·
  * Public site (frame, hero, steps, footer) ·
  * Android device frame (app bar, navigation bar, FAB) · prototype scaffolding.
  */
@@ -556,6 +556,13 @@ textarea {
 
 .segmented--block {
   display: flex;
+}
+
+/* A scope that needs a session stays visible, not selectable (AND-12). */
+.segmented > :disabled {
+  background-image: none;
+  color: color-mix(in srgb, var(--um3-on-surface) 38%, transparent);
+  cursor: not-allowed;
 }
 
 /* ---- Switch -------------------------------------------------------------- */
@@ -1327,6 +1334,37 @@ label.list-item:hover {
   background: var(--um3-primary);
 }
 
+/* ---- Column chart (counts per day, value always printed, AND-22) --------- */
+/* <ol class="column-chart"><li><span class="num">4</span><span class="column-chart__bar" style="--value: 40%"></span><span>lun.</span></li> */
+
+.column-chart {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+  height: 160px;
+  font: var(--type-label-md);
+  color: var(--um3-on-surface-variant);
+}
+
+.column-chart > * {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.column-chart__bar {
+  width: 100%;
+  max-width: 32px;
+  /* 72 %: the tallest bar leaves room for its count and its day label. */
+  height: calc(var(--value, 0%) * 0.72);
+  min-height: 2px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--um3-primary);
+}
+
 /* ---- Skeleton (hold the layout while loading, AND-21) -------------------- */
 
 .skeleton {
@@ -1638,6 +1676,7 @@ label.list-item:hover {
   background-image: linear-gradient(var(--_layer), var(--_layer));
   color: var(--um3-on-primary-container);
   font: var(--type-label-lg);
+  text-decoration: none;
   box-shadow: var(--elevation-3);
   cursor: pointer;
 }

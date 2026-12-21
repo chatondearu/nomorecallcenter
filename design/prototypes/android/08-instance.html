@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion à l'instance · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Connexion à l'instance (route `login`, opened from Paramètres › Instance).
+    foam/design-audit/REPORT.md, part 4, step 1.
+    AND-05  Four French messages, each with a fix, each on the field it concerns:
+            1 address unreachable · 2 not an instance · 3 wrong e-mail or password ·
+            4 signed in but the sync failed (the session exists: the screen closes, Paramètres
+            shows the account, a snackbar offers "Réessayer"). The e-mail is stored only
+            after the session is confirmed; "Connecté" comes from the session.
+    AND-23  Top app bar with back; busy = small ring + "Connexion…", label still readable.
+    Also: AND-09 keyboards (Compose: KeyboardType.Uri, Email, Password) and a password
+    visibility toggle; AND-13 this screen owns the address; X-03 "Adresse de l'instance".
+    Decision 2 (X-01): an invitation is redeemed on a web page of the instance
+    (site/02-join). "J'ai une invitation" explains that and opens the link in the browser.
+    No bottom bar on this screen (shell A1).
+  -->
+  <svg hidden>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Connexion à l'instance</h1>
+    <span class="muted">AND-05, AND-23</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <section class="states">
+    <!-- ============================================================== idle -->
+    <figure class="state">
+      <figcaption class="state__label">Repos</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">Connexion à l'instance</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <p class="muted">Votre instance fournit la liste partagée et les statistiques communes.</p>
+          <div class="field">
+            <label class="field__label" for="a-url">Adresse de l'instance</label>
+            <input class="field__input" id="a-url" type="url" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="a-url-help">
+            <p class="field__support" id="a-url-help">Ex. https://appels.example.org</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="a-email">Adresse e-mail</label>
+            <input class="field__input" id="a-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="field__label" for="a-pass">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="a-pass" type="password" autocomplete="current-password">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
+            <a class="btn btn--text btn--block" href="#invitation">J'ai une invitation</a>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ============================================================== busy -->
+    <figure class="state">
+      <figcaption class="state__label">En cours</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">Connexion à l'instance</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false" aria-busy="true">
+          <p class="muted">Votre instance fournit la liste partagée et les statistiques communes.</p>
+          <div class="field">
+            <label class="field__label" for="b-url">Adresse de l'instance</label>
+            <input class="field__input" id="b-url" type="url" value="https://appels.example.org" disabled>
+          </div>
+          <div class="field">
+            <label class="field__label" for="b-email">Adresse e-mail</label>
+            <input class="field__input" id="b-email" type="email" value="camille@example.com" disabled>
+          </div>
+          <div class="field">
+            <label class="field__label" for="b-pass">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="b-pass" type="password" value="motdepasse" disabled>
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" disabled><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <!-- Small ring + label, same button size (AND-23). -->
+            <button type="submit" class="btn btn--filled btn--block" aria-busy="true">Connexion…</button>
+            <button type="button" class="btn btn--text btn--block" disabled>J'ai une invitation</button>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- =========================================== error 1: unreachable -->
+    <figure class="state">
+      <figcaption class="state__label">Erreur 1 sur 4 : adresse injoignable</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">Connexion à l'instance</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <p class="muted">Votre instance fournit la liste partagée et les statistiques communes.</p>
+          <div class="field field--error">
+            <label class="field__label" for="c-url">Adresse de l'instance</label>
+            <input class="field__input" id="c-url" type="url" value="https://appels.exemple.org" aria-invalid="true" aria-describedby="c-url-err">
+            <p class="field__support" id="c-url-err" role="alert">Impossible de joindre cette adresse. Vérifiez-la, ainsi que votre connexion Internet.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-email">Adresse e-mail</label>
+            <input class="field__input" id="c-email" type="email" value="camille@example.com">
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-pass">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="c-pass" type="password" value="motdepasse">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
+            <a class="btn btn--text btn--block" href="#invitation">J'ai une invitation</a>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ========================================= error 2: not an instance -->
+    <figure class="state">
+      <figcaption class="state__label">Erreur 2 sur 4 : pas une instance</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">Connexion à l'instance</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <p class="muted">Votre instance fournit la liste partagée et les statistiques communes.</p>
+          <div class="field field--error">
+            <label class="field__label" for="d-url">Adresse de l'instance</label>
+            <input class="field__input" id="d-url" type="url" value="https://example.org" aria-invalid="true" aria-describedby="d-url-err">
+            <p class="field__support" id="d-url-err" role="alert">Ce site répond, mais ce n'est pas une instance nomorecallcenter. Demandez l'adresse exacte à la personne qui vous a invité.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="d-email">Adresse e-mail</label>
+            <input class="field__input" id="d-email" type="email" value="camille@example.com">
+          </div>
+          <div class="field">
+            <label class="field__label" for="d-pass">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="d-pass" type="password" value="motdepasse">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
+            <a class="btn btn--text btn--block" href="#invitation">J'ai une invitation</a>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ===================================== error 3: wrong credentials -->
+    <figure class="state">
+      <figcaption class="state__label">Erreur 3 sur 4 : e-mail ou mot de passe incorrect</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <a class="icon-btn" href="07-settings.html" aria-label="Retour"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <h2 class="app-bar__title">Connexion à l'instance</h2>
+        </header>
+        <form class="device__content device__content--padded" style="gap: var(--space-lg)" onsubmit="return false">
+          <p class="muted">Votre instance fournit la liste partagée et les statistiques communes.</p>
+          <div class="field">
+            <label class="field__label" for="f-url">Adresse de l'instance</label>
+            <input class="field__input" id="f-url" type="url" value="https://appels.example.org">
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-email">Adresse e-mail</label>
+            <input class="field__input" id="f-email" type="email" value="camille@example.com" aria-describedby="f-pass-err">
+          </div>
+          <!-- The server does not say which of the two is wrong, so neither does the message. -->
+          <div class="field field--error">
+            <label class="field__label" for="f-pass">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="f-pass" type="password" value="motdepasse" aria-invalid="true" aria-describedby="f-pass-err">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="f-pass-err" role="alert">Adresse e-mail ou mot de passe incorrect. Vérifiez les deux, puis réessayez.</p>
+          </div>
+          <div class="stack" style="--gap: var(--space-sm)">
+            <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
+            <a class="btn btn--text btn--block" href="#invitation">J'ai une invitation</a>
+          </div>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ============================= error 4: signed in, sync failed -->
+    <figure class="state">
+      <figcaption class="state__label">Erreur 4 sur 4 : connecté, synchronisation échouée (retour à Paramètres)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
+        <div class="device__content">
+          <div class="section">
+            <h3 class="section__title">Filtrage</h3>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.</span></span>
+              <input type="checkbox" role="switch" class="switch">
+            </label>
+            <label class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">Bloquer les numéros masqués</span><br><span class="list-item__support">Les appels sans numéro sont rejetés.</span></span>
+              <input type="checkbox" role="switch" class="switch" checked>
+            </label>
+          </div>
+          <div class="section">
+            <h3 class="section__title">Instance</h3>
+            <!-- The session exists: the account shows as connected, the failed part is named (AND-05). -->
+            <div class="list-item">
+              <span class="list-item__body"><span class="list-item__headline">camille@example.com</span><br><span class="list-item__support">https://appels.example.org</span><br><span class="list-item__support" style="color: var(--um3-error)">Liste partagée non synchronisée</span></span>
+              <button type="button" class="btn btn--text">Se déconnecter</button>
+            </div>
+          </div>
+          <div class="section">
+            <h3 class="section__title">À propos</h3>
+            <a class="list-item" href="07-settings.html#about">
+              <span class="list-item__body"><span class="list-item__headline">À propos de nomorecallcenter</span><br><span class="list-item__support">Version 0.1.1 · licence, code source, données</span></span>
+              <svg class="icon muted" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="toast" role="status">
+          <span>Connecté. La liste partagée n'a pas pu être synchronisée.</span>
+          <button type="button" class="btn btn--text">Réessayer</button>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ======================================================== invitation -->
+    <figure class="state" id="invitation">
+      <figcaption class="state__label">« J'ai une invitation »</figcaption>
+      <div class="device android">
+        <header class="app-bar">
+          <span class="icon-btn"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></span>
+          <h2 class="app-bar__title">Connexion à l'instance</h2>
+        </header>
+        <div class="device__content device__content--padded" style="gap: var(--space-lg)" aria-hidden="true">
+          <p class="muted">Votre instance fournit la liste partagée et les statistiques communes.</p>
+          <div class="field">
+            <span class="field__label">Adresse de l'instance</span>
+            <span class="field__input"></span>
+          </div>
+          <div class="field">
+            <span class="field__label">Adresse e-mail</span>
+            <span class="field__input"></span>
+          </div>
+        </div>
+        <div class="device__overlay">
+          <!-- An invitation is a link to a web page of the instance (decision 2, X-01). -->
+          <form class="sheet" role="dialog" aria-labelledby="inv-title" onsubmit="return false">
+            <span class="sheet__handle"></span>
+            <div class="sheet__header stack" style="--gap: var(--space-sm)">
+              <h3 class="text-title-lg" id="inv-title">Vous avez une invitation ?</h3>
+              <p class="muted">Une invitation est un lien. Il ouvre une page de votre instance où vous créez votre compte. Revenez ensuite ici pour vous connecter.</p>
+            </div>
+            <div class="stack" style="padding: var(--space-sm) var(--space-lg) var(--space-sm)">
+              <div class="field" style="--field-label-bg: var(--um3-surface-container-low)">
+                <label class="field__label" for="inv-link">Lien d'invitation</label>
+                <input class="field__input" id="inv-link" type="url" inputmode="url" autocapitalize="none" spellcheck="false" value="https://appels.example.org/rejoindre?invitation=k3Yx…" aria-describedby="inv-help">
+                <p class="field__support" id="inv-help">Collez le lien que vous avez reçu.</p>
+              </div>
+              <button type="submit" class="btn btn--filled btn--block">Ouvrir la page d'inscription</button>
+              <button type="button" class="btn btn--text btn--block">Annuler</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+  </script>
+</body>
+</html>
