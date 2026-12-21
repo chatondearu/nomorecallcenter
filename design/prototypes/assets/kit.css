@@ -14,6 +14,7 @@
  * EventRow · ListItem (JournalRow, RuleRow) · SettingsSection · Tabs ·
  * DataTable · EmptyState · PageHeader · NavItem + admin shell · Banner ·
  * Dialog · Toast / snackbar · Menu · Bottom sheet · Bar · Skeleton ·
+ * Public site (frame, hero, steps, footer) ·
  * Android device frame (app bar, navigation bar, FAB) · prototype scaffolding.
  */
 
@@ -64,6 +65,11 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--um3-primary);
   outline-offset: 2px;
+}
+
+/* A layout class (.stack, .cluster, .grid) must not un-hide a [hidden] element. */
+[hidden] {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -334,6 +340,12 @@ textarea {
   color: color-mix(in srgb, var(--um3-on-surface) 38%, transparent);
 }
 
+/* A value the page fixes (e-mail bound to an invitation) must not look editable. */
+.field__input[readonly] {
+  border-color: var(--um3-outline-variant);
+  background: var(--um3-surface-container);
+}
+
 /* Trailing icon button (password visibility, clear). */
 .field__control .icon-btn {
   position: absolute;
@@ -392,8 +404,10 @@ textarea {
 
 /* ---- CopyField (read-only value + copy action, SITE-03) ------------------ */
 
+/* In a narrow container the action wraps under the value instead of breaking the value mid-word. */
 .copy-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   min-height: var(--field-h);
   border: 1px solid var(--um3-outline-variant);
@@ -403,7 +417,7 @@ textarea {
 }
 
 .copy-field__value {
-  flex: 1;
+  flex: 999 1 14rem;
   min-width: 0;
   align-self: center;
   padding: var(--space-sm) var(--space-12);
@@ -413,8 +427,15 @@ textarea {
 }
 
 .copy-field .btn {
-  min-height: auto;
+  flex: 1 0 auto;
+  min-height: var(--field-h);
   border-radius: 0;
+}
+
+@media (max-width: 47.99em) {
+  .copy-field .btn {
+    min-height: var(--target-min);
+  }
 }
 
 /* ---- StatusPill (always with the word) ----------------------------------- */
@@ -1318,6 +1339,171 @@ label.list-item:hover {
 
 @keyframes kit-pulse {
   to { opacity: 0.5; }
+}
+
+/* ---- Public site (.site): page frame, hero, steps, footer ---------------- */
+/*
+ * <body class="site">
+ *   <a class="site-skip" href="#contenu">…</a>
+ *   <header class="site-wrap site-header">…</header>
+ *   <main class="site-wrap site-main" id="contenu">…</main>
+ *   <footer class="site-wrap"><div class="site-footer">…</div></footer>
+ * Markup: design/prototypes/site/01-landing.html.
+ */
+
+.site-skip {
+  position: absolute;
+  z-index: 20;
+  top: -100px;
+  left: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--control-radius);
+  background: var(--um3-surface-container-highest);
+  color: var(--um3-primary);
+  font: var(--type-label-lg);
+}
+
+.site-skip:focus {
+  top: var(--space-sm);
+}
+
+.site-wrap {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--space-md);
+}
+
+/* Single-task pages: join, sign-in. */
+.site-wrap--narrow {
+  max-width: 34rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  min-height: 64px;
+  padding-block: var(--space-sm);
+}
+
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font: var(--type-title-lg);
+  color: var(--um3-on-surface);
+  text-decoration: none;
+}
+
+.site-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--space-xl));
+  padding-block: var(--space-lg) calc(2 * var(--space-xl));
+}
+
+/* Running text on a wide page keeps a readable line length. */
+.measure {
+  max-width: 62ch;
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.hero__title {
+  font: var(--type-headline-lg);
+  text-wrap: balance;
+}
+
+/* Phone mock: holds a ProtectionCard and journal rows (.list-item). */
+.hero__mock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 26rem;
+  justify-self: center;
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: var(--radius-xl);
+  background: var(--um3-surface-container-low);
+}
+
+/* Numbered steps: <ol class="steps" role="list"><li><h3 class="steps__title">. */
+.steps {
+  display: grid;
+  gap: var(--space-lg);
+  counter-reset: step;
+}
+
+.steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+  counter-increment: step;
+}
+
+.steps > li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+  font: var(--type-label-lg);
+}
+
+.steps__title {
+  font: var(--type-title-md);
+}
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-block: var(--space-lg) var(--space-xl);
+  border-top: 1px solid var(--um3-outline-variant);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+@media (min-width: 48em) {
+  .site-wrap {
+    padding-inline: var(--space-lg);
+  }
+
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero__title {
+    font: var(--type-display-sm);
+  }
+
+  .steps--row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  .hero {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: calc(2 * var(--space-xl));
+  }
+
+  .hero__title {
+    font: var(--type-display-md);
+  }
 }
 
 /* ---- Android device frame ------------------------------------------------ */
