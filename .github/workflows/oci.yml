@@ -1,6 +1,6 @@
-# Build and push the API OCI image to GHCR (ADR-008).
+# Build and push the OCI images (api, admin, migrate) to GHCR (ADR-008).
 # Tags: branch name, sha, and `latest` on default branch.
-name: oci-api
+name: oci
 
 on:
   push:
@@ -12,12 +12,16 @@ permissions:
   contents: read
   packages: write
 
-env:
-  IMAGE_NAME: nmcc-api
-
 jobs:
   build-push:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: nmcc-api, file: modules/app/Dockerfile }
+          - { image: nmcc-admin, file: modules/admin/Dockerfile }
+          - { image: nmcc-migrate, file: modules/db/Dockerfile }
     steps:
       - uses: actions/checkout@v4
 
@@ -25,7 +29,7 @@ jobs:
         id: meta
         run: |
           OWNER_LC=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')
-          echo "image=ghcr.io/${OWNER_LC}/${{ env.IMAGE_NAME }}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${OWNER_LC}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/login-action@v3
         with:
@@ -49,9 +53,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: modules/app/Dockerfile
+          file: ${{ matrix.file }}
           push: true
           tags: ${{ steps.docker_meta.outputs.tags }}
           labels: ${{ steps.docker_meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

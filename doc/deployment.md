@@ -77,8 +77,9 @@ docker compose up -d
 
 ### Pull a pre-built image (GHCR)
 
-CI workflow [`.github/workflows/oci-api.yml`](../.github/workflows/oci-api.yml)
-pushes `ghcr.io/<owner>/nmcc-api` on `main`, tags `v*` / `api-v*`, and
+CI workflow [`.github/workflows/oci.yml`](../.github/workflows/oci.yml)
+pushes `ghcr.io/<owner>/nmcc-api`, `nmcc-admin` (UI, port 3001, `API_PROXY_TARGET` for `/api`) and
+`nmcc-migrate` (one-shot: `DATABASE_URL` → applies drizzle migrations, exits) on `main`, tags `v*` / `api-v*`, and
 `workflow_dispatch`.
 
 ```bash
