@@ -1,6 +1,6 @@
 # Design audit — phase 2, step 0 (tokens, kit CSS, "before" captures)
 
-- **Status**: done, PR open
+- **Status**: done, PR open — [#61](https://github.com/chatondearu/nomorecallcenter/pull/61)
 - **Date**: 2026-12-21
 - **Tags**: #design #ux #audit
 - **Follows**: [`REPORT.md`](REPORT.md) part 4, step 0
