@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue d'ensemble · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Vue d'ensemble (/). States, through the switch in the top strip (also #data, #stale, #fresh):
+    data · stale · fresh instance.
+    Findings (foam/design-audit/REPORT.md):
+    - ADM-08: the actionable item comes first, as a queue card with the page's single filled button;
+      the ten equal tiles become one table "Appels" (Analysés / Bloqués / Autorisés by 7 j / 30 j);
+      the unlabelled "Volume d'événements" tile is gone; the last update time is shown.
+    - ADM-10: a failed poll keeps the last data and adds a banner with the last update time.
+    - X-03: "Analysés" replaces "Filtrés"; sign-out reads "Se déconnecter".
+    Fresh instance: no member yet, so the page leads to the first invitation instead of showing zeros.
+  -->
+  <svg hidden>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Vue d'ensemble</strong>
+    <span class="muted">ADM-08, ADM-10</span>
+    <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-go="data">Données</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="stale">Périmées</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="fresh">Instance neuve</button>
+    </div>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="shell__bar">
+      <strong translate="no">nomorecallcenter</strong>
+      <button type="button" class="btn btn--text" id="menu" aria-expanded="false" aria-controls="admin-nav">Menu</button>
+    </div>
+    <aside class="shell__nav" id="admin-nav">
+      <p class="shell__brand"><span translate="no">nomorecallcenter</span><br><span class="text-body-sm muted">Administration</span></p>
+      <nav class="stack" style="--gap: var(--space-xs)" aria-label="Administration">
+        <a class="nav-item" href="02-overview.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Vue d'ensemble</a>
+        <a class="nav-item" href="03-moderation.html"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Modération<span class="nav-item__badge" data-show="data stale">3<span class="visually-hidden"> propositions en attente</span></span></a>
+        <a class="nav-item" href="04-members.html"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Membres et invitations</a>
+        <a class="nav-item" href="05-events.html"><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>Événements</a>
+        <a class="nav-item" href="06-shared-list.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Liste partagée</a>
+      </nav>
+      <div class="stack" style="--gap: var(--space-xs); margin-top: auto; padding-top: var(--space-md); border-top: 1px solid var(--um3-outline-variant)">
+        <p class="muted" style="padding: 0 var(--space-12); overflow-wrap: anywhere">admin@example.com</p>
+        <a class="nav-item" href="01-login.html">Se déconnecter</a>
+      </div>
+    </aside>
+
+    <main class="shell__main" id="contenu">
+      <header class="page-header">
+        <div>
+          <h1 class="page-header__title">Vue d'ensemble</h1>
+          <p class="page-header__description">Ce qui attend une décision, puis l'activité de l'instance.</p>
+        </div>
+        <p class="muted num" role="status" data-show="data fresh">Mis à jour à 14:02:05 · actualisation automatique</p>
+      </header>
+
+      <!-- ADM-10: the last data stays on screen; the banner says how old it is. -->
+      <div class="banner banner--watch" role="status" data-show="stale">
+        <span>Données non actualisées : le serveur ne répond pas. Dernière mise à jour à 14:02:05.</span>
+        <button type="button" class="btn btn--text btn--sm" data-go="data">Réessayer</button>
+      </div>
+
+      <!-- ADM-08: the queue is the one thing to act on, so it leads and holds the only filled button. -->
+      <section class="card cluster" style="--gap: var(--space-md); justify-content: space-between" aria-labelledby="queue-title" data-show="data stale">
+        <div class="stack" style="--gap: var(--space-xs); flex: 1 1 16rem">
+          <h2 class="text-title-lg" id="queue-title"><span class="num">3</span> propositions en attente</h2>
+          <p class="muted">La plus ancienne date d'hier, 18:20. Depuis la création de l'instance : 5 approuvées, 2 rejetées.</p>
+        </div>
+        <a class="btn btn--filled" href="03-moderation.html">Examiner les propositions</a>
+      </section>
+
+      <section class="card stack" aria-labelledby="start-title" data-show="fresh">
+        <h2 class="text-title-lg" id="start-title">L'instance est prête, il lui manque des membres</h2>
+        <p class="muted">Créez une invitation et transmettez le lien. Chaque membre installe l'application, puis ses appels filtrés et ses propositions apparaissent ici.</p>
+        <div><a class="btn btn--filled" href="04-members.html#invitations">Inviter un premier membre</a></div>
+      </section>
+
+      <section class="stack" aria-labelledby="calls-title">
+        <h2 class="text-title-md" id="calls-title">Appels</h2>
+
+        <!-- A three-column table: kept narrow so each number stays next to its label. -->
+        <div class="table-wrap" style="max-width: 32rem" data-show="data stale">
+          <table class="table">
+            <caption class="visually-hidden">Appels analysés, bloqués et autorisés sur les 7 et les 30 derniers jours</caption>
+            <thead>
+              <tr><th scope="col">Issue</th><th scope="col" class="table__num">7 j</th><th scope="col" class="table__num">30 j</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pill">Analysés</span></td><td class="table__num">312</td><td class="table__num">1&#8239;284</td></tr>
+              <tr><td><span class="pill pill--blocked">Bloqués</span></td><td class="table__num">74</td><td class="table__num">312</td></tr>
+              <tr><td><span class="pill pill--allowed">Autorisés</span></td><td class="table__num">238</td><td class="table__num">972</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" data-show="data stale">Tous membres confondus. Détail appel par appel : <a class="link" href="05-events.html">Événements</a>.</p>
+
+        <div class="table-wrap" data-show="fresh">
+          <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>
+            <p class="empty-state__title">Aucun appel analysé pour l'instant</p>
+            <p>Les compteurs sur 7 et 30 jours apparaîtront après le premier appel filtré par un membre.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Prototype scaffolding, not product code: state switch (mirrored in the URL hash), theme toggle, mobile menu.
+    // data-show="a b" shows an element in states a and b; data-go="a" switches to state a.
+    const root = document.documentElement
+    const chips = [...document.querySelectorAll('#states [data-go]')]
+
+    function show(state) {
+      document.body.dataset.state = state
+      for (const el of document.querySelectorAll('[data-show]'))
+        el.hidden = !el.dataset.show.split(' ').includes(state)
+      for (const chip of chips)
+        chip.setAttribute('aria-checked', String(chip.dataset.go === state))
+      history.replaceState(null, '', `#${state}`)
+    }
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-go]')
+      if (trigger)
+        show(trigger.dataset.go)
+    })
+    function fromHash(fallback) {
+      const chip = chips.find(chip => chip.dataset.go === location.hash.slice(1)) || fallback
+      if (chip)
+        show(chip.dataset.go)
+    }
+    addEventListener('hashchange', () => fromHash())
+    fromHash(chips[0])
+
+    const theme = document.getElementById('theme')
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of theme.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    theme.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    const menu = document.getElementById('menu')
+    menu.addEventListener('click', () => {
+      const open = document.getElementById('admin-nav').classList.toggle('is-open')
+      menu.setAttribute('aria-expanded', String(open))
+    })
+  </script>
+</body>
+</html>

@@ -1096,6 +1096,28 @@ label.list-item:hover {
   display: none;
 }
 
+/* Skip link: first focusable element of a shell page, visible on keyboard focus only. */
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--control-radius);
+  background: var(--um3-surface-container-highest);
+  color: var(--um3-primary);
+  font: var(--type-label-lg);
+}
+
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 47.99em) {
   .shell {
     grid-template-columns: minmax(0, 1fr);

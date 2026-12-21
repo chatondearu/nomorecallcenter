@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Membres et invitations · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Membres et invitations (/invites). States, through the switch in the top strip
+    (also #members, #invitations, #created, #revoke-dialog):
+    members · invitations · created (copy link) · revoke dialog.
+    Findings (foam/design-audit/REPORT.md):
+    - ADM-04: the page is named for what it does and lists members (e-mail, role, joined) and
+      invitations (recipient, expiry, state, Copier le lien, Révoquer). A created invitation stays in the
+      table, so leaving the page no longer loses it. The form says that no e-mail is sent.
+      Both lists need API endpoints (intake).
+    - X-01: the created panel shows a link to the web page /rejoindre?invitation=<token>
+      (site/02-join.html, decision 2), with Copier and the expiry date, instead of a raw token.
+    - ADM-09: revoking cannot be undone, so it gets a kit Dialog whose button repeats the verb.
+    Tokens and addresses are fictitious.
+  -->
+  <svg hidden>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Membres et invitations</strong>
+    <span class="muted">ADM-04, X-01</span>
+    <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-go="members">Membres</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="invitations">Invitations</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="created">Invitation créée</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="revoke-dialog" data-who="de lea@example.com">Dialogue de révocation</button>
+    </div>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="shell__bar">
+      <strong translate="no">nomorecallcenter</strong>
+      <button type="button" class="btn btn--text" id="menu" aria-expanded="false" aria-controls="admin-nav">Menu</button>
+    </div>
+    <aside class="shell__nav" id="admin-nav">
+      <p class="shell__brand"><span translate="no">nomorecallcenter</span><br><span class="text-body-sm muted">Administration</span></p>
+      <nav class="stack" style="--gap: var(--space-xs)" aria-label="Administration">
+        <a class="nav-item" href="02-overview.html"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Vue d'ensemble</a>
+        <a class="nav-item" href="03-moderation.html"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Modération<span class="nav-item__badge">3<span class="visually-hidden"> propositions en attente</span></span></a>
+        <a class="nav-item" href="04-members.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Membres et invitations</a>
+        <a class="nav-item" href="05-events.html"><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>Événements</a>
+        <a class="nav-item" href="06-shared-list.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Liste partagée</a>
+      </nav>
+      <div class="stack" style="--gap: var(--space-xs); margin-top: auto; padding-top: var(--space-md); border-top: 1px solid var(--um3-outline-variant)">
+        <p class="muted" style="padding: 0 var(--space-12); overflow-wrap: anywhere">admin@example.com</p>
+        <a class="nav-item" href="01-login.html">Se déconnecter</a>
+      </div>
+    </aside>
+
+    <main class="shell__main" id="contenu">
+      <header class="page-header">
+        <div style="flex: 1 1 20rem">
+          <h1 class="page-header__title">Membres et invitations</h1>
+          <p class="page-header__description" style="max-width: 72ch">Les comptes de l'instance et les invitations en cours. On ne rejoint l'instance que sur invitation.</p>
+        </div>
+        <button type="button" class="btn btn--filled" data-go="invitations" data-show="members">Inviter un membre</button>
+      </header>
+
+      <div class="stack">
+        <div class="tabs" role="tablist" aria-label="Membres et invitations">
+          <button type="button" class="tab" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true" data-go="members" data-selected="members">Membres <span class="pill num">6</span></button>
+          <button type="button" class="tab" role="tab" id="tab-invitations" aria-controls="panel-invitations" aria-selected="false" data-go="invitations" data-selected="invitations created revoke-dialog">
+            Invitations
+            <span class="pill pill--watch" data-show="members invitations revoke-dialog"><span class="num">2</span> en attente</span>
+            <span class="pill pill--watch" data-show="created"><span class="num">3</span> en attente</span>
+          </button>
+        </div>
+
+        <!-- ---- Membres --------------------------------------------------- -->
+        <div class="stack" role="tabpanel" id="panel-members" aria-labelledby="tab-members" data-show="members">
+          <div class="table-wrap">
+            <table class="table table--stack">
+              <caption class="visually-hidden">Membres de l'instance</caption>
+              <thead>
+                <tr><th scope="col">Adresse e-mail</th><th scope="col">Rôle</th><th scope="col">Inscrit le</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Adresse e-mail"><span>admin@example.com <span class="muted">(vous)</span></span></td><td data-label="Rôle"><span class="pill pill--info">Administrateur</span></td><td data-label="Inscrit le" class="num">3 nov. 2026</td></tr>
+                <tr><td data-label="Adresse e-mail">camille@example.com</td><td data-label="Rôle">Membre</td><td data-label="Inscrit le" class="num">5 nov. 2026</td></tr>
+                <tr><td data-label="Adresse e-mail">nadia@example.com</td><td data-label="Rôle">Membre</td><td data-label="Inscrit le" class="num">12 nov. 2026</td></tr>
+                <tr><td data-label="Adresse e-mail">louis@example.com</td><td data-label="Rôle">Membre</td><td data-label="Inscrit le" class="num">2 déc. 2026</td></tr>
+                <tr><td data-label="Adresse e-mail">ines@example.com</td><td data-label="Rôle">Membre</td><td data-label="Inscrit le" class="num">9 déc. 2026</td></tr>
+                <tr><td data-label="Adresse e-mail">theo@example.com</td><td data-label="Rôle">Membre</td><td data-label="Inscrit le" class="num">18 déc. 2026</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ---- Invitations ----------------------------------------------- -->
+        <div class="stack" role="tabpanel" id="panel-invitations" aria-labelledby="tab-invitations" data-show="invitations created revoke-dialog">
+          <form class="card card--outlined stack" aria-labelledby="invite-title" onsubmit="return false" data-show="invitations revoke-dialog">
+            <h2 class="text-title-md" id="invite-title">Inviter un membre</h2>
+            <div class="grid" style="--min: 240px">
+              <div class="field">
+                <label class="field__label" for="invite-email">Adresse e-mail du destinataire (facultatif)</label>
+                <input class="field__input" id="invite-email" type="email" name="email" autocomplete="off" spellcheck="false" placeholder="prenom@example.org" aria-describedby="invite-email-help">
+                <p class="field__support" id="invite-email-help">Aucun e-mail n'est envoyé : transmettez le lien vous-même. Avec une adresse, l'invitation lui est réservée.</p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="invite-days">Expire dans (jours)</label>
+                <input class="field__input num" id="invite-days" type="number" name="expiresInDays" inputmode="numeric" min="1" max="365" value="7" autocomplete="off" aria-describedby="invite-days-help">
+                <p class="field__support" id="invite-days-help">Entre 1 et 365 jours.</p>
+              </div>
+            </div>
+            <div><button type="submit" class="btn btn--filled" data-go="created">Créer une invitation</button></div>
+          </form>
+
+          <!-- X-01, ADM-04: the result is a link to a page, with Copier, the expiry date and the next step. -->
+          <section class="card card--outlined stack" role="status" aria-labelledby="created-title" data-show="created">
+            <h2 class="cluster text-title-md" style="flex-wrap: nowrap; align-items: flex-start" id="created-title"><svg class="icon" style="color: var(--um3-status-allowed)" aria-hidden="true"><use href="#i-check-circle"/></svg>Invitation créée pour sacha@example.com</h2>
+            <div class="field">
+              <span class="field__label" id="created-link">Lien d'invitation</span>
+              <div class="copy-field" role="group" aria-labelledby="created-link">
+                <output class="copy-field__value">https://appels.example.org/rejoindre?invitation=k7Qm2xVt9bLr4nZc</output>
+                <button type="button" class="btn btn--tonal" data-copy="https://appels.example.org/rejoindre?invitation=k7Qm2xVt9bLr4nZc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier le lien</span></button>
+              </div>
+              <p class="field__support">Transmettez ce lien à sacha@example.com : aucun e-mail n'est envoyé. Il sert une seule fois et expire le 29 déc. 2026. Il reste disponible dans le tableau ci-dessous.</p>
+            </div>
+            <div><button type="button" class="btn btn--text" data-go="invitations">Créer une autre invitation</button></div>
+          </section>
+
+          <div class="table-wrap">
+            <table class="table table--stack">
+              <caption class="visually-hidden">Invitations</caption>
+              <thead>
+                <tr><th scope="col">Destinataire</th><th scope="col">État</th><th scope="col">Échéance</th><th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                <tr data-show="created">
+                  <td data-label="Destinataire">sacha@example.com</td>
+                  <td data-label="État"><span class="pill pill--watch">En attente</span></td>
+                  <td data-label="Échéance" class="num">29 déc. 2026 · dans 7 jours</td>
+                  <td class="table__actions">
+                    <div class="cluster" style="justify-content: flex-end">
+                      <button type="button" class="btn btn--text btn--sm" data-copy="https://appels.example.org/rejoindre?invitation=k7Qm2xVt9bLr4nZc"><span>Copier le lien</span><span class="visually-hidden"> pour sacha@example.com</span></button>
+                      <button type="button" class="btn btn--danger btn--text btn--sm" data-go="revoke-dialog" data-who="de sacha@example.com">Révoquer<span class="visually-hidden"> l'invitation de sacha@example.com</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Destinataire">lea@example.com</td>
+                  <td data-label="État"><span class="pill pill--watch">En attente</span></td>
+                  <td data-label="Échéance" class="num">26 déc. 2026 · dans 4 jours</td>
+                  <td class="table__actions">
+                    <div class="cluster" style="justify-content: flex-end">
+                      <button type="button" class="btn btn--text btn--sm" data-copy="https://appels.example.org/rejoindre?invitation=Hd3pW8sYq1Ne6uXa"><span>Copier le lien</span><span class="visually-hidden"> pour lea@example.com</span></button>
+                      <button type="button" class="btn btn--danger btn--text btn--sm" data-go="revoke-dialog" data-who="de lea@example.com">Révoquer<span class="visually-hidden"> l'invitation de lea@example.com</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Destinataire"><span class="muted">Toute personne ayant le lien</span></td>
+                  <td data-label="État"><span class="pill pill--watch">En attente</span></td>
+                  <td data-label="Échéance" class="num">24 déc. 2026 · dans 2 jours</td>
+                  <td class="table__actions">
+                    <div class="cluster" style="justify-content: flex-end">
+                      <button type="button" class="btn btn--text btn--sm" data-copy="https://appels.example.org/rejoindre?invitation=Zt5cR2mKj9Vb7gLf"><span>Copier le lien</span><span class="visually-hidden"> sans destinataire</span></button>
+                      <button type="button" class="btn btn--danger btn--text btn--sm" data-go="revoke-dialog" data-who="sans destinataire">Révoquer<span class="visually-hidden"> l'invitation sans destinataire</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Destinataire">theo@example.com</td>
+                  <td data-label="État"><span class="pill pill--info">Utilisée</span></td>
+                  <td data-label="Échéance" class="num">Compte créé le 18 déc. 2026</td>
+                  <td class="table__actions"></td>
+                </tr>
+                <tr>
+                  <td data-label="Destinataire">marc@example.com</td>
+                  <td data-label="État"><span class="pill">Expirée</span></td>
+                  <td data-label="Échéance" class="num">Expirée le 10 déc. 2026</td>
+                  <td class="table__actions"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="visually-hidden" role="status" id="copy-status"></p>
+    </main>
+  </div>
+
+  <!-- ADM-09: revoking cannot be undone, so it is confirmed; the button repeats the verb. -->
+  <dialog class="dialog" data-open="revoke-dialog" data-back="invitations" aria-labelledby="revoke-title" aria-describedby="revoke-body">
+    <h2 class="dialog__title" id="revoke-title">Révoquer l'invitation <span data-fill="who">de lea@example.com</span> ?</h2>
+    <p class="dialog__body" id="revoke-body">Le lien cessera de fonctionner tout de suite. Cette action est définitive : pour inviter à nouveau, créez une autre invitation.</p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--text" data-go="invitations">Annuler</button>
+      <button type="button" class="btn btn--danger" data-go="invitations">Révoquer l'invitation</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Prototype scaffolding, not product code: state switch (mirrored in the URL hash), theme toggle, mobile menu.
+    // data-show="a b" shows an element in states a and b; data-go="a" switches to state a;
+    // data-fill reads the data-* values of the control that was used last.
+    const root = document.documentElement
+    const chips = [...document.querySelectorAll('#states [data-go]')]
+    const subject = {}
+
+    function show(state) {
+      document.body.dataset.state = state
+      for (const el of document.querySelectorAll('[data-show]'))
+        el.hidden = !el.dataset.show.split(' ').includes(state)
+      for (const el of document.querySelectorAll('[data-selected]'))
+        el.setAttribute('aria-selected', String(el.dataset.selected.split(' ').includes(state)))
+      for (const chip of chips)
+        chip.setAttribute('aria-checked', String(chip.dataset.go === state))
+      for (const el of document.querySelectorAll('[data-fill]')) {
+        if (subject[el.dataset.fill] !== undefined)
+          el.textContent = subject[el.dataset.fill]
+      }
+      for (const dialog of document.querySelectorAll('dialog')) {
+        if (dialog.dataset.open === state && !dialog.open)
+          dialog.showModal()
+        else if (dialog.dataset.open !== state && dialog.open)
+          dialog.close()
+      }
+      history.replaceState(null, '', `#${state}`)
+    }
+    function go(trigger) {
+      Object.assign(subject, trigger.dataset)
+      show(trigger.dataset.go)
+    }
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-go]')
+      if (trigger)
+        go(trigger)
+    })
+    // Escape closes a dialog: go back to the state behind it.
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('close', () => {
+        if (document.body.dataset.state === dialog.dataset.open)
+          show(dialog.dataset.back)
+      })
+    }
+    function fromHash(fallback) {
+      const chip = chips.find(chip => chip.dataset.go === location.hash.slice(1)) || fallback
+      if (chip)
+        go(chip)
+    }
+    addEventListener('hashchange', () => fromHash())
+    fromHash(chips[0])
+
+    // Copy feedback sits on the control itself, and in a polite live region.
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-copy]')
+      if (!button)
+        return
+      navigator.clipboard?.writeText(button.dataset.copy).catch(() => {})
+      const label = button.querySelector('span')
+      label.textContent = 'Lien copié'
+      document.getElementById('copy-status').textContent = 'Lien d\'invitation copié.'
+      setTimeout(() => { label.textContent = 'Copier le lien' }, 2000)
+    })
+
+    const theme = document.getElementById('theme')
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of theme.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    theme.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    const menu = document.getElementById('menu')
+    menu.addEventListener('click', () => {
+      const open = document.getElementById('admin-nav').classList.toggle('is-open')
+      menu.setAttribute('aria-expanded', String(open))
+    })
+  </script>
+</body>
+</html>
