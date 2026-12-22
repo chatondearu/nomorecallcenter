@@ -1,0 +1,81 @@
+# UI parity between Android and web (ADR-013). `gate` is the required check; `captures`
+# uploads the side-by-side sheets for the reviewer and fails on capture errors only.
+name: ui-parity
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node and pnpm from mise.toml (pnpm matches packageManager).
+      - uses: jdx/mise-action@v2
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      # Same platform and build-tools as flake.nix.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Layer 1, tokens
+        run: pnpm ui:parity:tokens
+
+      - name: Layer 2, components
+        run: pnpm ui:parity:components
+
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ADMIN_URL: http://127.0.0.1:3001
+      DEV_URL_ADMIN: http://127.0.0.1:3001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: API and database
+        run: pnpm smoke
+
+      - name: Bootstrap admin (the first account of an empty instance)
+        run: >-
+          curl -fsS -H 'content-type: application/json'
+          -X POST http://127.0.0.1:3000/api/auth/sign-up/email
+          -d '{"name":"Admin","email":"admin@example.com","password":"AdminPass123!"}'
+
+      - name: Admin dev server and session
+        run: |
+          pnpm --filter @nmcc/admin exec nuxt dev --host 127.0.0.1 --port 3001 > admin.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fsS "$DEV_URL_ADMIN/login" > /dev/null && break
+            sleep 2
+          done
+          pnpm design:auth || { cat admin.log; exit 1; }
+
+      - name: Layer 3, captures
+        run: pnpm ui:parity:captures
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-parity-sheets
+          path: design/shots/parity/
+          if-no-files-found: warn

@@ -39,6 +39,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-010-caller-number-storage|ADR-010]] — Caller number storage and admin reveal (accepted)
 - [[decisions/ADR-011-admin-reveal-is-recorded|ADR-011]] — Admin number reveal is recorded and shown as such (accepted)
 - [[decisions/ADR-012-brand-identity|ADR-012]] — Brand identity and icon set (accepted)
+- [[decisions/ADR-013-ui-parity-gate|ADR-013]] — UI parity gate between Android and web (accepted)
 
 ## PRDs & plans
 
@@ -77,7 +78,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-81-admin-members-and-invitations\|PLAN-81]] Admin: members and invitations | draft |
 | [[plans/PLAN-82-admin-events-and-reveal\|PLAN-82]] Admin: events and reveal | draft |
 | [[prd/PRD-84-ui-parity-check\|PRD-84]] UI parity check between Android and web | approved |
-| [[plans/PLAN-84-ui-parity-check\|PLAN-84]] UI parity check (tokens, components, captures, CI) | draft |
+| [[plans/PLAN-84-ui-parity-check\|PLAN-84]] UI parity check (tokens, components, captures, CI) | in review |
 | [[prd/PRD-85-first-run-admin-setup\|PRD-85]] First-run admin setup and account screens | approved |
 | [[plans/PLAN-85-first-run-setup-prototype\|PLAN-85]] Prototype: first-run admin setup | draft |
 | [[plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | draft |

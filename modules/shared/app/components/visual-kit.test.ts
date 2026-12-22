@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { md3Theme } from '../../unocss/m3'
+import contract from '../../../../design/tokens/component-roles.json'
+import { md3Theme, toKebab } from '../../unocss/m3'
 import { useToast } from '../composables/useToast'
 import Button from './Button.vue'
 import CopyField from './CopyField.vue'
@@ -62,14 +63,29 @@ const PAGE = 'page'
 
 type Pair = [foreground: string, background: string, where?: typeof PAGE]
 
+// The cross-platform components: their roles are declared once, for both platforms (ADR-013).
+type ContractEntry = keyof typeof contract
+
+function roleClass(prefix: 'text' | 'bg' | 'border', role: string) {
+  return `${prefix}-system-${toKebab(role)}`
+}
+
+/** A transparent component is read against the surface it sits on. */
+function textPair(entry: ContractEntry): Pair {
+  const { content, container } = contract[entry]
+  return container
+    ? [roleClass('text', content), roleClass('bg', container)]
+    : [roleClass('text', content), 'bg-system-surface', PAGE]
+}
+
 const BUTTON_VARIANTS = {
-  'filled': ['text-system-on-primary', 'bg-system-primary'],
-  'tonal': ['text-system-on-secondary-container', 'bg-system-secondary-container'],
+  'filled': textPair('button.filled'),
+  'tonal': textPair('button.tonal'),
   'outlined': ['text-system-primary', 'bg-system-surface', PAGE],
   'text': ['text-system-primary', 'bg-system-surface', PAGE],
   'danger': ['text-system-on-error', 'bg-system-error'],
   'danger-text': ['text-system-error', 'bg-system-surface', PAGE],
-} as const satisfies Record<string, Pair>
+} satisfies Record<string, Pair>
 
 const STATUS_TONES: Pair[] = [
   ['text-system-on-surface-variant', 'bg-system-surface-container-highest'],
@@ -83,8 +99,8 @@ const STATUS_TONES: Pair[] = [
 const TEXT_PAIRS: Record<string, Pair[]> = {
   'Banner.vue': [
     ['text-system-on-secondary-container', 'bg-system-secondary-container'],
-    ['text-system-on-status-watch-container', 'bg-system-status-watch-container'],
-    ['text-system-on-error-container', 'bg-system-error-container'],
+    textPair('banner.watch'),
+    textPair('banner.error'),
   ],
   'Button.vue': [
     ...Object.values(BUTTON_VARIANTS),
@@ -92,8 +108,8 @@ const TEXT_PAIRS: Record<string, Pair[]> = {
     ['text-system-primary', 'bg-system-surface-container-high', PAGE],
   ],
   'Chip.vue': [
-    ['text-system-on-secondary-container', 'bg-system-secondary-container'],
-    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
+    textPair('chip.selected'),
+    textPair('chip.unselected'),
   ],
   'CopyField.vue': [
     ['text-system-on-surface', 'bg-system-surface-container'],
@@ -163,7 +179,7 @@ const TEXT_PAIRS: Record<string, Pair[]> = {
 // Borders that are the only boundary of a control. 3:1 (WCAG 1.4.11, ADM-05).
 const BORDER_PAIRS: Record<string, Pair[]> = {
   'Button.vue': [['border-system-outline', 'bg-system-surface', PAGE]],
-  'Chip.vue': [['border-system-outline', 'bg-system-surface', PAGE]],
+  'Chip.vue': [[roleClass('border', contract['chip.unselected'].outline), 'bg-system-surface', PAGE]],
   'Field.vue': [
     ['border-system-outline', 'bg-system-surface-container-lowest'],
     ['border-system-outline', 'bg-system-surface', PAGE],
@@ -189,6 +205,18 @@ function expectPairs(file: string, pairs: Pair[], threshold: number) {
 describe('shared visual kit: roles', () => {
   it('every component declares its role pairs', () => {
     expect([...Object.keys(TEXT_PAIRS), ...BRAND_FILES].sort()).toEqual([...vueFiles].sort())
+  })
+
+  it('every contract entry reads at 4.5:1, its outline at 3:1, light and dark', () => {
+    for (const [entry, { container, content, outline }] of Object.entries(contract)) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const roles = md3Theme[scheme]
+        const background = roles[container ?? 'surface']!
+        expect(contrast(roles[content]!, background), `${entry} ${scheme} content`).toBeGreaterThanOrEqual(4.5)
+        if (outline)
+          expect(contrast(roles[outline]!, background), `${entry} ${scheme} outline`).toBeGreaterThanOrEqual(3)
+      }
+    }
   })
 
   it('controls reach the 44 px touch target below md', () => {
