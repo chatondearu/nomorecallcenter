@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Stats acceptance (Slice 4): two users ingest → personal vs instance differ; non-admin cannot read live feed
+# Recorded reveal (ADR-011): a reveal writes one record, the feed shows it, a member writes none, fail closed
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,6 +24,15 @@ HASH_B="$(printf 'b%.0s' {1..64})"
 export API_PORT POSTGRES_PORT
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-http://localhost:${API_PORT}}"
 export EVENTS_RETENTION_DAYS="${EVENTS_RETENTION_DAYS:-90}"
+
+psql_scalar() {
+  docker compose exec -T postgres psql -U nmcc -d nmcc -v ON_ERROR_STOP=1 -tAc "$1"
+}
+
+# Count of reveal records (ADR-011); optional SQL where clause.
+reveal_count() {
+  psql_scalar "select count(*) from number_reveals ${1:-}"
+}
 
 echo "[stats] wiping compose volumes for a clean instance"
 docker compose down -v >/dev/null 2>&1 || true
@@ -218,8 +228,13 @@ if [[ "$HTTP_REVEAL" != "403" ]]; then
   cat /tmp/nmcc-stats-reveal-member.json || true
   exit 1
 fi
+if [[ "$(reveal_count)" != "0" ]]; then
+  echo "[stats] a refused reveal must not write a record"
+  exit 1
+fi
+echo "[stats] member reveal rejected (HTTP 403), no record"
 
-echo "[stats] admin reveal returns the clear number"
+echo "[stats] admin reveal returns the clear number and records it (ADR-011)"
 REVEAL_JSON="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" \
   -X POST "${BASE_URL}/api/admin/events/${EVENT_ID}/reveal")"
 node -e '
@@ -228,6 +243,16 @@ const normalized = process.argv[2];
 if (j.number !== normalized) { console.error("reveal mismatch", j); process.exit(2); }
 console.log("[stats] admin reveal OK");
 ' "$REVEAL_JSON" "$NORMALIZED"
+if [[ "$(reveal_count "where event_id = '${EVENT_ID}' and admin_user_id is not null and member_user_id is not null")" != "1" ]]; then
+  echo "[stats] expected one number_reveals row for the revealed event"
+  exit 1
+fi
+REVEAL_ROWS="$(psql_scalar "select row_to_json(r)::text from number_reveals r")"
+if [[ "$REVEAL_ROWS" == *"$NORMALIZED"* || "$REVEAL_ROWS" == *"$EXPECT_HASH"* ]]; then
+  echo "[stats] the reveal record must hold neither the clear number nor its hash"
+  exit 1
+fi
+echo "[stats] reveal recorded, no clear number in the record"
 
 echo "[stats] admin feed still omits the clear number"
 FEED_AFTER="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/admin/events/feed?limit=20")"
@@ -240,7 +265,37 @@ const hit = (j.events || []).find((e) => e.id === id);
 if (!hit || hit.number || hit.callerNumber) { console.error("feed leaked fields", hit); process.exit(2); }
 if (hit.hash !== process.argv[5]) { console.error("feed hash", hit); process.exit(2); }
 void clear; void normalized;
-console.log("[stats] admin feed hash-only OK");
-' "$FEED_AFTER" "$EVENT_ID" "$CLEAR_NUMBER" "$NORMALIZED" "$EXPECT_HASH"
+const by = process.argv[6];
+if (!hit.reveal || hit.reveal.by !== by || Number.isNaN(Date.parse(hit.reveal.at))) {
+  console.error("feed reveal field", hit); process.exit(2);
+}
+const others = j.events.filter((e) => e.id !== id);
+if (!others.length || others.some((e) => e.reveal !== null)) {
+  console.error("unrevealed events must carry reveal: null", others); process.exit(2);
+}
+console.log("[stats] admin feed hash-only OK, reveal shown by " + hit.reveal.by);
+' "$FEED_AFTER" "$EVENT_ID" "$CLEAR_NUMBER" "$NORMALIZED" "$EXPECT_HASH" "$ADMIN_EMAIL"
+
+echo "[stats] reveal records older than 12 months are purged"
+psql_scalar "insert into number_reveals (event_id, revealed_at) values (gen_random_uuid(), now() - interval '366 days')" >/dev/null
+curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/admin/events/feed?limit=1" >/dev/null
+if [[ "$(reveal_count)" != "1" ]]; then
+  echo "[stats] expected the 366-day-old reveal record to be purged and the recent one kept"
+  exit 1
+fi
+echo "[stats] reveal purge OK"
+
+echo "[stats] reveal fails closed when the record cannot be written"
+psql_scalar "alter table number_reveals rename to number_reveals_off" >/dev/null
+HTTP_CLOSED="$(curl -sS -o /tmp/nmcc-stats-reveal-closed.json -w '%{http_code}' \
+  -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" \
+  -X POST "${BASE_URL}/api/admin/events/${EVENT_ID}/reveal" || true)"
+psql_scalar "alter table number_reveals_off rename to number_reveals" >/dev/null
+if [[ "$HTTP_CLOSED" != "500" ]] || grep -q "\"number\"\|$NORMALIZED" /tmp/nmcc-stats-reveal-closed.json; then
+  echo "[stats] expected HTTP 500 and no number when the record cannot be written, got HTTP ${HTTP_CLOSED}"
+  cat /tmp/nmcc-stats-reveal-closed.json || true
+  exit 1
+fi
+echo "[stats] reveal failed closed (HTTP 500, no number)"
 
 echo "[stats] done"

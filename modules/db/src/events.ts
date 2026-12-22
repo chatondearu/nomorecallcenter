@@ -69,6 +69,13 @@ export function eventsRetentionDays(envValue: string | undefined = process.env.E
   return Math.floor(n)
 }
 
+/** Reveal records outlive the events they protect (ADR-011): 12 months, not configurable. */
+export const REVEALS_RETENTION_DAYS = 365
+
+export function revealsRetentionCutoff(now: Date = new Date()): Date {
+  return new Date(now.getTime() - REVEALS_RETENTION_DAYS * 86_400_000)
+}
+
 export function retentionCutoff(now: Date = new Date(), days: number = eventsRetentionDays()): Date {
   return new Date(now.getTime() - days * 86_400_000)
 }

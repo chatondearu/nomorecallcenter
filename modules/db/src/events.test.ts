@@ -7,6 +7,7 @@ import {
   normalizeEventHash,
   normalizeEventPrefix,
   retentionCutoff,
+  revealsRetentionCutoff,
 } from './events.js'
 
 describe('normalizeEventPrefix', () => {
@@ -64,5 +65,10 @@ describe('retention', () => {
     const now = new Date('2026-10-14T12:00:00.000Z')
     const cut = retentionCutoff(now, 7)
     expect(cut.toISOString()).toBe('2026-10-07T12:00:00.000Z')
+  })
+
+  it('keeps reveal records 365 days', () => {
+    const cut = revealsRetentionCutoff(new Date('2026-12-22T12:00:00.000Z'))
+    expect(cut.toISOString()).toBe('2025-12-22T12:00:00.000Z')
   })
 })

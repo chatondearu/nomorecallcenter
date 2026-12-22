@@ -79,7 +79,7 @@ Members receive `403` on approve/reject/list.
 
 ## Call events + stats
 
-Privacy (ADR-010): ingest may store the **clear normalized number** (`number`). Member stats, aggregates, and the default admin feed return `hash` (SHA-256 hex of those digits) and never the clear value. An instance admin reveals one event with `POST /api/admin/events/:id/reveal`. Prefix stays 2–8 digits. Retention via `EVENTS_RETENTION_DAYS` (default `90`) deletes the row, clear number included. Old rows without a stored number reveal as `""`.
+Privacy (ADR-010): ingest may store the **clear normalized number** (`number`). Member stats, aggregates, and the default admin feed return `hash` (SHA-256 hex of those digits) and never the clear value. An instance admin reveals one event with `POST /api/admin/events/:id/reveal`; every reveal is recorded (ADR-011). Prefix stays 2–8 digits. Retention via `EVENTS_RETENTION_DAYS` (default `90`) deletes the row, clear number included. Old rows without a stored number reveal as `""`.
 
 ### Ingest
 
@@ -110,6 +110,13 @@ Response: `{ event: { id, prefix, hash, action, occurredAt, userId } }` — no c
 `POST /api/admin/events/:id/reveal` — **admin only** (`403` for members).
 
 Returns `{ number }` for that one event. `number` is `""` when the row has no stored clear value. Not a list endpoint.
+
+Every reveal is recorded (ADR-011). The read and the record run in one transaction: a `number_reveals` row holds the admin user id, the event id, the member user id, the event prefix and the time. It never holds the clear number or its hash.
+
+- **Fail closed**: when the record cannot be written, the endpoint answers `500` and no number.
+- `400` (invalid id), `403` (member) and `404` (unknown event) write no record.
+- **Retention**: records are kept 12 months (fixed, no environment variable), longer than the events they refer to, then purged lazily when the admin feed is read.
+- **Readers**: instance admins only, through the `reveal` field of the admin feed. There is no member endpoint and the member is not notified.
 
 ### Personal stats
 
@@ -149,4 +156,6 @@ Admin extras on the same response:
 
 `GET /api/admin/events/feed?limit=50` — **admin only** (`403` for members).
 
-Returns `{ retentionCutoff, events: [{ id, prefix, hash, action, userId, occurredAt }] }` ordered newest-first (max `limit` 200).
+Returns `{ retentionCutoff, events: [{ id, prefix, hash, action, userId, occurredAt, reveal }] }` ordered newest-first (max `limit` 200).
+
+`reveal` is `null` when the event was never revealed, else the latest reveal: `{ "at": "<ISO date>", "by": "<admin e-mail>" }`. `by` is `null` when the admin account no longer exists.
