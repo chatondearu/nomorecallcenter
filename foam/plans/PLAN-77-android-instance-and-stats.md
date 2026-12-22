@@ -72,4 +72,5 @@ Reference: `design/prototypes/android/08-instance.html`, `06-stats.html`.
 ## Verification
 
 - [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [ ] `pnpm ui:parity` (#84) passes; the screens of this slice are registered in `design/parity.json`
 - [ ] `pnpm auth:acceptance` and `pnpm stats:acceptance` still pass (no server change expected)

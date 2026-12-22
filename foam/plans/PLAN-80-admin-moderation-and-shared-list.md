@@ -72,3 +72,4 @@ Reference: `design/prototypes/admin/03-moderation.html`, `06-shared-list.html`.
 ## Verification
 
 - [ ] `pnpm install`, `pnpm smoke`, `pnpm rules:acceptance`, `pnpm lists:acceptance`, `pnpm admin:acceptance`, `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [ ] `pnpm ui:parity` (#84) passes; `/proposals` and `/shared-list` are registered in `design/parity.json`

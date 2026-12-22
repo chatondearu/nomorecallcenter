@@ -45,7 +45,9 @@ The hand-off listed "Android screens" as one item. Twenty-five findings on nine 
 
 Home and settings are in the same slice because AND-01 moves the simulator and the SMS control from one to the other: splitting them would ship a build without those two functions.
 
-#75 is blocked by #69 (theme) and #71 (icons, logo, notification channel, which also edits `BlockedCallNotifier.kt`). It does not wait for the web kit.
+#75 is blocked by #69 (theme), #71 (icons, logo, notification channel, which also edits `BlockedCallNotifier.kt`) and #84 (UI parity check).
+
+**Maintainer decision, 2026-12-22** (relayed by the orchestrator): Android slices merge only when the UI parity check passes ([[PRD-84-ui-parity-check|PRD-84]]). #75 is therefore blocked by #84, and #76 to #78 through it. Since #84 needs the web kit (#70) for its web specimens, the Android chain now starts after #70 as well. Each slice registers its screens in `design/parity.json` and runs `pnpm ui:parity`.
 
 Findings that span slices (AND-09, AND-11, AND-21, AND-07) close when their last slice merges. X-03, X-04, X-05 and X-06 are applied by each slice on its screens.
 

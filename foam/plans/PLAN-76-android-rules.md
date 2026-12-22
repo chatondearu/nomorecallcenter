@@ -78,4 +78,5 @@ Reference: `design/prototypes/android/04-rules.html`, `05-rule-form.html`.
 ## Verification
 
 - [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [ ] `pnpm ui:parity` (#84) passes; the screens of this slice are registered in `design/parity.json`
 - [ ] `pnpm rules:acceptance` still passes (no server change expected)

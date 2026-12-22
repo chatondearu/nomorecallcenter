@@ -66,3 +66,4 @@ Reference: `design/prototypes/admin/04-members.html`.
 ## Verification
 
 - [ ] `pnpm install`, `pnpm smoke`, `pnpm auth:acceptance`, `pnpm admin:acceptance`, `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [ ] `pnpm ui:parity` (#84) passes; `/invites` is registered in `design/parity.json`

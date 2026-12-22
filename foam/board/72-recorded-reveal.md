@@ -1,6 +1,6 @@
 ---
 title: "feat(api): record every admin number reveal (ADR-011)"
-status: backlog
+status: ready
 priority: P1
 updated: 2026-12-22
 github_issue: 72
@@ -12,7 +12,7 @@ The reveal endpoint writes one record per reveal in the same transaction as the 
 
 Closes: ADM-06 (server part), audit decision 5. Epic #68.
 
-Status is `backlog`, not `ready`: PRD-72 settles the five points ADR-011 left open with recommended answers that the maintainer has not confirmed yet (asked 2026-12-22). Move to `ready` once PRD-72 is `approved`.
+The five points ADR-011 left open are settled in PRD-72 and were confirmed by the maintainer on 2026-12-22.
 
 - PRD: [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
 - Plan: [[../plans/PLAN-72-recorded-reveal|PLAN-72]]

@@ -30,7 +30,7 @@ The maintainer validated six prototype pages, one of them a new screen (shared l
 - Editing the ARCEP list, adding a shared entry without a proposal.
 - A reveal log page, export, or audit trail UI beyond the events row.
 - Real-time transport (polling stays), pagination beyond what the feed has.
-- The token and kit work (PRD-69), the reveal record itself (PRD-72, #72), the `/rejoindre` page (PRD-73, #73).
+- The token and kit work (PRD-69), the reveal record itself (PRD-72, #72), the `/rejoindre` page (PRD-73, #73), the first-run setup page (PRD-85, #86).
 
 ## Breakdown and why it differs from the hand-off
 
@@ -38,10 +38,15 @@ The hand-off listed "admin" as one item. The pages are independent files, but th
 
 | Issue | Pages (prototype) | Findings | API work | Blocked by |
 | ----- | ----------------- | -------- | -------- | ---------- |
-| [#79](https://github.com/chatondearu/nomorecallcenter/issues/79) | shell, `01-login`, `02-overview` | ADM-08, 10, 12, 13 | none | #70, #71 |
+| [#79](https://github.com/chatondearu/nomorecallcenter/issues/79) | shell, `01-login`, `02-overview` | ADM-08, 10, 12, 13 | none | #70, #71, #84 |
 | [#80](https://github.com/chatondearu/nomorecallcenter/issues/80) | `03-moderation`, `06-shared-list` | ADM-02, 03, 09, 11, 14 | evidence fields, undo, shared-list read and remove | #79 |
 | [#81](https://github.com/chatondearu/nomorecallcenter/issues/81) | `04-members` | ADM-04, X-01 (admin part), ADM-09 | members list, invitations list, revoke | #79, #73 |
 | [#82](https://github.com/chatondearu/nomorecallcenter/issues/82) | `05-events` | ADM-06, 07, 09, 14 | member e-mail and filters on the feed | #79, #72 |
+
+**Maintainer decisions, 2026-12-22** (relayed by the orchestrator):
+
+- Admin slices merge only when the UI parity check passes ([[PRD-84-ui-parity-check|PRD-84]]). #79 is blocked by #84, and #80 to #82 through it. Each slice registers its routes in `design/parity.json` and runs `pnpm ui:parity`.
+- The first administrator account gets a page ([[PRD-85-first-run-admin-setup|PRD-85]]). #86 adds `/setup` and the redirect from `/login` on an instance without an account, on top of the auth layout and the middleware #79 leaves. #79 itself does not build it.
 
 Path ownership after #79: #80 owns `pages/proposals.vue`, a new shared-list page, `server/api/proposals/**` and the list admin endpoints; #81 owns `pages/invites.vue`, `server/api/invites/**` (list, revoke) and the members endpoint; #82 owns `pages/events.vue` and `server/api/admin/events/feed.get.ts`. Only #80 touches `layouts/default.vue` again (one nav item). Each appends its own section to `doc/api.md`.
 

@@ -66,4 +66,5 @@ Under `android/app/src/main/java/fr/chatondearu/nmcc/`:
 ## Verification
 
 - [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [ ] `pnpm ui:parity` (#84) passes
 - [ ] `pnpm rules:acceptance` still passes

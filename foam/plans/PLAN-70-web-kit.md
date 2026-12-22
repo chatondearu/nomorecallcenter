@@ -7,7 +7,7 @@
 
 ## Summary
 
-Build the web kit of the validated direction in `@nmcc/shared`: fourteen components, three of them on Reka UI primitives, with the web density profile, MD3 type roles as Uno shortcuts and self-hosted fonts. Pages keep compiling; their redesign is in other issues.
+Build the web kit of the validated direction in `@nmcc/shared`: sixteen components (the fourteen of the issue body plus Banner and Chip, added on 2026-12-22 for the parity contract of #84), three of them on Reka UI primitives, with the web density profile, MD3 type roles as Uno shortcuts and self-hosted fonts. Pages keep compiling; their redesign is in other issues.
 
 ## Constraints (from ADRs)
 
@@ -37,7 +37,7 @@ Reference for every size, state and class: `design/prototypes/assets/kit.css` an
 1. **Foundations** (preset): density variables as theme values (`control-h` 40, `control-radius` 8, `card-radius` 12, `target-min` 44); a `.site` expression that switches body to 16/24; type-role shortcuts `text-display-lg … text-label-sm` from the `--type-*` table of `tokens.css`; `num` shortcut for tabular figures; state-layer shortcuts for hover (8 %) and pressed (12 %).
 2. **Fonts**: Roboto Flex and Roboto Mono variable files (SIL OFL) under the shared layer's public assets, `@font-face` through Uno preflight or the existing `main.css`; remove `presetWebFonts({ provider: 'google' })` (`uno.config.ts:13-19`) and the `preconnect` links (`nuxt.config.ts:34-37`); `theme-color` from a role.
 3. **Reka UI**: add `reka-ui` to the catalog and to `@nmcc/shared`. Dialog on `DialogRoot` family, Toast on `ToastProvider` family (one provider composable, `useToast().show({ text, undo })`), Tabs on `TabsRoot` family. Everything else is plain markup.
-4. **Components**: Button (variant prop, `busy`, renders `<a>` when `to` / `href` is given), Field (label, `supportingText`, `error`, ids for `aria-describedby`, trailing slot for the password toggle), CopyField (read-only value, button, status line with `role="status"`, manual fallback text), StatusPill, StatTile, EventRow, ProtectionCard (active / inactive / mode), DataTable (stacks below `md` with `data-label`), EmptyState (slot for an illustration), PageHeader (title, description, action slot), NavItem. Icons arrive through slots: the kit does not depend on #71.
+4. **Components**: Button (variant prop, `busy`, renders `<a>` when `to` / `href` is given), Field (label, `supportingText`, `error`, ids for `aria-describedby`, trailing slot for the password toggle), CopyField (read-only value, button, status line with `role="status"`, manual fallback text), StatusPill, StatTile, EventRow, ProtectionCard (active / inactive / mode), DataTable (stacks below `md` with `data-label`), EmptyState (slot for an illustration), PageHeader (title, description, action slot), NavItem, Banner (`watch`, `error`; text and an optional action slot; from `.banner` of `kit.css`), Chip (selected / unselected, `aria-pressed` or radio role as in the hub specimen; from `.chip`). Icons arrive through slots: the kit does not depend on #71.
 5. **Migration**: `FilledButton` → Button, `OutlinedField` → Field at every call site; delete `TtlChips.vue` and `EffectChips.vue` (no page uses them, report part 1).
 6. **Test**: extend the role-pair test of #69 to every new component; keep "no hex, no static palette class in `components/`".
 
@@ -49,6 +49,7 @@ Reference for every size, state and class: `design/prototypes/assets/kit.css` an
 - [ ] Button, Field, CopyField, StatusPill
 - [ ] StatTile, EventRow, ProtectionCard updated to the profile
 - [ ] DataTable, EmptyState, PageHeader, NavItem
+- [ ] Banner, Chip
 - [ ] Call sites renamed; `TtlChips`, `EffectChips` deleted
 - [ ] Kit tests (role pairs, a11y attributes of Field and Dialog)
 - [ ] `DESIGN.md`, ADR-009 amendment, `NOTICE`

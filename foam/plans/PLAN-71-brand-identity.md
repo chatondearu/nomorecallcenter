@@ -44,7 +44,7 @@ Source of every path and size: `design/prototypes/brand/README.md` § "Export to
 4. **Android brand package**: `NmccIcons.kt` (23 `ImageVector`s built from the paths of `icons.svg`: 24 viewport, stroke 2, round caps and joins), `BrandLogo.kt` (mark, wordmark, lockup), `ProtectionLight.kt` (lit / hollow dot with the 320 ms calm transition, static when animations are off), `Illustrations.kt` (4 scenes painted with `MaterialTheme.colorScheme` and the extended brand colours of #69).
 5. **Web brand components**: `BrandLogo.vue` (variant light / dark / mono), `BrandMark.vue` (size prop; switches to the small drawing at 24 px and below), `NmccIcon.vue` (`name` prop typed on the 23 names, `aria-hidden` unless `label` is given; one inline sprite rendered once per page), `NmccIllustration.vue`. Colours through `currentColor` and role variables.
 6. **Favicon**: `mark-small.svg` as `favicon.svg` in both apps.
-7. **Memory**: ADR-012 with the identity and the icon-set decision of PRD-71 (state that it amends report 3.4 point 5 and is pending the maintainer's confirmation if no answer has arrived by then); `DESIGN.md` Brand section.
+7. **Memory**: ADR-012 with the identity and the icon-set decision of PRD-71 (state that it amends report 3.4 point 5 and was confirmed by the maintainer on 2026-12-22); `DESIGN.md` Brand section.
 
 ## Tasks
 

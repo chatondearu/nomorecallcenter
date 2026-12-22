@@ -1,6 +1,6 @@
 # PRD-72 — Propose to the shared list, recorded reveal
 
-- **Status**: review
+- **Status**: approved
 - **GitHub**: [#72](https://github.com/chatondearu/nomorecallcenter/issues/72) (recorded reveal), [#78](https://github.com/chatondearu/nomorecallcenter/issues/78) (propose action) · epic [#68](https://github.com/chatondearu/nomorecallcenter/issues/68)
 - **Date**: 2026-12-22
 - **Tags**: #product #privacy #admin #android
@@ -35,7 +35,7 @@ Two behaviours the design audit decided to add (part 4, decisions 3 and 5). They
 
 ## Decisions settled here (ADR-011 § Consequences)
 
-**Assumptions pending maintainer confirmation** (asked 2026-12-22). They are the recommended answers; #72 implements them as written, and this PRD moves to `approved` once confirmed.
+**Confirmed by the maintainer on 2026-12-22** ("as recommended, no objection", relayed by the orchestrator). #72 implements them as written and amends ADR-011 with them.
 
 | # | Question left by ADR-011 | Answer |
 | - | ------------------------ | ------ |
@@ -86,7 +86,7 @@ Two behaviours the design audit decided to add (part 4, decisions 3 and 5). They
 
 ## Open questions
 
-1. Confirmation of the five reveal answers above.
+1. Closed: the five reveal answers were confirmed on 2026-12-22.
 2. Duplicate proposals: the server inserts one row per proposal, so two members proposing the same pattern give two rows. Issue #80 shows that as evidence ("proposé par N membres"). Whether one member may propose the same pattern twice is left as it is today (allowed); say so if it should be refused.
 
 ## Success metrics
