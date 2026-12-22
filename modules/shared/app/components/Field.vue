@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{
   /** Replaces the supporting text and marks the input invalid. */
   error?: string
   required?: boolean
+  minlength?: number
   /** A value the page fixes (an e-mail bound to an invitation): it must not look editable. */
   readonly?: boolean
   disabled?: boolean
@@ -65,6 +66,7 @@ const stateClass = computed(() => {
         :spellcheck="spellcheck"
         :placeholder="placeholder"
         :required="required"
+        :minlength="minlength"
         :readonly="readonly"
         :disabled="disabled"
         :aria-describedby="message ? supportId : undefined"

@@ -12,6 +12,17 @@ export default defineNuxtConfig({
     },
   },
 
+  // The invitation token is a secret in the address of the join page.
+  routeRules: {
+    '/rejoindre': {
+      headers: {
+        'referrer-policy': 'no-referrer',
+        'x-robots-tag': 'noindex',
+        'cache-control': 'no-store',
+      },
+    },
+  },
+
   nitro: {
     esbuild: {
       options: {
