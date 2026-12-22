@@ -24,10 +24,13 @@ fun postBlockedCallNotification(context: Context, number: String, pattern: Strin
         if (!granted) return
     }
     if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+        // A user who turned the old channel off keeps it off.
+        val muted = nm.getNotificationChannel(LEGACY_CHANNEL_ID)?.importance ==
+            NotificationManager.IMPORTANCE_NONE
+        val importance =
+            if (muted) NotificationManager.IMPORTANCE_NONE else NotificationManager.IMPORTANCE_LOW
         nm.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Appels bloqués", NotificationManager.IMPORTANCE_LOW),
-        )
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Appels bloqués", importance))
     }
     val detail = if (pattern.isNullOrBlank()) number else "$number · $pattern"
     val notification = Notification.Builder(context, CHANNEL_ID)

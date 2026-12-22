@@ -49,7 +49,7 @@ Source of every path and size: `design/prototypes/brand/README.md` § "Export to
 ## Tasks
 
 - [x] Adaptive launcher icon; old vector deleted; manifest updated
-- [x] Notification small icon, pine tint, silent channel with a new id (`blocked_calls_silent`; `blocked_calls` deleted when the new one is created)
+- [x] Notification small icon, pine tint, silent channel with a new id (`blocked_calls_silent`; `blocked_calls` deleted when the new one is created; a user who had turned the old channel off gets the new one off too)
 - [ ] `app_name` is `nomorecallcenter`; the launcher label was not checked on a device (no emulator in the worker session), so PRD open question 1 stays open
 - [x] Android: icons, logo, protection light, illustrations (`ui/brand/`, grid in `BrandSheetPreview`)
 - [x] Web: logo, mark, icon component and sprite, illustrations, protection light
