@@ -42,6 +42,18 @@ One generator, [`design/tokens/generate.mjs`](../../design/tokens/generate.mjs),
 
 Plan: [[../plans/PLAN-69-design-tokens|PLAN-69]].
 
+### 2026-12-22 — Web density profile and web kit (design audit, decision 4; #70)
+
+New point 8: **the web uses the MD3 roles at a web-native density, the "calm console"**. Android keeps stock Material 3 sizes; geometry is not compared across the two.
+
+- Controls (button, field, nav item) are 40 px high with an 8 px radius; cards 12 px; pills only for chips and status; 44 px minimum touch target below 768 px. Body text is 14 / 20 in the admin and 16 / 24 under the `site` class of the public site.
+- MD3 type roles are Uno shortcuts (`text-title-lg`, `text-body-md`, …); numbers, prefixes and hashes use tabular figures (`num`). Values live in `modules/shared/unocss/preset.ts`.
+- Decision 3 is applied: `reka-ui` is installed, and Dialog, Toast and Tabs of the kit are built on its primitives. Histoire is still not installed; the prototype hub is the specimen sheet.
+- Decision 5 gains: Roboto Flex and Roboto Mono are served by the instance, from the `@fontsource-variable` packages bundled by the shared layer. The Google Fonts provider and the `preconnect` links are removed: a page makes no request to a font CDN.
+- Why: mobile-sized controls (48 px pill buttons, card rows) did not suit a dense, long-use admin console (audit part 3.2), and the font CDN leaked visitor addresses and failed on a LAN-only instance (audit part 3.1).
+
+Plan: [[../plans/PLAN-70-web-kit|PLAN-70]]. Brief: [`DESIGN.md`](../../DESIGN.md) §§ Typography, Layout & shape, Components, Glossary.
+
 ## Alternatives considered
 
 | Alternative | Why rejected |
