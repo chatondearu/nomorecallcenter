@@ -1,6 +1,6 @@
 # PLAN-79 — Admin: shell, sign-in, overview
 
-- **Status**: draft
+- **Status**: in review (captures, `admin:acceptance` and `ui:parity` not run by the worker)
 - **PRD**: [[../prd/PRD-79-admin-console|PRD-79]]
 - **GitHub**: [#79](https://github.com/chatondearu/nomorecallcenter/issues/79)
 - **Date**: 2026-12-22
@@ -45,11 +45,11 @@ Reference: `design/prototypes/admin/01-login.html`, `02-overview.html`, and the 
 
 ## Tasks
 
-- [ ] Shell with logo, NavItems, 44 px targets, "Se déconnecter"
-- [ ] Title template, per-page titles, French `error.vue`
-- [ ] Sign-in on kit Field and Button
-- [ ] Overview: queue card, Appels table, update time, stale banner, empty state
-- [ ] `apiErrorMessage` in the shared layer, wired into `useApi.ts`
+- [x] Shell with logo, NavItems, 44 px targets, "Se déconnecter"
+- [x] Title template, per-page titles, French `error.vue`
+- [x] Sign-in on kit Field and Button
+- [x] Overview: queue card, Appels table, update time, stale banner, empty state
+- [x] `apiErrorMessage` in the shared layer, wired into `useApi.ts`
 - [ ] Captures 1440 and 375, light and dark
 
 ## Risks & mitigations

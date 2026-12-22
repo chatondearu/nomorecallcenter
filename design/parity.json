@@ -7,6 +7,12 @@
     "selector": "figure.state >> nth=0"
   },
   {
+    "surface": "admin",
+    "route": "/",
+    "prototype": "admin/02-overview.html",
+    "state": "fresh"
+  },
+  {
     "surface": "android",
     "screen": "onboarding",
     "prototype": "android/01-onboarding.html",

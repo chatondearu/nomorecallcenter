@@ -3,25 +3,40 @@ definePageMeta({
   layout: 'auth',
 })
 
+useHead({ title: 'Connexion' })
+
 const route = useRoute()
 const { signIn, refresh, user } = useAdminSession()
+const { errorMessage } = useApi()
+
+const adminRequired = 'Un compte administrateur est requis.'
 
 const email = ref('')
 const password = ref('')
-const error = ref<string | null>(null)
+const showPassword = ref(false)
 const pending = ref(false)
-const errorEl = ref<HTMLElement | null>(null)
+/** `form` is a failure no single field explains. */
+const failure = ref<{ on: 'email' | 'password' | 'form', message: string } | null>(null)
+const form = ref<HTMLFormElement | null>(null)
+const banner = ref<HTMLElement | null>(null)
 
-watch(error, async (value) => {
+// The page is server-rendered: a submit before hydration would reload it with the fields.
+const hydrated = ref(false)
+
+watch(failure, async (value) => {
   if (!value)
     return
   await nextTick()
-  errorEl.value?.focus()
+  if (value.on === 'form')
+    banner.value?.focus()
+  else
+    form.value?.querySelector<HTMLInputElement>(`input[name="${value.on}"]`)?.focus()
 })
 
 onMounted(async () => {
+  hydrated.value = true
   if (route.query.error === 'admin')
-    error.value = 'Un compte administrateur est requis.'
+    failure.value = { on: 'form', message: adminRequired }
   await refresh()
   if (user.value?.role === 'admin') {
     await navigateTo((route.query.redirect as string) || '/')
@@ -29,23 +44,32 @@ onMounted(async () => {
 })
 
 async function onSubmit() {
-  error.value = null
-  if (!email.value.trim() || !password.value) {
-    error.value = 'E-mail et mot de passe sont requis. Remplissez les deux champs.'
+  if (pending.value)
+    return
+  failure.value = null
+  if (!email.value.trim()) {
+    failure.value = { on: 'email', message: 'Saisissez votre adresse e-mail.' }
+    return
+  }
+  if (!password.value) {
+    failure.value = { on: 'password', message: 'Saisissez votre mot de passe.' }
     return
   }
   pending.value = true
   try {
     const sessionUser = await signIn(email.value.trim(), password.value)
     if (!sessionUser || sessionUser.role !== 'admin') {
-      error.value = 'Un compte administrateur est requis.'
+      failure.value = { on: 'form', message: adminRequired }
       return
     }
     await navigateTo((route.query.redirect as string) || '/')
   }
   catch (e: unknown) {
-    const err = e as { data?: { message?: string }, statusMessage?: string }
-    error.value = err?.data?.message || err?.statusMessage || 'Échec de la connexion. Vérifiez l’e-mail et le mot de passe, puis réessayez.'
+    const message = errorMessage(e)
+    // Here a 401 means wrong credentials, not an expired session.
+    failure.value = (e as { statusCode?: number }).statusCode === 401
+      ? { on: 'password', message: 'Adresse e-mail ou mot de passe incorrect. Vérifiez-les, puis réessayez.' }
+      : { on: 'form', message }
   }
   finally {
     pending.value = false
@@ -55,42 +79,66 @@ async function onSubmit() {
 
 <template>
   <form
-    class="bg-system-surface rounded-lg p-lg flex flex-col gap-md"
+    ref="form"
+    method="post"
+    novalidate
+    class="flex flex-col gap-md"
+    :aria-busy="pending || undefined"
     @submit.prevent="onSubmit"
   >
-    <div>
-      <h1 class="text-primary text-2xl font-bold" translate="no">
-        nomorecallcenter
-      </h1>
-      <p class="text-system-on-surface-variant mt-xs text-sm">
+    <div class="flex flex-col items-start gap-sm">
+      <BrandLogo :height="32" />
+      <h1 class="text-headline-sm">
         Connexion administrateur
-      </p>
+      </h1>
     </div>
 
     <Field
       v-model="email"
-      label="E-mail"
+      label="Adresse e-mail"
       type="email"
       name="email"
       autocomplete="username"
       :spellcheck="false"
+      :readonly="pending"
+      :error="failure?.on === 'email' ? failure.message : undefined"
     />
 
     <Field
       v-model="password"
       label="Mot de passe"
-      type="password"
+      :type="showPassword ? 'text' : 'password'"
       name="password"
       autocomplete="current-password"
       :spellcheck="false"
-    />
+      :readonly="pending"
+      :error="failure?.on === 'password' ? failure.message : undefined"
+    >
+      <template #trailing>
+        <button
+          type="button"
+          class="min-h-control min-w-target flex cursor-pointer items-center justify-center border-0 rounded-control bg-transparent text-system-on-surface-variant state-layer max-md:min-h-target"
+          aria-label="Afficher le mot de passe"
+          :aria-pressed="showPassword"
+          @click="showPassword = !showPassword"
+        >
+          <NmccIcon name="eye" :size="20" />
+        </button>
+      </template>
+    </Field>
 
-    <p v-if="error" ref="errorEl" tabindex="-1" class="text-error text-sm" role="alert">
-      {{ error }}
-    </p>
+    <div v-if="failure?.on === 'form'" ref="banner" tabindex="-1">
+      <Banner tone="error">
+        {{ failure.message }}
+      </Banner>
+    </div>
 
-    <Button type="submit" :disabled="pending">
+    <Button type="submit" class="w-full" :busy="pending" :disabled="!hydrated">
       {{ pending ? 'Connexion…' : 'Se connecter' }}
     </Button>
+
+    <p class="text-body-sm text-system-on-surface-variant">
+      Réservé aux administrateurs. Les membres se connectent depuis l’application.
+    </p>
   </form>
 </template>

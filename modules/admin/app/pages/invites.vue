@@ -2,6 +2,7 @@
 definePageMeta({
   middleware: 'admin',
 })
+useHead({ title: 'Membres et invitations' })
 
 const { apiFetch } = useApi()
 const email = ref('')
