@@ -1,0 +1,28 @@
+---
+title: "feat(site): invitation redemption page and flow (X-01)"
+status: ready
+priority: P0
+updated: 2026-12-22
+github_issue: 73
+blocked_by: [70, 71]
+---
+
+## Goal
+
+An invitation link opens `/rejoindre?invitation=<token>` on the instance, where the invited person creates their account and gets the next steps.
+
+Closes: X-01 (page, invitation read, link), audit decision 2. Epic #68.
+
+Blocked by: #70, #71
+
+- PRD: [[../prd/PRD-73-public-site-and-invitation|PRD-73]]
+- Plan: [[../plans/PLAN-73-invitation-redemption|PLAN-73]]
+- Prototype: `design/prototypes/site/02-join.html`
+
+## Acceptance
+
+- [ ] `/rejoindre` renders form, "n'est plus valable" and "Compte créé" states
+- [ ] Read endpoint returns bound e-mail and expiry for a valid token, one 404 otherwise
+- [ ] `POST /api/invites` returns the `/rejoindre?invitation=` link
+- [ ] Page is `noindex`, sends no referrer, loads nothing from a third party
+- [ ] `pnpm auth:acceptance` covers create, read, sign up, read again; `pnpm test`, `pnpm typecheck`, `pnpm build`

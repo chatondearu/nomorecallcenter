@@ -55,6 +55,28 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-43-android-stitch-screens\|PLAN-43]] Android Stitch screens | draft |
 | [[plans/PLAN-44-admin-stitch-shell\|PLAN-44]] Admin Stitch shell | draft |
 | [[plans/PLAN-45-site-stitch-hero\|PLAN-45]] Public Stitch landing | draft |
+| [[prd/PRD-69-design-tokens-and-web-kit\|PRD-69]] Design tokens and web kit | approved |
+| [[plans/PLAN-69-design-tokens\|PLAN-69]] Design tokens for web and Android | draft |
+| [[plans/PLAN-70-web-kit\|PLAN-70]] Web kit on Reka UI | draft |
+| [[prd/PRD-71-brand-identity\|PRD-71]] Brand identity | approved |
+| [[plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | draft |
+| [[prd/PRD-72-shared-list-proposal-and-recorded-reveal\|PRD-72]] Propose to the shared list, recorded reveal | review |
+| [[plans/PLAN-72-recorded-reveal\|PLAN-72]] Recorded reveal (server) | draft |
+| [[plans/PLAN-78-android-propose-to-shared-list\|PLAN-78]] Android: propose to the shared list | draft |
+| [[prd/PRD-73-public-site-and-invitation\|PRD-73]] Public site and invitation redemption | approved |
+| [[plans/PLAN-73-invitation-redemption\|PLAN-73]] Invitation redemption page (X-01) | draft |
+| [[plans/PLAN-74-public-landing\|PLAN-74]] Public landing | draft |
+| [[prd/PRD-75-android-screens\|PRD-75]] Android screens | approved |
+| [[plans/PLAN-75-android-home-journal-settings\|PLAN-75]] Android: first run, home, journal, settings | draft |
+| [[plans/PLAN-76-android-rules\|PLAN-76]] Android: rules list and rule form | draft |
+| [[plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | draft |
+| [[prd/PRD-79-admin-console\|PRD-79]] Admin console | approved |
+| [[plans/PLAN-79-admin-shell-login-overview\|PLAN-79]] Admin: shell, sign-in, overview | draft |
+| [[plans/PLAN-80-admin-moderation-and-shared-list\|PLAN-80]] Admin: moderation, shared list | draft |
+| [[plans/PLAN-81-admin-members-and-invitations\|PLAN-81]] Admin: members and invitations | draft |
+| [[plans/PLAN-82-admin-events-and-reveal\|PLAN-82]] Admin: events and reveal | draft |
+
+Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…`.
 
 - PRD template: `foam/prd/template.md`
 - Plan template: `foam/plans/template.md`
