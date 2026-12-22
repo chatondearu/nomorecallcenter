@@ -77,14 +77,11 @@
   text-decoration: none;
 }
 
+/* The mark is assets/logo.svg, a temporary file to swap for the brand logo. */
 .site-brand__mark {
   flex: none;
   width: 32px;
   height: 32px;
-  padding: 6px;
-  border-radius: var(--radius-sm);
-  background: var(--um3-primary);
-  fill: var(--um3-on-primary);
 }
 
 .site-nav {
