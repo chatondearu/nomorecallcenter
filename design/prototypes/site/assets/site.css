@@ -66,22 +66,18 @@
   min-height: 72px;
 }
 
+/* Wraps the kit lockup (.brand). 24 px keeps it beside "Code source" at 375. */
 .site-brand {
+  --brand-size: 24px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   min-height: var(--target-min);
-  color: var(--um3-on-surface);
-  font: 500 1.125rem/1.5rem var(--font-sans);
-  letter-spacing: -0.01em;
-  text-decoration: none;
 }
 
-/* The mark is assets/logo.svg, a temporary file to swap for the brand logo. */
-.site-brand__mark {
-  flex: none;
-  width: 32px;
-  height: 32px;
+@media (min-width: 48em) {
+  .site-brand {
+    --brand-size: 28px;
+  }
 }
 
 .site-nav {
