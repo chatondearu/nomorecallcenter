@@ -83,7 +83,7 @@ async function onSubmit() {
       class="rounded-lg border border-system-outline-variant bg-system-surface-container p-md flex flex-col gap-md"
       @submit.prevent="onSubmit"
     >
-      <OutlinedField
+      <Field
         v-model="email"
         label="E-mail (optionnel)"
         type="email"
@@ -91,7 +91,7 @@ async function onSubmit() {
         autocomplete="email"
         :spellcheck="false"
       />
-      <OutlinedField
+      <Field
         v-model="expiresInDays"
         label="Expire dans (jours)"
         type="number"
@@ -104,9 +104,9 @@ async function onSubmit() {
         {{ error }}
       </p>
 
-      <FilledButton type="submit" :disabled="pending">
+      <Button type="submit" :disabled="pending">
         {{ pending ? 'Création…' : 'Créer une invitation' }}
-      </FilledButton>
+      </Button>
     </form>
 
     <div

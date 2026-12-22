@@ -95,9 +95,9 @@ function formatTime(iso: string) {
           {{ queueSummary }}
         </p>
       </div>
-      <FilledButton :disabled="loading" @click="load">
+      <Button :disabled="loading" @click="load">
         Actualiser
-      </FilledButton>
+      </Button>
     </header>
 
     <p v-if="error" ref="errorEl" tabindex="-1" class="text-error text-sm" role="alert">
@@ -123,13 +123,13 @@ function formatTime(iso: string) {
           </p>
         </div>
         <div class="flex gap-sm shrink-0">
-          <FilledButton
+          <Button
             :disabled="busyId === p.id"
             @click="moderate(p.id, 'approve')"
           >
             Approuver
-          </FilledButton>
-          <!-- Shared FilledButton has no destructive style. -->
+          </Button>
+          <!-- Hand-rolled until this page is rebuilt on the kit (PLAN-80). -->
           <button
             type="button"
             class="rounded-full border border-error text-error px-lg py-sm text-sm font-medium hover:bg-system-error-container disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-error"

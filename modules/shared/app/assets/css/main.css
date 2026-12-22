@@ -2,8 +2,29 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  font-family: 'Roboto Flex', Roboto, sans-serif;
+  font-family: 'Roboto Flex Variable', 'Roboto Flex', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
   background: var(--um3-background);
   color: var(--um3-on-background);
   touch-action: manipulation;
+}
+
+/* Web density profile: body 14 / 20 (admin). The `site` class switches to 16 / 24. */
+body {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--um3-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
