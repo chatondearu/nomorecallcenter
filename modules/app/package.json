@@ -10,7 +10,7 @@
     "start": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt prepare && vue-tsc --noEmit",
-    "test": "vitest run app"
+    "test": "vitest run app server"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",

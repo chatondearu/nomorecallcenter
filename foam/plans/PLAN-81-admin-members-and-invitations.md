@@ -42,12 +42,12 @@ Reference: `design/prototypes/admin/04-members.html`.
 
 ## Tasks
 
-- [ ] Members endpoint
-- [ ] Invitations list endpoint; shared `inviteUrl()` helper
-- [ ] Revoke endpoint
-- [ ] Page: members table, form, created panel, invitations table, revoke dialog
-- [ ] `auth-acceptance.sh`: list shows a created invitation as pending with its `url`; revoke; lookup by token then 404; used invitation cannot be revoked; a member gets 403 on the three endpoints
-- [ ] `doc/api.md`
+- [x] Members endpoint
+- [x] Invitations list endpoint; shared `inviteUrl()` helper (in `server/utils/invite-view.ts`, free of the database import so it is unit-tested)
+- [x] Revoke endpoint
+- [x] Page: members table, form, created panel, invitations table, revoke dialog
+- [x] `auth-acceptance.sh`: list shows a created invitation as pending with its `url`; revoke; lookup by token then 404; used invitation cannot be revoked; a member gets 403 on the three endpoints
+- [x] `doc/api.md`
 
 ## Risks & mitigations
 
@@ -59,7 +59,7 @@ Reference: `design/prototypes/admin/04-members.html`.
 
 ## Test plan
 
-- [ ] `pnpm auth:acceptance` with the cases above
+- [x] `pnpm auth:acceptance` with the cases above
 - [ ] `pnpm design:capture`: members, invitations, created, revoke dialog at 1440 and 375, light and dark
 - [ ] Keyboard and screen reader: the copy button announces "Lien copié"; the dialog returns focus to its row
 

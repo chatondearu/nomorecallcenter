@@ -33,6 +33,12 @@
     "state": "entries"
   },
   {
+    "surface": "admin",
+    "route": "/invites",
+    "prototype": "admin/04-members.html",
+    "state": "members"
+  },
+  {
     "surface": "android",
     "screen": "onboarding",
     "prototype": "android/01-onboarding.html",
