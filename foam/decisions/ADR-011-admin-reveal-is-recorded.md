@@ -30,8 +30,23 @@ This amends ADR-010 decision 3; the rest of ADR-010 stands (members cannot revea
 - **Negative**: One more table and one more thing to retain and purge.
 - **Constraint**: Not built yet. The prototype `design/prototypes/admin/05-events.html` shows the dialog and the revealed state; implementation goes through `cda-dev` intake with a PRD. That PRD settles what this note leaves open: where the record is stored, what happens when it cannot be written, how long it is kept, who can read it, and whether the member is told.
 
+## Amendments
+
+### 2026-12-22 — The five open points are settled (PRD-72, issue #72)
+
+Confirmed by the maintainer on 2026-12-22 and built in [#72](https://github.com/chatondearu/nomorecallcenter/issues/72) (server). The "Not built yet" constraint above now holds only for the admin dialog and row mark (issue #82).
+
+| # | Question | Answer |
+| - | -------- | ------ |
+| 1 | Where is the record stored | Table `number_reveals`: id, admin user id, event id, member user id, prefix, revealed at. No clear number, no hash. Event id has no foreign key, so the record survives the purge of the event; both user ids are set null when the account is deleted. |
+| 2 | What happens when it cannot be written | Fail closed. The read and the insert run in one transaction; on failure the endpoint answers an error and no number. |
+| 3 | How long it is kept | 12 months (a constant, not configurable), then purged lazily next to the events purge. Longer than the event retention on purpose: the trace outlives the data it protects. |
+| 4 | Who can read it | Instance admins only. The events feed gives, per event, the latest reveal: `reveal: { at, by }` with the admin's e-mail. No member endpoint, no log page. |
+| 5 | Is the member told | No, not in this version. The landing's privacy section states that an admin can reveal one number and that each reveal is recorded. |
+
 ## References
 
 - Maintainer decision 5 of the design audit, part 4 ([`foam/design-audit/REPORT.md`](../design-audit/REPORT.md)), 2026-12-21
 - [[ADR-010-caller-number-storage|ADR-010]], [[ADR-009-design-system|ADR-009]]
+- [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]], [[../plans/PLAN-72-recorded-reveal|PLAN-72]]
 - `modules/admin/app/pages/events.vue`, `modules/app/server/api/admin/events/[id]/reveal.post.ts`

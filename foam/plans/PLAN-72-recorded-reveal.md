@@ -45,12 +45,12 @@ Do not violate accepted ADRs without superseding them.
 
 ## Tasks
 
-- [ ] Schema + `pnpm db:generate` migration
-- [ ] Transactional reveal with the record; fail closed
-- [ ] Feed `reveal` field
-- [ ] 12-month purge
-- [ ] `stats-acceptance.sh`: reveal writes a row, feed shows it, a member gets 403 and writes none
-- [ ] `doc/api.md`, ADR-011 amendment
+- [x] Schema + `pnpm db:generate` migration (`0006_whole_pet_avengers.sql`)
+- [x] Transactional reveal with the record; fail closed
+- [x] Feed `reveal` field
+- [x] 12-month purge
+- [x] `stats-acceptance.sh`: reveal writes a row, feed shows it, a member gets 403 and writes none; also the purge and the fail-closed case
+- [x] `doc/api.md`, ADR-011 amendment
 
 ## Risks & mitigations
 

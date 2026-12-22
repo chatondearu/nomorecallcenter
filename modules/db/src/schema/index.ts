@@ -2,6 +2,7 @@ export * from './auth'
 export * from './events'
 export * from './invites'
 export * from './lists'
+export * from './reveals'
 export * from './rules'
 
 import { pgTable, text, timestamp } from 'drizzle-orm/pg-core'
