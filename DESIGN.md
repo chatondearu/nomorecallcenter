@@ -32,9 +32,12 @@ Same **MD3 role names** and hex values on all three (Android via generated `Colo
 ## Seed & colors
 
 - **Seed**: `#1A6352` (Deep Forest Pine)  
-- **Scheme**: MD3 tonal spot (generate full light/dark via `@material/material-color-utilities` in the Nuxt shared layer — BAJO-style)  
-- **Canonical palette** (ADR-009, amendment 2026-12-21): the generated tonal-spot roles, light and dark. Light `primary` is `#0f6b57`. The Stitch snapshot is retired. Current values: `design/prototypes/assets/tokens.css` (`node design/prototypes/generate-tokens.mjs`).
-- **Token file**: `design/tokens/md3-colors.json` holds the seed, status sources, radii and spacing. Its `light` block is the retired Stitch snapshot until the token generator replaces it; do not copy hex values from it.
+- **Scheme**: MD3 tonal spot, light and dark, generated with `@material/material-color-utilities`  
+- **Canonical palette** (ADR-009, amendment 2026-12-21): the generated tonal-spot roles, light and dark. Light `primary` is `#0f6b57`. The Stitch snapshot is retired.
+- **Source**: `design/tokens/source.json` is the only hand-edited file (seed, status source colours, accent, radii, spacing).
+- **Generator**: `pnpm tokens:generate` (`design/tokens/generate.mjs`, Node ≥ 22.15) writes `design/tokens/md3-colors.json` (web preset), Android `ui/theme/Color.kt` and `design/prototypes/assets/tokens.css`. Never edit these three by hand: `pnpm tokens:check` fails on a stale file and runs with the `@nmcc/shared` tests.
+- **Dark theme**: follows the OS on both platforms (`prefers-color-scheme` on web, `isSystemInDarkTheme()` on Android). No manual switch in the product.
+- **Fixed brand colours** (`pine`, `tilleul`, `paper`): logo and launcher icon only; they do not follow the theme. Web `brand-*` classes, Android `LocalNmccExtendedColors`.
 
 ### Semantic extras (not raw hex in components)
 
@@ -44,9 +47,12 @@ Same **MD3 role names** and hex values on all three (Android via generated `Colo
 | secondary | Framing, secondary chips |
 | tertiary | Technical metadata, sync/instance hints |
 | error | Destructive / blocked emphasis (use sparingly) |
-| status-blocked | Muted rose for “rejeté” (prefer token over raw `#8E4A49`) |
+| status-blocked | Muted rose for “rejeté” |
 | status-allowed | Tempered jade for “légitime” |
 | status-watch | Ochre for heuristic / pending |
+| accent | Brand “tilleul” yellow-green. Decoration only, never a status |
+
+Each status and the accent is an MD3 custom colour with four roles (`status-blocked`, `on-status-blocked`, `status-blocked-container`, `on-status-blocked-container`), light and dark. Web: `system-*` classes (`bg-system-status-blocked-container`); `text-status-blocked` stays as a short alias. Android: `LocalNmccExtendedColors.current`.
 
 Never hardcode random hex in Vue/Kotlin UI — only MD3 / semantic tokens.
 

@@ -77,7 +77,7 @@ Cursor rule (if present): `.cursor/rules/product-memory.mdc`.
 
 - Stack (ADR-004): pnpm workspaces under `modules/*` — `@nmcc/db`, `@nmcc/shared`, `@nmcc/app`, `@nmcc/admin`; Android under `android/`.
 - Toolchain: Mise (`mise.toml`, ADR-013) — `mise install`, then `mise activate` or `mise exec -- …`; `.envrc` no longer loads the flake. `flake.nix` stays for JDK 17, Android SDK 35, emulator, postgres: `nix develop -c …` for `android/` builds and as hermetic fallback.
-- Design (ADR-009): `DESIGN.md` + `design/tokens/md3-colors.json` seed `#1A6352`; UnoCSS MD3 in `@nmcc/shared`.
+- Design (ADR-009): `DESIGN.md` + `design/tokens/source.json` seed `#1A6352`; `pnpm tokens:generate` writes `design/tokens/md3-colors.json`, Android `Color.kt` and the prototype `tokens.css` (never hand-edit; `pnpm tokens:check`); UnoCSS MD3 in `@nmcc/shared`.
 - Verify: `pnpm install` → `pnpm smoke` (compose up → `GET /api/health` → drizzle migrate). Auth: `pnpm auth:acceptance`. Lists: `pnpm lists:acceptance`. Rules: `pnpm rules:acceptance`. Stats: `pnpm stats:acceptance`. Admin UI: `pnpm admin:acceptance`. **Local dev:** `doc/local-development.md`. **Design loop (`cda-design-loop`):** `pnpm dev:design` → `pnpm design:auth` → `pnpm design:capture` (`design/routes.json`). **Android eyes:** `pnpm android:emulator:daemon` → `pnpm android:design:capture` (`design/android-emulator.md`). Android: `cd android && ./gradlew :matcher:test :app:assembleDebug`.
 - License: AGPL-3.0-only (`LICENSE`); list attribution `NOTICE` (ARCEP LO 2.0 → CC BY-SA).
 - OCI: `modules/{app,admin,db}/Dockerfile` + `.github/workflows/oci.yml` → GHCR `nmcc-api`, `nmcc-admin`, `nmcc-migrate` (one-shot drizzle migrate); compose `DOCKER_IMAGE_API`.

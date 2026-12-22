@@ -1,6 +1,6 @@
 # PLAN-69 — Design tokens for web and Android
 
-- **Status**: draft
+- **Status**: verify
 - **PRD**: [[../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
 - **GitHub**: [#69](https://github.com/chatondearu/nomorecallcenter/issues/69)
 - **Date**: 2026-12-22
@@ -49,13 +49,22 @@ Do not violate accepted ADRs without superseding them.
 
 ## Tasks
 
-- [ ] ADM-01 fix and role-pair kit test (first commit)
-- [ ] Generator promoted to `design/tokens/generate.mjs`, with `--check`
-- [ ] JSON regenerated, Stitch snapshot removed; consumers of `tokens.light` / `tokens.semantic` updated
-- [ ] Web preset reads the JSON; dark under `prefers-color-scheme`; status / accent / brand variables
-- [ ] `Color.kt` generated; `Theme.kt` light + dark + extended colours; `themes.xml` day / night
-- [ ] `tokens:generate`, `tokens:check` scripts; check wired into the shared test
-- [ ] ADR-009 note, `DESIGN.md` § Seed & colors, `foam/index.md` plan status
+- [x] ADM-01 fix and role-pair kit test (first commit)
+- [x] Generator promoted to `design/tokens/generate.mjs`, with `--check`
+- [x] JSON regenerated, Stitch snapshot removed; consumers of `tokens.light` / `tokens.semantic` updated
+- [x] Web preset reads the JSON; dark under `prefers-color-scheme`; status / accent / brand variables
+- [x] `Color.kt` generated; `Theme.kt` light + dark + extended colours; `themes.xml` day / night
+- [x] `tokens:generate`, `tokens:check` scripts; check wired into the shared test
+- [x] ADR-009 note, `DESIGN.md` § Seed & colors, `foam/index.md` plan status
+
+## Implementation notes (2026-12-22)
+
+- Hand-edited input: `design/tokens/source.json`. `design/prototypes/generate-tokens.mjs` is replaced, not kept as a caller; its stdout contrast report compared against the retired snapshot and is gone (the role-pair test covers the kit pairs).
+- `Color.kt` holds a `NmccRoles` class with `NmccLightRoles` and `NmccDarkRoles`, so `Theme.kt` maps the roles to the `ColorScheme` once (`lightColorScheme().copy(…)`, `darkColorScheme().copy(…)`).
+- The default static aliases (`bg-primary`, `text-primary`, `text-error`, `border-error`) resolve to the role variable. Tone 40 equals the role in light (tested), and a fixed tone 40 is about 2.9:1 as text on the dark surface. Numbered tones (`primary-40`) stay static.
+- Android uses of `primaryContainer` as a dark block moved to `primary`: protection card, selected TTL chip, stats bars.
+- Border pairs: only `EffectChips` is asserted at 3:1. The `outline-variant` borders of `OutlinedField` and `TtlChips` (ADM-05) are left to #70, which replaces both components.
+- `modules/shared/tsconfig.json` gained `.nuxt/nuxt.node.d.ts` (own commit): `pnpm typecheck` failed on `defineNuxtConfig` before this work.
 
 ## Risks & mitigations
 
@@ -67,13 +76,13 @@ Do not violate accepted ADRs without superseding them.
 
 ## Test plan
 
-- [ ] `m3.test.ts`: light `primary` is `#0f6b57`; every role of the JSON has a CSS variable; dark differs from light
-- [ ] Role-pair test fails if `FilledButton` is put back on `primary-container`
-- [ ] `tokens:check` fails after a hand edit of `Color.kt`
-- [ ] Android: debug build; the five routes of `design/android-routes.json` render in light and dark when an emulator is available
+- [x] `m3.test.ts`: light `primary` is `#0f6b57`; every role of the JSON has a CSS variable; dark differs from light
+- [x] Role-pair test fails if `FilledButton` is put back on `primary-container`
+- [x] `tokens:check` fails after a hand edit of `Color.kt`
+- [ ] Android: debug build done; the five routes of `design/android-routes.json` in light and dark were not captured (no emulator in the worker session)
 
 ## Verification
 
-- [ ] `pnpm install`, `pnpm test`, `pnpm typecheck`, `pnpm build`
-- [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
-- [ ] Update foam / ADR-009 as listed
+- [x] `pnpm install`, `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [x] `cd android && ./gradlew :matcher:test :app:assembleDebug` (run as `nix develop -c ./android/gradlew -p android …`)
+- [x] Update foam / ADR-009 as listed

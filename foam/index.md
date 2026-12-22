@@ -56,7 +56,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-44-admin-stitch-shell\|PLAN-44]] Admin Stitch shell | draft |
 | [[plans/PLAN-45-site-stitch-hero\|PLAN-45]] Public Stitch landing | draft |
 | [[prd/PRD-69-design-tokens-and-web-kit\|PRD-69]] Design tokens and web kit | approved |
-| [[plans/PLAN-69-design-tokens\|PLAN-69]] Design tokens for web and Android | draft |
+| [[plans/PLAN-69-design-tokens\|PLAN-69]] Design tokens for web and Android | verify |
 | [[plans/PLAN-70-web-kit\|PLAN-70]] Web kit on Reka UI | draft |
 | [[prd/PRD-71-brand-identity\|PRD-71]] Brand identity | approved |
 | [[plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | draft |
