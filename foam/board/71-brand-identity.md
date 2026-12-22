@@ -1,6 +1,6 @@
 ---
 title: "feat(brand): ship the logo, launcher and notification icons, and the icon set"
-status: ready
+status: in-review
 priority: P0
 updated: 2026-12-22
 github_issue: 71
@@ -21,8 +21,8 @@ Blocked by: #69
 
 ## Acceptance
 
-- [ ] Adaptive icon with monochrome layer; manifest on `@mipmap/ic_launcher`; old vector deleted
-- [ ] Notification: `ic_stat_nmcc`, pine tint, `IMPORTANCE_LOW` on a new channel id
-- [ ] Icons, logo, protection light and illustrations available on Android and in `@nmcc/shared`; favicons
-- [ ] ADR-012 written; launcher label checked and reported
-- [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`, `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [x] Adaptive icon with monochrome layer; manifest on `@mipmap/ic_launcher`; old vector deleted
+- [x] Notification: `ic_stat_nmcc`, pine tint, `IMPORTANCE_LOW` on a new channel id
+- [x] Icons, logo, protection light and illustrations available on Android and in `@nmcc/shared`; favicons
+- [ ] ADR-012 written; launcher label not checked on a device (no emulator in the worker session): PRD-71 open question 1 stays open
+- [x] `cd android && ./gradlew :matcher:test :app:assembleDebug`, `pnpm test`, `pnpm typecheck`, `pnpm build`

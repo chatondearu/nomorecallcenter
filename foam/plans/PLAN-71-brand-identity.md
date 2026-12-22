@@ -1,6 +1,6 @@
 # PLAN-71 — Brand identity
 
-- **Status**: draft
+- **Status**: verify
 - **PRD**: [[../prd/PRD-71-brand-identity|PRD-71]]
 - **GitHub**: [#71](https://github.com/chatondearu/nomorecallcenter/issues/71)
 - **Date**: 2026-12-22
@@ -48,13 +48,19 @@ Source of every path and size: `design/prototypes/brand/README.md` § "Export to
 
 ## Tasks
 
-- [ ] Adaptive launcher icon; old vector deleted; manifest updated
-- [ ] Notification small icon, pine tint, silent channel with a new id
-- [ ] `app_name`; launcher label checked and reported
-- [ ] Android: icons, logo, protection light, illustrations
-- [ ] Web: logo, mark, icon component and sprite, illustrations
-- [ ] Favicons for app and admin
-- [ ] ADR-012, decisions index, `foam/index.md`, `DESIGN.md` Brand section
+- [x] Adaptive launcher icon; old vector deleted; manifest updated
+- [x] Notification small icon, pine tint, silent channel with a new id (`blocked_calls_silent`; `blocked_calls` deleted when the new one is created)
+- [ ] `app_name` is `nomorecallcenter`; the launcher label was not checked on a device (no emulator in the worker session), so PRD open question 1 stays open
+- [x] Android: icons, logo, protection light, illustrations (`ui/brand/`, grid in `BrandSheetPreview`)
+- [x] Web: logo, mark, icon component and sprite, illustrations, protection light
+- [x] Favicons for app and admin
+- [x] ADR-012, decisions index, `foam/index.md`, `DESIGN.md` Brand section
+
+Notes for the screen issues (#73, #74, #79):
+
+- `NmccIconSprite` is not mounted yet: the first issue that places an icon adds `<NmccIconSprite />` once to the app root (`app.vue` or the layout). `NmccIcon` warns in dev when the sprite is missing. Both `app.vue` files were left alone here because #70 renames components in them.
+- `BrandLogo` has a fourth variant, `auto` (default): the name follows the theme, as in the prototype lockup. `light` and `dark` fix it for a background that does not follow the theme.
+- The names and the a11y rule live in `modules/shared/app/utils/brand.ts`, so a test can import them without a Vue compiler.
 
 ## Risks & mitigations
 
@@ -66,12 +72,12 @@ Source of every path and size: `design/prototypes/brand/README.md` § "Export to
 
 ## Test plan
 
-- [ ] Web: every icon name resolves to a symbol; `NmccIcon` is `aria-hidden` without a label and has `role="img"` with one
-- [ ] Android: debug build; launcher icon in circle, squircle, rounded square, themed; a blocked call with the notification on is silent and shows the mark
-- [ ] Light and dark: illustrations follow the theme
+- [x] Web: every icon name resolves to a symbol; `NmccIcon` is `aria-hidden` without a label and has `role="img"` with one (`brand.test.ts`; the sprite and the illustrations are compared with `icons.svg`)
+- [ ] Android: debug build done; the launcher masks, the themed icon and a blocked-call notification were not looked at on a device (no emulator in the worker session)
+- [ ] Light and dark: illustrations use role colours only on both platforms; not captured on a screen
 
 ## Verification
 
-- [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm build`
-- [ ] ADR-012 and `DESIGN.md` updated
+- [x] `cd android && ./gradlew :matcher:test :app:assembleDebug` (run as `nix develop -c ./android/gradlew -p android …`)
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [x] ADR-012 and `DESIGN.md` updated

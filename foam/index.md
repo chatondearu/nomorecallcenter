@@ -38,6 +38,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-009-design-system|ADR-009]] — Design system MD3 (accepted)
 - [[decisions/ADR-010-caller-number-storage|ADR-010]] — Caller number storage and admin reveal (accepted)
 - [[decisions/ADR-011-admin-reveal-is-recorded|ADR-011]] — Admin number reveal is recorded and shown as such (accepted)
+- [[decisions/ADR-012-brand-identity|ADR-012]] — Brand identity and icon set (accepted)
 
 ## PRDs & plans
 
@@ -59,7 +60,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-69-design-tokens\|PLAN-69]] Design tokens for web and Android | verify |
 | [[plans/PLAN-70-web-kit\|PLAN-70]] Web kit on Reka UI | draft |
 | [[prd/PRD-71-brand-identity\|PRD-71]] Brand identity | approved |
-| [[plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | draft |
+| [[plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | verify |
 | [[prd/PRD-72-shared-list-proposal-and-recorded-reveal\|PRD-72]] Propose to the shared list, recorded reveal | approved |
 | [[plans/PLAN-72-recorded-reveal\|PLAN-72]] Recorded reveal (server) | draft |
 | [[plans/PLAN-78-android-propose-to-shared-list\|PLAN-78]] Android: propose to the shared list | draft |

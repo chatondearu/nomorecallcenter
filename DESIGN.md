@@ -56,6 +56,45 @@ Each status and the accent is an MD3 custom colour with four roles (`status-bloc
 
 Never hardcode random hex in Vue/Kotlin UI — only MD3 / semantic tokens.
 
+## Brand
+
+Decision: ADR-012. Sheet: `design/prototypes/brand/brand.html`. The SVG sources stay in `design/prototypes/brand/`; product files are derived from them and say so in a header comment.
+
+| Piece | Android (`ui/brand/`, `res/`) | Web (`@nmcc/shared`) |
+| ----- | ----------------------------- | -------------------- |
+| Logo (mark + name) | `BrandLogo` | `BrandLogo` (`auto` follows the theme, `light`, `dark`, `mono`) |
+| Mark on its pine tile | `BrandMark`, launcher `@mipmap/ic_launcher` | `BrandMark`, `favicon.svg` |
+| Mark, one colour | `BrandGlyph`, notification `ic_stat_nmcc` | `BrandMark` with `mono` |
+| Icons (23, stroke) | `NmccIcons.Home` … | `NmccIcon` with `name`; `NmccIconSprite` mounted once in the app root |
+| Protection light | `ProtectionLight(lit)` | `ProtectionLight` with `lit` |
+| Illustrations (4) | `Illustration(NmccIllustration.Calm)` … | `NmccIllustration` with `name` |
+
+- **Mark**: a lowercase "n" and its dot on a pine tile. At 24 px and below, the small drawing (both components switch on their own).
+- **Name**: `nomorecallcenter`, one lowercase word, everywhere, the launcher label included. "nomore" heavy, "callcenter" light.
+- **Clear space**: a quarter of the tile height on the four sides.
+- **Minimum sizes**: full logo 20 px high; below, the mark alone. In a narrow layout the mark alone is enough when the name is written elsewhere on the screen.
+- **Accent**: tilleul marks one point per screen (the light, the dot of the logo, the touch of an illustration). Never a status, never text on a light background; text on a tilleul fill is `on-accent-container`.
+- **Protection light**: a full dot when the protection is active, a ring when it is not; the word always goes with it. It settles once (320 ms, `cubic-bezier(0.2, 0, 0, 1)`) when it appears or changes state, and is immediate with reduced motion. Nothing loops.
+- **Icons**: 24 grid, 20 live area, 2 px stroke, round caps and joins, a filled dot as the only solid shape. Next to a visible label an icon is decorative (web: no `label` prop; Android: `contentDescription = null`). A Material Symbols outlined glyph only when the set lacks one, redrawn to the rule before the next release.
+- **Illustrations**: a `secondary-container` arch, a ground line, flat `primary` and `primary-container` objects, exactly one tilleul dot. What comes from outside is `outline` grey and stays out of the arch. No character, no face, no padlock, no threatening shield. Always decorative.
+
+Do not: stretch the mark, change the tile colour, remove the dot, draw the mark in tilleul on a light background, frame an interactive component with the arch.
+
+### Voice
+
+- **Calm**: state, do not alarm. No exclamation mark, no « menace », no « danger ».
+- **Clear**: one sentence, one fact. The subject is the call or the phone, not the app.
+- **Frank**: say what leaves the phone and what an administrator can see.
+- **Discreet**: a touch of wit in an empty state, never in an error. Use « vous ».
+
+| Where | Write | Not |
+| ----- | ----- | --- |
+| Notification | « Appel bloqué · +33 1 99 00 01 42 · Liste ARCEP » | « Spam neutralisé ! » |
+| Empty journal | « Aucun appel filtré pour l'instant. Les appels bloqués et autorisés apparaîtront ici. » | « Oups, c'est bien vide par ici… » |
+| Connection error | « L'instance ne répond pas. Vérifiez l'adresse, puis réessayez. » | « Erreur réseau : ECONNREFUSED. » |
+
+Signature, with the logo only: « Le numéro reste dehors. »
+
 ## Typography
 
 | Surface | Family |
@@ -142,5 +181,6 @@ Do not copy Stitch Inter, page-specific nav, or portrait images.
 ## Related
 
 - ADR-009 (design system)  
+- ADR-012 (brand identity and icon set)  
 - PRD-1 · PLAN-1  
 - Explore ticket: Design system MD3 web + Android alignment  
