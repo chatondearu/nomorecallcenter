@@ -13,3 +13,4 @@
 | [[ADR-009-design-system\|ADR-009]] | Design system MD3 web + Android | accepted | 2026-10-14 |
 | [[ADR-010-caller-number-storage\|ADR-010]] | Caller number storage and admin reveal | accepted | 2026-10-16 |
 | [[ADR-011-admin-reveal-is-recorded\|ADR-011]] | Admin number reveal is recorded and shown as such | accepted | 2026-12-21 |
+| [[ADR-012-brand-identity\|ADR-012]] | Brand identity and icon set | accepted | 2026-12-22 |
