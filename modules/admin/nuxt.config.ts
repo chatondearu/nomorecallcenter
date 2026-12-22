@@ -25,6 +25,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'nomorecallcenter admin',
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
   },
 })
