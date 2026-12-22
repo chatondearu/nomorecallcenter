@@ -1,6 +1,6 @@
 ---
 title: "feat(ui): generate the MD3 tokens once for web and Android"
-status: ready
+status: in-progress
 priority: P0
 updated: 2026-12-22
 github_issue: 69
