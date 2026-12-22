@@ -5,8 +5,15 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import androidx.compose.ui.graphics.toArgb
+import fr.chatondearu.nmcc.R
+import fr.chatondearu.nmcc.ui.theme.NmccBrand
 
-private const val CHANNEL_ID = "blocked_calls"
+private const val CHANNEL_ID = "blocked_calls_silent"
+
+// The first channel made a sound. An app cannot lower the importance of an existing
+// channel, so the silent one has a new id and the old one is deleted (AND-17).
+private const val LEGACY_CHANNEL_ID = "blocked_calls"
 
 /** One local notification after a silent reject. No-op when the pref is off (caller decides). */
 fun postBlockedCallNotification(context: Context, number: String, pattern: String?) {
@@ -17,13 +24,15 @@ fun postBlockedCallNotification(context: Context, number: String, pattern: Strin
         if (!granted) return
     }
     if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+        nm.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Appels bloqués", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_ID, "Appels bloqués", NotificationManager.IMPORTANCE_LOW),
         )
     }
     val detail = if (pattern.isNullOrBlank()) number else "$number · $pattern"
     val notification = Notification.Builder(context, CHANNEL_ID)
-        .setSmallIcon(android.R.drawable.ic_dialog_alert)
+        .setSmallIcon(R.drawable.ic_stat_nmcc)
+        .setColor(NmccBrand.pine.toArgb())
         .setContentTitle("Appel bloqué")
         .setContentText(detail)
         .setAutoCancel(true)
