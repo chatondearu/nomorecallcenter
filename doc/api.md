@@ -81,6 +81,8 @@ Members receive `403` on approve/reject/reopen/list.
 
 `GET /api/proposals` returns `{ memberCount, proposals }`. Besides the stored fields, each proposal has `proposedByEmail`, `reviewedByEmail`, `fullNumber`, `listed` (the pattern is on the shared list from a proposal), and for pending ones `proposerCount` (distinct members pending on the same pattern), `matchingCalls30d` and `matchingCallsExact`.
 
+**One pattern, several spellings**: `0…`, `33…` and `0033…` are the same pattern (as on the phone) for `proposerCount`, `listed`, reopen, the shared list and removal. Removing one tombstones every spelling.
+
 **Call counts** come from the event prefix (8 digits at most), and from the number hash for a full number; no clear number is read. `matchingCalls30d` is `null` when nothing certain matched and some events cannot be told apart; `matchingCallsExact: false` with a number means "at least".
 
 **Reopen** of an approval deactivates the shared entry (tombstone, new revision) unless another approval of the same pattern still holds it. The response is `{ proposal, listRevision }`, `listRevision` being `null` when the list did not change. An approved pattern that was also an ARCEP entry had become a proposal entry, so undoing it removes it until the next seed.

@@ -90,6 +90,12 @@ function askApproval(proposal: Proposal) {
   dialogOpen.value = true
 }
 
+// The toast outlives the page: after leaving it, a failed undo has no banner to land in.
+let gone = false
+onUnmounted(() => {
+  gone = true
+})
+
 /** Undo exactly the decision this toast reports. */
 async function undo(id: string) {
   actionFailure.value = ''
@@ -97,7 +103,11 @@ async function undo(id: string) {
     await apiFetch(`/api/proposals/${id}/reopen`, { method: 'POST' })
   }
   catch (e: unknown) {
-    actionFailure.value = `L’annulation a échoué. ${errorMessage(e)}`
+    const text = `L’annulation a échoué. ${errorMessage(e)}`
+    if (gone)
+      toast.show({ text })
+    else
+      actionFailure.value = text
   }
   await load()
 }
@@ -198,7 +208,7 @@ async function decide(proposal: Proposal, action: 'approve' | 'reject') {
                 <Button variant="tonal" size="sm" :disabled="busyId !== null" @click="askApproval(row)">
                   Approuver<span class="sr-only"> {{ formatPattern(row.pattern) }}</span>
                 </Button>
-                <Button variant="outlined" size="sm" :busy="busyId === row.id" @click="decide(row, 'reject')">
+                <Button variant="outlined" size="sm" :busy="busyId === row.id" :disabled="busyId !== null && busyId !== row.id" @click="decide(row, 'reject')">
                   Rejeter<span class="sr-only"> {{ formatPattern(row.pattern) }}</span>
                 </Button>
               </div>

@@ -1,5 +1,5 @@
-import { db, proposals } from '@nmcc/db'
-import { asc, eq } from 'drizzle-orm'
+import { db, patternKey, proposals } from '@nmcc/db'
+import { asc, eq, inArray } from 'drizzle-orm'
 import { requireAdminSession } from '../../../utils/auth-session'
 import { requireUuid } from '../../../utils/list-evidence'
 import { deactivateSharedEntry } from '../../../utils/list-revision'
@@ -18,10 +18,12 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, statusMessage: 'Proposal not found' })
 
     // Lock every proposal of the pattern, in one order: two undos must not both keep the entry.
+    const key = patternKey(target.pattern)
+    const all = await tx.select({ id: proposals.id, pattern: proposals.pattern }).from(proposals)
     const siblings = await tx
       .select({ id: proposals.id, status: proposals.status })
       .from(proposals)
-      .where(eq(proposals.pattern, target.pattern))
+      .where(inArray(proposals.id, all.filter(row => patternKey(row.pattern) === key).map(row => row.id)))
       .orderBy(asc(proposals.id))
       .for('update')
 
