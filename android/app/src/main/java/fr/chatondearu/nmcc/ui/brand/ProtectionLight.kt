@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.chatondearu.nmcc.ui.theme.LocalNmccExtendedColors
@@ -47,8 +48,10 @@ fun ProtectionLight(lit: Boolean, modifier: Modifier = Modifier, size: Dp = 112.
     val arch = remember { PathParser().parsePathString(GLYPH_ARCH).toPath() }
 
     val resolver = LocalContext.current.contentResolver
+    // A static preview draws the first frame only: it must be the settled one.
+    val inspected = LocalInspectionMode.current
     val animated = remember {
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+        !inspected && Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
     }
     val settle = remember { Animatable(if (animated) 0f else 1f) }
     LaunchedEffect(lit) {
