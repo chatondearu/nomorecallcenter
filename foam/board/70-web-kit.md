@@ -1,6 +1,6 @@
 ---
 title: "feat(ui): build the web kit on Reka UI with the web density profile"
-status: ready
+status: in-review
 priority: P0
 updated: 2026-12-22
 github_issue: 70
@@ -21,7 +21,7 @@ Blocked by: #69
 
 ## Acceptance
 
-- [ ] The kit components of the issue, plus Banner and Chip (needed by the parity contract of #84), exist with the states of the hub specimens; Dialog, Toast and Tabs are on `reka-ui`
-- [ ] Controls 40 px / 8 px radius, 44 px minimum touch target, type-role shortcuts
-- [ ] No request to a font CDN
-- [ ] Existing pages still compile; `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [x] The kit components of the issue, plus Banner and Chip (needed by the parity contract of #84), exist with the states of the hub specimens; Dialog, Toast and Tabs are on `reka-ui`
+- [x] Controls 40 px / 8 px radius, 44 px minimum touch target, type-role shortcuts
+- [x] No request to a font CDN
+- [x] Existing pages still compile; `pnpm test`, `pnpm typecheck`, `pnpm build`

@@ -100,43 +100,98 @@ Signature, with the logo only: « Le numéro reste dehors. »
 | Surface | Family |
 | ------- | ------ |
 | Android | **Roboto** / Compose Material3 defaults |
-| Web (site + admin) | **Roboto Flex** (or Roboto) — **not Inter** (Stitch default discarded) |
+| Web (site + admin) | **Roboto Flex** for text, **Roboto Mono** for hashes and addresses — **not Inter** (Stitch default discarded) |
 
-Use MD3 type roles: `display` · `headline` · `title` · `body` · `label` (see Stitch scale in `design/stitch-reference/` for sizes; remap family only).
+Web fonts are **served by the instance**: the variable files come from `@fontsource-variable/roboto-flex` and `@fontsource-variable/roboto-mono` (SIL OFL 1.1, see `NOTICE`), bundled by the shared layer (`css` in `modules/shared/nuxt.config.ts`). No page may request a font CDN.
 
-Phone numbers / prefixes / hashes: tabular nums (`tnum`) where available.
+MD3 type roles are Uno shortcuts, one class for size, line height and weight. A later `font-*` class still overrides the weight.
+
+| Shortcut | Size / line | Weight | Use |
+| -------- | ----------- | ------ | --- |
+| `text-display-lg` · `-md` · `-sm` | 57/64 · 45/52 · 36/44 | 400 | Site hero |
+| `text-headline-lg` · `-md` · `-sm` | 32/40 · 28/36 · 24/32 | 400 | Page title (`-sm`), stat value (`-md`) |
+| `text-title-lg` · `-md` · `-sm` | 22/28 · 16/24 · 14/20 | 400 · 500 · 500 | Card title, empty state, tab, row title |
+| `text-body-lg` · `-md` · `-sm` | 16/24 · 14/20 · 12/16 | 400 | Body: site (`-lg`), admin (`-md`); supporting text (`-sm`) |
+| `text-label-lg` · `-md` · `-sm` | 14/20 · 12/16 · 11/16 | 500 | Button, field label, pill |
+
+The table is `typeScale` in `modules/shared/unocss/preset.ts`; a test keeps it equal to the `--type-*` values of the generated `tokens.css`.
+
+Phone numbers, prefixes, counts and hashes: tabular figures, class `num` (add `font-mono` for a hash or an address).
 
 ## Layout & shape
 
-- 8dp grid (4dp half-step)  
-- Radii: 4 / 8 / 12 / 16 / full (chips, FABs, nav pills)  
-- Elevation: **tonal surfaces**, not heavy shadows  
-- Touch targets ≥ 48dp on mobile  
+- 8dp grid (4dp half-step; `px-3` / `gap-3` is the 12 px half-step on web)  
+- Radii: 4 / 8 / 12 / 16 / 24 / full (`rounded-xs` … `rounded-full`)  
+- Elevation: **tonal surfaces**, not heavy shadows. `shadow-elevation-3` only lifts overlays (dialog, toast)  
+- Touch targets ≥ 48dp on Android  
+
+### Web density profile, "calm console" (ADR-009, amendment 2026-12-22)
+
+Same roles as Android, web-native sizes. Android keeps stock Material 3 sizes; geometry is not compared across platforms.
+
+| Element | Value | Class |
+| ------- | ----- | ----- |
+| Control height (button, field, nav item) | 40 px; 36 px for the small button | `min-h-control` |
+| Control radius | 8 px | `rounded-control` |
+| Card radius (stat tile, event row, table) | 12 px | `rounded-card` |
+| Pill radius | chips and status pills only | `rounded-full` |
+| Touch target below `md` (768 px) | 44 px minimum | `max-md:min-h-target` |
+| Body, admin (default) | 14 / 20 | set on `body` |
+| Body, public site | 16 / 24 | class `site` on the page root |
+
+States: `state-layer` paints the content colour over the container, 8 % on hover and 12 % when pressed. Disabled is `bg-disabled` (12 % of on-surface) with `text-disabled` (38 %). Focus is a 2 px `primary` outline, set once for every element in the shared `main.css`.
 
 ## Components (Reka first on web)
 
-Build in Nuxt **shared layer** with **UnoCSS** shortcuts/aliases + **Reka UI** primitives. Custom components only if Reka cannot cover the pattern.
+The web kit lives in the Nuxt **shared layer** (`modules/shared/app/components/`), styled with **UnoCSS** only. Dialog, Toast and Tabs are built on **Reka UI** primitives; the rest is plain markup. Add a custom widget only if Reka cannot cover the pattern. Icons arrive through slots.
 
-Priority patterns:
+| Component | States and API |
+| --------- | -------------- |
+| `Button` | `variant`: `filled`, `tonal`, `outlined`, `text`, `danger`, `danger-text`; `size="sm"`; `busy`, `disabled`; renders a link with `to` or `href` |
+| `Field` | label, `supporting-text`, `error` (sets `aria-invalid`, replaces the supporting text, both tied by `aria-describedby`), `readonly`, `disabled`; `#trailing` slot for a password toggle. Border is `outline` |
+| `CopyField` | read-only `value`, copy action, status line (`role="status"`) with a manual fallback when the clipboard is refused |
+| `StatusPill` | `tone`: `blocked`, `allowed`, `watch`, `info`, `neutral`. Always with the word |
+| `Chip` | `selected`; `radio` inside a `role="radiogroup"`, else a toggle with `aria-pressed` |
+| `StatTile` | label, value (tabular), optional `support` line |
+| `EventRow` | title (prefix or hash, ADR-010), reason, status pill with a `tone`, time; `#icon` slot |
+| `ProtectionCard` | `active` (on `primary`) or inactive (on `error-container`), `mode` line; `#icon` and `#action` slots. The card owns its copy |
+| `Dialog` | `v-model:open`, `title`, `confirm-label` (the verb of the action, never "OK"), `danger`, `busy`; emits `confirm` |
+| `Toast` | mounted once in the layout; `useToast().show({ text, undo })`. With `undo` the toast offers "Annuler" |
+| `Tabs` | `tabs`, `v-model`; `#tab` slot for a label with a count, `#panel-<value>` slots |
+| `DataTable` | `columns`, `rows`, `row-key`; `#cell-<key>` slots. Below `md` each row stacks and every cell shows its column label |
+| `EmptyState` | `#illustration`, title, one sentence, `#action` |
+| `PageHeader` | title (`h1`), description, `#action` |
+| `NavItem` | `to`, `badge`; `#icon`. Selected style follows `aria-current="page"` |
+| `Banner` | `tone`: `neutral`, `watch`, `error` (`role="alert"`); `#action` |
 
-1. Status / shield card (protection on/off)  
-2. Stat tiles (counts)  
-3. Activity / event rows (prefix or hash, action, time)  
-4. TTL chips (`1h` `24h` `7j` `30j` `Permanent`)  
-5. FAB / primary filled button  
-6. Bottom nav (app) / sidebar (admin)  
-7. Proposal queue row (approve / reject)  
-8. Outlined fields (instance URL, prefix input)
+The specimen sheet is the prototype hub (`design/prototypes/index.html`, section Kit). `visual-kit.test.ts` checks every text and border role pair of the kit for contrast, light and dark, and refuses hex or static palette classes in a component. Histoire is not installed.
 
-Histoire documents these in the shared package (isolated from consumer `nuxt.config`).
+## Glossary
+
+One voice on the three surfaces. Use the term; never the forms it replaces.
+
+| Concept | Term (FR) | Replaces |
+| ------- | --------- | -------- |
+| Product wordmark | nomorecallcenter | No More Call Center, NoMoreCallCenter |
+| The feature / system role | Filtrage d'appels | rôle de filtrage, Call Screening |
+| Rule effects (verbs) | Bloquer · Autoriser | — |
+| Call outcome (states) | Bloqué · Autorisé | Rejeté, BLOQUÉ, Silencieux |
+| Screened-call count | Analysés | Filtrés |
+| How a block behaves (named once, on the card and in docs) | Rejet silencieux | — |
+| Server address | Adresse de l'instance | URL de l'instance, URL de l'API |
+| Moderated list | Liste partagée | Liste FR, liste globale |
+| Bundled list | Liste ARCEP | Tranches officielles FR, préfixes NPV |
+| Sign out | Se déconnecter | Déconnexion |
+
+Existing pages still carry some replaced forms; each page takes the glossary when it is rebuilt (PRD-73, PRD-75, PRD-79).
 
 ## Styling rules (agents)
 
 1. **UnoCSS only** for styling on web — no new scattered `.css` files (exception: Histoire setup / reset, documented).  
-2. Prefer **theme aliases** and shortcuts (`bg-primary`, `text-on-surface`, `rounded-md`, …).  
+2. In templates use the role classes (`bg-system-primary`, `text-system-on-surface`) and the shortcuts above. The static palette (`bg-primary`, `text-error`) is refused in kit components.  
 3. **Reka UI** before custom widgets.  
 4. **MD3 roles only** — no one-off brand hex in templates.  
-5. Copy in **French**; keep terminology aligned with PRD (proposition, liste globale, rejet silencieux).  
+5. Copy in **French**; terminology follows the Glossary above.  
 6. Do **not** resurrect Stitch copy about “100% hors ligne”, SQLite-as-product, federation, or open signup.
 
 ## Reference screens (structure, not pixel-perfect)
@@ -157,7 +212,7 @@ Missing vs PRD (still to design in-product): onboarding Call Screening role, set
 
 ## UI pass (prepared, not built)
 
-Stitch HTML stays reference. Reka UI and Histoire are named in ADR-009 and are **not installed**. First visual pass uses the shared Uno preset (now loaded by admin and the public app) and native controls. Add Reka only when a dialog, menu, or tabs primitive is actually needed.
+Stitch HTML stays reference. The kit of § Components is built (#70), with Reka UI under Dialog, Toast and Tabs; Histoire is still not installed. The list below is the earlier pass, kept for history: the pages are rebuilt on the kit in their own issues.
 
 Build these in the shared layer before restyling pages:
 
