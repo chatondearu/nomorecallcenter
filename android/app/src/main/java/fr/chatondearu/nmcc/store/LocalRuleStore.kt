@@ -50,6 +50,17 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         saveRules(loadSyncRules().map { if (it.id == id) it.copy(active = active) else it })
     }
 
+    /** Offline rules only: restarts the duration of [id], or ends it for good (ADR-007). */
+    suspend fun restartLocalRule(id: String, permanent: Boolean) {
+        saveRules(
+            loadSyncRules().map {
+                if (it.id != id) return@map it
+                val preset = if (permanent) "permanent" else it.ttlPreset
+                it.copy(ttlPreset = preset, expiresAt = expiresIsoFor(preset), active = true)
+            },
+        )
+    }
+
     suspend fun removePersonalRule(id: String) {
         saveRules(loadSyncRules().filter { it.id != id })
     }

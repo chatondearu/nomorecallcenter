@@ -56,6 +56,8 @@ class AppPrefs(private val context: Context) {
     /** On by default: before the switch existed, granting the permission was enough. */
     val smsFilter: Flow<Boolean> = context.dataStore.data.map { it[keySmsFilter] ?: true }
     val firstRunDone: Flow<Boolean> = context.dataStore.data.map { it[keyFirstRunDone] ?: false }
+    val rulesJson: Flow<String> = context.dataStore.data.map { it[keyRulesJson] ?: "[]" }
+    val listJson: Flow<String> = context.dataStore.data.map { it[keyListJson] ?: "[]" }
 
     suspend fun getBaseUrl(): String = baseUrl.first()
     suspend fun getEmail(): String = email.first()

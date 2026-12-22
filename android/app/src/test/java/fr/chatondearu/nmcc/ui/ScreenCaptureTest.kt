@@ -12,8 +12,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import fr.chatondearu.nmcc.matcher.MatchType
+import fr.chatondearu.nmcc.matcher.RuleEffect
+import fr.chatondearu.nmcc.network.SyncListEntry
+import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.store.JournalEntry
 import fr.chatondearu.nmcc.store.MatchSource
+import fr.chatondearu.nmcc.ui.screens.AddRuleFab
+import fr.chatondearu.nmcc.ui.screens.RuleActions
+import fr.chatondearu.nmcc.ui.screens.RuleDraft
+import fr.chatondearu.nmcc.ui.screens.RuleFormContent
+import fr.chatondearu.nmcc.ui.screens.RulesContent
+import fr.chatondearu.nmcc.ui.screens.listRows
+import fr.chatondearu.nmcc.ui.screens.ruleRows
 import fr.chatondearu.nmcc.ui.screens.HomeContent
 import fr.chatondearu.nmcc.ui.screens.JournalContent
 import fr.chatondearu.nmcc.ui.screens.OnboardingContent
@@ -63,15 +74,51 @@ class ScreenCaptureTest {
         call("33465710023", true, MatchSource.RULE, 26),
     )
 
+    private fun personal(
+        pattern: String,
+        matchType: MatchType,
+        effect: RuleEffect,
+        expiresInHours: Long?,
+        active: Boolean = true,
+    ) = SyncRule(
+        id = pattern,
+        pattern = pattern,
+        matchType = matchType,
+        ttlPreset = if (expiresInHours == null) "permanent" else "7d",
+        expiresAt = expiresInHours?.let { now.plus(it, ChronoUnit.HOURS).toString() },
+        active = active,
+        effect = effect,
+    )
+
+    private val rules = ruleRows(
+        listOf(
+            personal("3346571", MatchType.PREFIX, RuleEffect.BLOCK, 6),
+            personal("33199", MatchType.PREFIX, RuleEffect.BLOCK, 72),
+            personal("33353010012", MatchType.EXACT, RuleEffect.ALLOW, 26 * 24L),
+            personal("33639980117", MatchType.EXACT, RuleEffect.ALLOW, null),
+            personal("3326191", MatchType.PREFIX, RuleEffect.BLOCK, null, active = false),
+        ),
+        now,
+    )
+
+    // Only their number shows on the captured tab.
+    private val shared = listRows((100..137).map { SyncListEntry("npv-$it", "33$it", true, 1) })
+
     @Composable
-    private fun Framed(route: String, content: @Composable () -> Unit) {
-        NmccFrame(route, remember { SnackbarHostState() }, onTab = {}, onBack = {}, content = content)
+    private fun Framed(route: String, fab: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+        NmccFrame(route, remember { SnackbarHostState() }, onTab = {}, onBack = {}, fab = fab, content = content)
     }
 
     private val screens: Map<String, @Composable () -> Unit> = mapOf(
         "onboarding" to { OnboardingContent(STEP_VALUE, {}, {}, {}, {}) },
         "home" to { Framed("home") { HomeContent(Protection.ACTIVE, calls, {}, {}, now) } },
         "journal" to { Framed("journal") { JournalContent(calls, {}, {}, now) } },
+        "rules" to {
+            Framed("rules", fab = { AddRuleFab {} }) {
+                RulesContent(rules, shared, sharedTab = false, onTab = {}, actions = RuleActions(), now = now)
+            }
+        },
+        "rule-form" to { Framed("rule-form") { RuleFormContent(RuleDraft(), null, false, {}, {}) } },
         "settings" to {
             Framed("settings") {
                 SettingsContent(

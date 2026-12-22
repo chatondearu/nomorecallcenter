@@ -51,14 +51,20 @@ Reference: `design/prototypes/android/04-rules.html`, `05-rule-form.html`.
 
 ## Tasks
 
-- [ ] Tabs, full list sorted by expiry, counts equal to rows
-- [ ] `RuleRow` with whole-row switch and overflow menu
-- [ ] Renew and make-permanent client calls and menu actions
-- [ ] Delete with undo snackbar
-- [ ] Shared list tab and empty states
-- [ ] Full-screen form, FAB, wording, keyboards, segmented choices
-- [ ] Prefill route; journal sheet rewired
-- [ ] Glossary and raw-value pass (no ISO date, no id)
+- [x] Tabs, full list sorted by expiry, counts equal to rows
+- [x] `RuleRow` with whole-row switch and overflow menu
+- [x] Renew and make-permanent client calls and menu actions
+- [x] Delete with undo snackbar
+- [x] Shared list tab and empty states
+- [x] Full-screen form, FAB, wording, keyboards, segmented choices
+- [x] Prefill route; journal sheet rewired
+- [x] Glossary and raw-value pass (no ISO date, no id)
+
+As built:
+
+- One row per rule: the national and international copies of a French pattern (`07…`, `337…`) are grouped, and the row's switch and menu act on both. Same for the shared list.
+- Form wording follows the prototype ("Début de numéro / Numéro exact", "Ex. 0199…"), as PRD-75 asks.
+- "Modifier" (prototype menu) is not built: there is no update endpoint and this plan does not list it.
 
 ## Risks & mitigations
 
@@ -70,13 +76,13 @@ Reference: `design/prototypes/android/04-rules.html`, `05-rule-form.html`.
 
 ## Test plan
 
-- [ ] Unit: sort order (expiring first, permanent last); pattern formatting (prefix ellipsis, exact)
-- [ ] Unit: duration wording ("expire dans 5 heures", "expire demain", "permanente")
+- [x] Unit: sort order (expiring first, permanent last); pattern formatting (prefix ellipsis, exact)
+- [x] Unit: duration wording ("expire dans 5 heures", "expire demain", "permanente")
 - [ ] Manual on emulator: save a permanent rule, leave and reopen the tab, it is listed; toggle by tapping the label; Prolonger, Rendre permanente, Supprimer + Annuler; form validation; phone keyboard
-- [ ] Matcher tests unchanged and green
+- [x] Matcher tests unchanged and green
 
 ## Verification
 
-- [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [x] `cd android && ./gradlew :matcher:test :app:assembleDebug`
 - [ ] `pnpm ui:parity` (#84) passes; the screens of this slice are registered in `design/parity.json`
 - [ ] `pnpm rules:acceptance` still passes (no server change expected)

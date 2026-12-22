@@ -68,6 +68,25 @@ class SyncCoordinator(
         }
     }
 
+    suspend fun renewRule(ruleId: String): Result<Unit> = changeLifetime(ruleId, permanent = false)
+
+    suspend fun makeRulePermanent(ruleId: String): Result<Unit> = changeLifetime(ruleId, permanent = true)
+
+    /** The server is the source of truth (ADR-007): only an offline rule is changed here. */
+    private suspend fun changeLifetime(ruleId: String, permanent: Boolean): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                if (ruleId.startsWith("local-")) {
+                    store.restartLocalRule(ruleId, permanent)
+                    return@runCatching
+                }
+                val base = prefs.getBaseUrl()
+                require(base.isNotBlank() && api.hasSessionCookie(base)) { "Session absente" }
+                if (permanent) api.makeRulePermanent(base, ruleId) else api.renewRule(base, ruleId)
+                store.saveRules(api.syncRules(base))
+            }
+        }
+
     suspend fun proposeToGlobal(personalRuleId: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val base = prefs.getBaseUrl()

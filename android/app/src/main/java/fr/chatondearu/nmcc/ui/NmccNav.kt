@@ -26,6 +26,8 @@ import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.screening.ScreeningRole
 import fr.chatondearu.nmcc.ui.components.Snackbars
 import fr.chatondearu.nmcc.ui.screens.AboutScreen
+import fr.chatondearu.nmcc.ui.screens.AddRuleFab
+import fr.chatondearu.nmcc.ui.screens.RuleFormScreen
 import fr.chatondearu.nmcc.ui.screens.HomeScreen
 import fr.chatondearu.nmcc.ui.screens.JournalScreen
 import fr.chatondearu.nmcc.ui.screens.LoginScreen
@@ -36,7 +38,7 @@ import fr.chatondearu.nmcc.ui.screens.StatsScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-private const val RULES = "rules?number={number}&effect={effect}"
+private const val RULE_FORM = "rule-form?number={number}&effect={effect}&match={match}"
 private const val JOURNAL = "journal?event={event}"
 
 private fun optionalArg(name: String) = navArgument(name) {
@@ -106,7 +108,16 @@ fun NmccNav(
     val snackbars = remember { Snackbars(host, scope) }
     val route = entry?.destination?.route?.substringBefore('?') ?: "home"
 
-    NmccFrame(route = route, snackbar = host, onTab = nav::openTab, onBack = { nav.popBackStack() }) {
+    // Held here: the FAB of the frame belongs to the personal tab only.
+    var sharedRules by rememberSaveable { mutableStateOf(false) }
+
+    NmccFrame(
+        route = route,
+        snackbar = host,
+        onTab = nav::openTab,
+        onBack = { nav.popBackStack() },
+        fab = { if (route == "rules" && !sharedRules) AddRuleFab { nav.navigate("rule-form") } },
+    ) {
         NavHost(navController = nav, startDestination = "home") {
             composable("home") {
                 HomeScreen(
@@ -121,14 +132,30 @@ fun NmccNav(
                     eventKey = it.arguments?.getString("event"),
                     snackbars = snackbars,
                     onOpenRules = { nav.openTab("rules") },
-                    onPrefillRule = { number, effect -> nav.navigate("rules?number=$number&effect=$effect") },
+                    onPrefillRule = { number, effect ->
+                        nav.navigate("rule-form?number=$number&effect=$effect&match=exact")
+                    },
                     onTestNumber = { nav.openTab("settings") },
                 )
             }
-            composable(RULES, arguments = listOf(optionalArg("number"), optionalArg("effect"))) {
-                RulesScreen(
+            composable("rules") {
+                RulesScreen(sharedTab = sharedRules, onTab = { sharedRules = it }, snackbars = snackbars)
+            }
+            composable(
+                RULE_FORM,
+                arguments = listOf(optionalArg("number"), optionalArg("effect"), optionalArg("match")),
+            ) {
+                RuleFormScreen(
                     prefillNumber = it.arguments?.getString("number"),
                     prefillEffect = it.arguments?.getString("effect"),
+                    prefillMatch = it.arguments?.getString("match"),
+                    snackbars = snackbars,
+                    onSaved = {
+                        sharedRules = false
+                        nav.popBackStack()
+                        nav.openTab("rules")
+                    },
+                    onOpenRules = { nav.openTab("rules") },
                 )
             }
             composable("stats") {

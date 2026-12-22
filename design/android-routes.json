@@ -10,6 +10,7 @@
     { "id": "journal", "route": "journal" },
     { "id": "about", "route": "about" },
     { "id": "rules", "route": "rules" },
+    { "id": "rule-form", "route": "rule-form" },
     { "id": "stats", "route": "stats" },
     { "id": "settings", "route": "settings" },
     { "id": "login", "route": "login" }

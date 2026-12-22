@@ -1,8 +1,8 @@
 ---
 title: "feat(android): rules list and rule form"
-status: ready
+status: in-review
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 76
 blocked_by: [75]
 ---
