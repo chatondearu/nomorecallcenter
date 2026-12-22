@@ -6,6 +6,12 @@ export default defineNuxtConfig({
     port: 3000,
   },
 
+  app: {
+    head: {
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    },
+  },
+
   nitro: {
     esbuild: {
       options: {
