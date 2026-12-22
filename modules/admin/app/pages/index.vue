@@ -43,7 +43,7 @@ const isFresh = computed(() => {
 })
 
 const columns = [
-  { key: 'label', label: 'Issue' },
+  { key: 'label', label: 'Issue', rowHeading: true },
   { key: 'week', label: '7 j', align: 'end' as const },
   { key: 'month', label: '30 j', align: 'end' as const },
 ]
@@ -69,6 +69,8 @@ async function load() {
     const next = await apiFetch<InstanceStats>('/api/stats/instance')
     stats.value = next
     failure.value = ''
+    // Emptied when nothing changed, so the same sentence is read again next time.
+    announcement.value = ''
     updatedAt.value = new Date().toLocaleTimeString('fr-FR')
     // `retentionCutoff` moves at every call: compare what is shown only.
     const shown = JSON.stringify([next.proposalFunnel, next.counters])
@@ -78,6 +80,14 @@ async function load() {
   }
   catch (e: unknown) {
     failure.value = errorMessage(e)
+    // Retrying cannot help an expired session; the login page clears the stale user.
+    if ((e as { statusCode?: number }).statusCode === 401) {
+      await navigateTo({ path: '/login', query: { redirect: '/' } })
+      return
+    }
+    // The banner appears with its text already in it, which is not reliably read.
+    if (stats.value)
+      announcement.value = `Données non actualisées. ${failure.value}`
   }
 }
 
@@ -161,7 +171,7 @@ onUnmounted(() => {
         <h2 id="calls-title" class="text-title-md">
           Appels
         </h2>
-        <DataTable class="max-w-128" :columns="columns" :rows="rows" row-key="key">
+        <DataTable class="max-w-128" caption="Appels analysés, bloqués et autorisés sur les 7 et les 30 derniers jours":columns="columns" :rows="rows" row-key="key">
           <template #cell-label="{ row }">
             <StatusPill :tone="row.tone">
               {{ row.label }}

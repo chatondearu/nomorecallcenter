@@ -12,6 +12,10 @@ const props = withDefaults(defineProps<{
   supportingText?: string
   /** Replaces the supporting text and marks the input invalid. */
   error?: string
+  /** Id given to the message, so that another field can point at it. */
+  messageId?: string
+  /** Id of a message shown elsewhere that this input is invalid for. */
+  invalidBy?: string
   required?: boolean
   minlength?: number
   /** A value the page fixes (an e-mail bound to an invitation): it must not look editable. */
@@ -24,8 +28,9 @@ const props = withDefaults(defineProps<{
 const model = defineModel<string>({ required: true })
 
 const id = useId()
-const supportId = `${id}-support`
+const supportId = computed(() => props.messageId || `${id}-support`)
 const message = computed(() => props.error || props.supportingText)
+const invalid = computed(() => Boolean(props.error || props.invalidBy))
 
 // Not `v-model` on the input: with `type="number"` Vue would cast the value to a number.
 function onInput(event: Event) {
@@ -38,7 +43,7 @@ function onInput(event: Event) {
 const stateClass = computed(() => {
   if (props.disabled)
     return 'border-disabled text-disabled'
-  if (props.error)
+  if (invalid.value)
     return 'border-system-error bg-system-surface-container-lowest text-system-on-surface shadow-[inset_0_0_0_1px_var(--um3-error)]'
   if (props.readonly)
     return 'border-system-outline-variant bg-system-surface-container text-system-on-surface'
@@ -51,7 +56,7 @@ const stateClass = computed(() => {
     <label
       :for="id"
       class="text-label-lg"
-      :class="error ? 'text-system-error' : 'text-system-on-surface'"
+      :class="invalid ? 'text-system-error' : 'text-system-on-surface'"
     >
       {{ label }}
     </label>
@@ -69,8 +74,8 @@ const stateClass = computed(() => {
         :minlength="minlength"
         :readonly="readonly"
         :disabled="disabled"
-        :aria-describedby="message ? supportId : undefined"
-        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="invalidBy ?? (message ? supportId : undefined)"
+        :aria-invalid="invalid ? 'true' : undefined"
         class="min-h-control w-full border rounded-control px-3 placeholder:text-system-on-surface-variant max-md:min-h-target"
         :class="[stateClass, $slots.trailing ? 'pr-12' : '']"
         @input="onInput"

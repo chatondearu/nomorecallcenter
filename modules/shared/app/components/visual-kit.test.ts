@@ -316,6 +316,12 @@ describe('shared visual kit: behaviour', () => {
     expect(described()).toBe('Adresse e-mail ou mot de passe incorrect.')
   })
 
+  it('Field can be invalid for a message shown by another field', () => {
+    const input = mount(Field, { props: { label: 'Adresse e-mail', modelValue: '', invalidBy: 'login-error' } }).get('input')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe('login-error')
+  })
+
   it('Field keeps a string model for a number input', async () => {
     // The invitation form calls `.trim()` on it; a native v-model would cast to a number.
     const field = mount(Field, { props: { label: 'Expire dans (jours)', type: 'number', modelValue: '7' } })

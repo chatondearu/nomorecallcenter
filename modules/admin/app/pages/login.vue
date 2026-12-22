@@ -16,7 +16,7 @@ const password = ref('')
 const showPassword = ref(false)
 const pending = ref(false)
 /** `form` is a failure no single field explains. */
-const failure = ref<{ on: 'email' | 'password' | 'form', message: string } | null>(null)
+const failure = ref<{ on: 'email' | 'password' | 'form', message: string, credentials?: boolean } | null>(null)
 const form = ref<HTMLFormElement | null>(null)
 const banner = ref<HTMLElement | null>(null)
 
@@ -66,10 +66,15 @@ async function onSubmit() {
   }
   catch (e: unknown) {
     const message = errorMessage(e)
-    // Here a 401 means wrong credentials, not an expired session.
-    failure.value = (e as { statusCode?: number }).statusCode === 401
-      ? { on: 'password', message: 'Adresse e-mail ou mot de passe incorrect. Vérifiez-les, puis réessayez.' }
-      : { on: 'form', message }
+    // Here a 401 means wrong credentials, not an expired session, and a 403 a refused
+    // request (origin check), not a missing role.
+    const status = (e as { statusCode?: number }).statusCode
+    if (status === 401)
+      failure.value = { on: 'password', message: 'Adresse e-mail ou mot de passe incorrect. Vérifiez-les, puis réessayez.', credentials: true }
+    else if (status === 403)
+      failure.value = { on: 'form', message: 'Connexion refusée par le serveur. Vérifiez l’adresse de l’administration, puis réessayez.' }
+    else
+      failure.value = { on: 'form', message }
   }
   finally {
     pending.value = false
@@ -102,6 +107,7 @@ async function onSubmit() {
       :spellcheck="false"
       :readonly="pending"
       :error="failure?.on === 'email' ? failure.message : undefined"
+      :invalid-by="failure?.credentials ? 'login-error' : undefined"
     />
 
     <Field
@@ -113,6 +119,7 @@ async function onSubmit() {
       :spellcheck="false"
       :readonly="pending"
       :error="failure?.on === 'password' ? failure.message : undefined"
+      message-id="login-error"
     >
       <template #trailing>
         <button
