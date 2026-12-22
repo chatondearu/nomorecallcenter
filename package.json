@@ -17,6 +17,8 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "lint": "pnpm -r --if-present run lint",
     "test": "pnpm -r --if-present run test",
+    "tokens:generate": "node design/tokens/generate.mjs",
+    "tokens:check": "node design/tokens/generate.mjs --check",
     "db:generate": "pnpm --filter @nmcc/db drizzle:generate",
     "db:migrate": "pnpm --filter @nmcc/db drizzle:migrate",
     "compose:up": "docker compose up -d --build",

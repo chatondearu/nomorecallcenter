@@ -33,7 +33,7 @@ product code: the Android steps below are notes for the implementation issue.
 
 Fixed colours: pine `#1A6352` (the seed), tilleul `#DAEC7A`, paper `#FFFFFF`. The accent
 roles (`--um3-accent*`) and these three (`--brand-*`) are written by
-`design/prototypes/generate-tokens.mjs`.
+`design/tokens/generate.mjs` (`pnpm tokens:generate`).
 
 ## Using the symbols in a prototype page
 

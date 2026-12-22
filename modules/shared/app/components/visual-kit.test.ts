@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { hexFromArgb } from '@material/material-color-utilities'
 import { describe, expect, it } from 'vitest'
 import { md3Theme } from '../../unocss/m3'
 
@@ -22,7 +21,7 @@ function hexOf(scheme: 'light' | 'dark', className: string) {
   const value = md3Theme[scheme][roleOf(className)]
   if (value === undefined)
     throw new Error(`no ${scheme} role for ${className}`)
-  return hexFromArgb(value)
+  return value
 }
 
 function luminance(hex: string) {
@@ -62,6 +61,12 @@ const TEXT_PAIRS: Record<string, Pair[]> = {
     ['text-system-on-surface-variant', 'bg-system-surface-container'],
   ],
   'OutlinedField.vue': [['text-system-on-surface', 'bg-system-surface-container-low']],
+  'EffectChips.vue': [
+    ['text-status-blocked', 'bg-system-surface'],
+    ['text-status-blocked', 'bg-system-surface-container'],
+    ['text-status-allowed', 'bg-system-surface'],
+    ['text-status-allowed', 'bg-system-surface-container'],
+  ],
 }
 
 // Borders that are the only boundary of a control. 3:1 (WCAG 1.4.11).
