@@ -75,8 +75,24 @@ Proposing never mutates the shared list until an admin approves (ADR-007).
 | `GET` | `/api/proposals?status=pending` | admin | `status`: `pending` (default) \| `approved` \| `rejected` \| `all` |
 | `POST` | `/api/proposals/:id/approve` | admin | upserts `list_entries`, bumps list revision |
 | `POST` | `/api/proposals/:id/reject` | admin | closes proposal; list unchanged |
+| `POST` | `/api/proposals/:id/reopen` | admin | undo: `approved` or `rejected` → `pending`; `409` when already pending |
 
-Members receive `403` on approve/reject/list.
+Members receive `403` on approve/reject/reopen/list.
+
+`GET /api/proposals` returns `{ memberCount, proposals }`. Besides the stored fields, each proposal has `proposedByEmail`, `reviewedByEmail`, `fullNumber`, `listed` (the pattern is on the shared list from a proposal), and for pending ones `proposerCount` (distinct members pending on the same pattern), `matchingCalls30d` and `matchingCallsExact`.
+
+**Call counts** come from the event prefix (8 digits at most), and from the number hash for a full number; no clear number is read. `matchingCalls30d` is `null` when nothing certain matched and some events cannot be told apart; `matchingCallsExact: false` with a number means "at least".
+
+**Reopen** of an approval deactivates the shared entry (tombstone, new revision) unless another approval of the same pattern still holds it. The response is `{ proposal, listRevision }`, `listRevision` being `null` when the list did not change. An approved pattern that was also an ARCEP entry had become a proposal entry, so undoing it removes it until the next seed.
+
+## Shared list (admin)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| `GET` | `/api/admin/list-entries` | `{ memberCount, entries }`: active entries that came from proposals, with `id`, `pattern`, `matchType`, `fullNumber`, `addedAt`, `approvedByEmail`, `proposedByEmail`, `blockedCalls30d`, `blockedCallsExact` |
+| `DELETE` | `/api/admin/list-entries/:id` | tombstone + new revision → `{ ok, listRevision }`; `404` unknown, `409` when not an active proposal entry |
+
+Admin only (`403` for members). The proposals keep their `approved` status.
 
 ## Call events + stats
 

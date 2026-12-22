@@ -1,8 +1,8 @@
 ---
 title: "feat(admin): moderation with evidence and the shared list page"
-status: ready
+status: in-review
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 80
 blocked_by: [79]
 ---

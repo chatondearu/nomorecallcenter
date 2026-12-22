@@ -92,4 +92,44 @@ if (!hit.sourceDate) {
 console.log(`[lists] sync OK revision=${j.revision} entries=${j.entries.length} sample=${hit.pattern}`);
 '
 
+echo "[lists] remove a proposal entry → tombstone"
+COOKIE_MEMBER="$(mktemp)"
+trap 'rm -f "$COOKIE_JAR" "$COOKIE_MEMBER"' EXIT
+USER_EMAIL="${AUTH_ACCEPT_USER_EMAIL:-user@example.com}"
+USER_PASSWORD="${AUTH_ACCEPT_USER_PASSWORD:-UserPass123!}"
+INVITE_JSON="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
+  -H 'content-type: application/json' -X POST "${BASE_URL}/api/invites" -d "{\"email\":\"${USER_EMAIL}\"}")"
+INVITE_TOKEN="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).token)' "$INVITE_JSON")"
+curl -fsS -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" \
+  -H 'content-type: application/json' -X POST "${BASE_URL}/api/auth/sign-up/email" \
+  -d "{\"name\":\"User\",\"email\":\"${USER_EMAIL}\",\"password\":\"${USER_PASSWORD}\",\"inviteToken\":\"${INVITE_TOKEN}\"}" >/dev/null
+
+PROPOSAL_JSON="$(curl -fsS -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" \
+  -H 'content-type: application/json' -X POST "${BASE_URL}/api/proposals" \
+  -d '{"pattern":"019900","matchType":"prefix"}')"
+PROPOSAL_ID="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).proposal.id)' "$PROPOSAL_JSON")"
+APPROVE_JSON="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST "${BASE_URL}/api/proposals/${PROPOSAL_ID}/approve")"
+SINCE="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).listRevision))' "$APPROVE_JSON")"
+ENTRIES_JSON="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "${BASE_URL}/api/admin/list-entries")"
+ENTRY_ID="$(node -e '
+const j = JSON.parse(process.argv[1]);
+const hit = j.entries.find((e) => e.pattern === "019900");
+if (!hit?.approvedByEmail || !hit.proposedByEmail || j.memberCount !== 2) { console.error(j); process.exit(2); }
+process.stdout.write(hit.id);
+' "$ENTRIES_JSON")"
+
+for request in "GET /api/admin/list-entries" "DELETE /api/admin/list-entries/${ENTRY_ID}"; do
+  read -r method path <<<"$request"
+  status="$(curl -sS -o /dev/null -w '%{http_code}' -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" -X "$method" "${BASE_URL}${path}" || true)"
+  [[ "$status" == "403" ]] || { echo "[lists] expected 403 for member ${request}, got ${status}"; exit 1; }
+done
+
+curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X DELETE "${BASE_URL}/api/admin/list-entries/${ENTRY_ID}" | grep -q '"ok":true'
+DELTA_JSON="$(curl -fsS -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" "${BASE_URL}/api/lists/sync?since=${SINCE}")"
+node -e '
+const hit = JSON.parse(process.argv[1]).entries.find((e) => e.pattern === "019900");
+if (hit?.active !== false) { console.error("no tombstone", process.argv[1]); process.exit(2); }
+console.log("[lists] removal OK (tombstone)");
+' "$DELTA_JSON"
+
 echo "[lists] done"

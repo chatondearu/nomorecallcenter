@@ -38,7 +38,8 @@ const open = defineModel<boolean>('open', { default: false })
           {{ title }}
         </DialogTitle>
         <!-- Default slot: what the action does, in one or two sentences. -->
-        <DialogDescription class="mt-md text-system-on-surface-variant">
+        <!-- A `div`: the slot may hold several paragraphs and a banner. -->
+        <DialogDescription as="div" class="mt-md text-system-on-surface-variant">
           <slot />
         </DialogDescription>
         <div class="mt-lg flex flex-wrap justify-end gap-sm">

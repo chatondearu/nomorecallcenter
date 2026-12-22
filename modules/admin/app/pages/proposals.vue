@@ -4,147 +4,264 @@ definePageMeta({
 })
 useHead({ title: 'Modération' })
 
-interface Proposal {
+interface Proposal extends Record<string, unknown> {
   id: string
   pattern: string
-  matchType: string
-  status: string
-  proposedBy: string
+  fullNumber: boolean
+  status: 'pending' | 'approved' | 'rejected'
+  proposedByEmail: string | null
+  proposerCount: number | null
+  matchingCalls30d: number | null
+  matchingCallsExact: boolean
+  listed: boolean
+  reviewedByEmail: string | null
+  reviewedAt: string | null
   createdAt: string
 }
 
-const { apiFetch } = useApi()
-const proposals = ref<Proposal[]>([])
-const error = ref<string | null>(null)
-const loading = ref(true)
+const { apiFetch, errorMessage } = useApi()
+const toast = useToast()
+
+const tab = ref('pending')
+const dialogOpen = ref(false)
+const candidate = ref<Proposal | null>(null)
 const busyId = ref<string | null>(null)
-const errorEl = ref<HTMLElement | null>(null)
+const actionFailure = ref('')
 
-watch(error, async (value) => {
-  if (!value)
-    return
-  await nextTick()
-  errorEl.value?.focus()
+const { data, updatedAt, failure, load } = usePolledApi<{ memberCount: number, proposals: Proposal[] }>(
+  '/api/proposals?status=all',
+  () => dialogOpen.value,
+)
+
+const pending = computed(() => (data.value?.proposals ?? [])
+  .filter(p => p.status === 'pending')
+  .sort((a, b) => a.createdAt.localeCompare(b.createdAt)))
+const decided = computed(() => (data.value?.proposals ?? [])
+  .filter(p => p.status !== 'pending')
+  .sort((a, b) => (b.reviewedAt ?? '').localeCompare(a.reviewedAt ?? '')))
+
+const tabs = [
+  { value: 'pending', label: 'En attente' },
+  { value: 'done', label: 'Traitées' },
+]
+
+const pendingColumns = [
+  { key: 'pattern', label: 'Motif', rowHeading: true },
+  { key: 'proposer', label: 'Proposé par' },
+  { key: 'calls', label: 'Appels correspondants, 30 j', align: 'end' as const },
+  { key: 'received', label: 'Reçue' },
+  { key: 'actions', label: 'Décision', hideLabel: true, align: 'end' as const },
+]
+const decidedColumns = [
+  { key: 'pattern', label: 'Motif', rowHeading: true },
+  { key: 'decision', label: 'Décision' },
+  { key: 'by', label: 'Par' },
+  { key: 'on', label: 'Le' },
+  { key: 'actions', label: 'Suite', hideLabel: true, align: 'end' as const },
+]
+
+const reach = computed(() => {
+  const p = candidate.value
+  if (!p)
+    return ''
+  return p.fullNumber
+    ? `Le numéro ${formatPattern(p.pattern)}`
+    : `Tous les numéros qui commencent par ${formatPattern(p.pattern)}`
+})
+const members = computed(() => {
+  const n = data.value?.memberCount ?? 0
+  return n > 1 ? `des ${n} membres` : 'du membre'
+})
+const broad = computed(() => !!candidate.value && isBroadPattern(candidate.value.pattern, candidate.value.fullNumber))
+const coverage = computed(() => {
+  const n = candidate.value ? patternCoverage(candidate.value.pattern) : null
+  return n === null ? '' : `Il couvre ${coverageLabel(n)}, dont ceux de proches et de services légitimes.`
 })
 
-const queueSummary = computed(() => {
-  const action = 'Approuver applique le motif à la liste partagée.'
-  if (loading.value)
-    return action
-  const n = proposals.value.length
-  const label = n === 1 ? 'proposition' : 'propositions'
-  return `${n} ${label} en attente. ${action}`
-})
-
-async function load() {
-  loading.value = true
-  try {
-    const res = await apiFetch<{ proposals: Proposal[] }>('/api/proposals?status=pending')
-    proposals.value = res.proposals
-    error.value = null
-  }
-  catch (e: unknown) {
-    const err = e as { statusMessage?: string }
-    error.value = err?.statusMessage || 'Impossible de charger la file.'
-  }
-  finally {
-    loading.value = false
-  }
+function otherProposers(count: number | null) {
+  const others = (count ?? 1) - 1
+  if (!others)
+    return 'aucun autre membre'
+  return others === 1 ? 'et 1 autre membre' : `et ${others} autres membres`
 }
 
-await load()
+function askApproval(proposal: Proposal) {
+  candidate.value = proposal
+  dialogOpen.value = true
+}
 
-async function moderate(id: string, action: 'approve' | 'reject') {
-  if (action === 'reject' && !window.confirm('Rejeter cette proposition ? Cette action est définitive.'))
-    return
-  busyId.value = id
-  error.value = null
+/** Undo exactly the decision this toast reports. */
+async function undo(id: string) {
+  actionFailure.value = ''
   try {
-    await apiFetch(`/api/proposals/${id}/${action}`, { method: 'POST' })
-    proposals.value = proposals.value.filter(p => p.id !== id)
+    await apiFetch(`/api/proposals/${id}/reopen`, { method: 'POST' })
   }
   catch (e: unknown) {
-    const err = e as { statusMessage?: string, data?: { message?: string } }
-    const fallback = action === 'reject'
-      ? 'Le rejet a échoué. Actualisez la file, puis réessayez.'
-      : 'L’approbation a échoué. Actualisez la file, puis réessayez.'
-    error.value = err?.data?.message || err?.statusMessage || fallback
+    actionFailure.value = `L’annulation a échoué. ${errorMessage(e)}`
+  }
+  await load()
+}
+
+async function decide(proposal: Proposal, action: 'approve' | 'reject') {
+  if (busyId.value)
+    return
+  busyId.value = proposal.id
+  actionFailure.value = ''
+  const name = formatPattern(proposal.pattern)
+  try {
+    await apiFetch(`/api/proposals/${proposal.id}/${action}`, { method: 'POST' })
+    toast.show({
+      text: action === 'approve' ? `${name} ajouté à la liste partagée` : `Proposition ${name} rejetée`,
+      undo: () => void undo(proposal.id),
+    })
+  }
+  catch (e: unknown) {
+    actionFailure.value = errorMessage(e)
   }
   finally {
+    // Closed first: the reload below is ignored while the dialog is open.
+    dialogOpen.value = false
+    await load()
     busyId.value = null
-  }
-}
-
-function formatTime(iso: string) {
-  try {
-    return new Date(iso).toLocaleString('fr-FR')
-  }
-  catch {
-    return iso
   }
 }
 </script>
 
 <template>
-  <div class="flex flex-col gap-lg max-w-3xl">
-    <header class="flex items-start justify-between gap-md">
-      <div>
-        <h1 class="text-2xl font-bold text-system-on-surface">
-          Modération
-        </h1>
-        <p class="text-system-on-surface-variant text-sm mt-xs">
-          {{ queueSummary }}
-        </p>
-      </div>
-      <Button :disabled="loading" @click="load">
-        Actualiser
-      </Button>
-    </header>
+  <div class="flex flex-col gap-lg max-w-5xl">
+    <PageHeader
+      title="Modération"
+      description="Propositions des membres pour la liste partagée. Un motif approuvé est bloqué sur le téléphone de tous les membres."
+    >
+      <template #action>
+        <Button variant="outlined" to="/shared-list">
+          Voir la liste partagée
+        </Button>
+      </template>
+    </PageHeader>
 
-    <p v-if="error" ref="errorEl" tabindex="-1" class="text-error text-sm" role="alert">
-      {{ error }}
-    </p>
+    <Banner v-if="actionFailure" tone="error">
+      {{ actionFailure }}
+    </Banner>
+    <Banner v-if="failure" :tone="data ? 'watch' : 'error'">
+      {{ data ? `Données non actualisées. ${failure}` : failure }}
+      <template #action>
+        <Button variant="text" size="sm" @click="load">
+          Réessayer
+        </Button>
+      </template>
+    </Banner>
 
-    <p v-if="loading" class="text-system-on-surface-variant text-sm">
+    <p v-if="!data && !failure" class="text-system-on-surface-variant">
       Chargement…
     </p>
 
-    <ul v-else-if="proposals.length" class="flex flex-col gap-md">
-      <li
-        v-for="p in proposals"
-        :key="p.id"
-        class="rounded-lg border border-system-outline-variant bg-system-surface-container p-md flex flex-col sm:flex-row sm:items-center gap-md justify-between"
-      >
-        <div>
-          <p class="font-mono text-lg tabular-nums text-primary">
-            {{ p.pattern }}
-          </p>
-          <p class="text-sm text-system-on-surface-variant mt-xs">
-            {{ p.matchType }} · {{ formatTime(p.createdAt) }}
-          </p>
-        </div>
-        <div class="flex gap-sm shrink-0">
-          <Button
-            :disabled="busyId === p.id"
-            @click="moderate(p.id, 'approve')"
-          >
-            Approuver
-          </Button>
-          <!-- Hand-rolled until this page is rebuilt on the kit (PLAN-80). -->
-          <button
-            type="button"
-            class="rounded-full border border-error text-error px-lg py-sm text-sm font-medium hover:bg-system-error-container disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-error"
-            :disabled="busyId === p.id"
-            @click="moderate(p.id, 'reject')"
-          >
-            Rejeter
-          </button>
-        </div>
-      </li>
-    </ul>
+    <Tabs v-if="data" v-model="tab" :tabs="tabs" label="Propositions">
+      <template #tab="{ tab: item }">
+        {{ item.label }}
+        <StatusPill v-if="item.value === 'pending' && pending.length" tone="watch">
+          <span class="num">{{ pending.length }}</span>
+        </StatusPill>
+      </template>
 
-    <p v-else class="text-system-on-surface-variant text-sm">
-      Aucune proposition en attente.
-    </p>
+      <template #panel-pending>
+        <div class="flex flex-col gap-md">
+          <p class="text-system-on-surface-variant num">
+            Actualisation automatique · dernière à {{ updatedAt }}
+          </p>
+
+          <DataTable v-if="pending.length" caption="Propositions en attente" :columns="pendingColumns" :rows="pending" row-key="id">
+            <template #cell-pattern="{ row }">
+              <div>
+                <span class="font-mono text-title-md">{{ formatPattern(row.pattern) }}</span>
+                <StatusPill v-if="isBroadPattern(row.pattern, row.fullNumber)" tone="watch" class="ml-sm">
+                  <NmccIcon name="error" :size="16" />
+                  Préfixe large
+                </StatusPill>
+                <span class="block text-system-on-surface-variant">{{ describePattern(row.pattern, row.fullNumber) }}</span>
+              </div>
+            </template>
+            <template #cell-proposer="{ row }">
+              <div class="break-all">
+                {{ row.proposedByEmail ?? 'Compte supprimé' }}
+                <span class="block text-system-on-surface-variant">{{ otherProposers(row.proposerCount) }}</span>
+              </div>
+            </template>
+            <template #cell-calls="{ row }">
+              <span class="num">{{ formatCallCount(row.matchingCalls30d, row.matchingCallsExact) }}</span>
+            </template>
+            <template #cell-received="{ row }">
+              <span class="num">{{ formatReceived(row.createdAt) }}</span>
+            </template>
+            <template #cell-actions="{ row }">
+              <div class="flex flex-wrap justify-end gap-sm">
+                <Button variant="tonal" size="sm" :disabled="busyId !== null" @click="askApproval(row)">
+                  Approuver<span class="sr-only"> {{ formatPattern(row.pattern) }}</span>
+                </Button>
+                <Button variant="outlined" size="sm" :busy="busyId === row.id" @click="decide(row, 'reject')">
+                  Rejeter<span class="sr-only"> {{ formatPattern(row.pattern) }}</span>
+                </Button>
+              </div>
+            </template>
+          </DataTable>
+
+          <EmptyState v-else title="Aucune proposition en attente">
+            <template #illustration>
+              <NmccIllustration name="repos" />
+            </template>
+            Les propositions des membres apparaîtront ici.
+            <template #action>
+              <Button variant="tonal" to="/shared-list">
+                Voir la liste partagée
+              </Button>
+            </template>
+          </EmptyState>
+        </div>
+      </template>
+
+      <template #panel-done>
+        <DataTable v-if="decided.length" caption="Propositions traitées" :columns="decidedColumns" :rows="decided" row-key="id">
+          <template #cell-pattern="{ row }">
+            <div>
+              <span class="font-mono text-title-md">{{ formatPattern(row.pattern) }}</span>
+              <span class="block text-system-on-surface-variant">{{ describePattern(row.pattern, row.fullNumber) }}</span>
+            </div>
+          </template>
+          <template #cell-decision="{ row }">
+            <StatusPill :tone="row.status === 'approved' ? 'info' : 'neutral'">
+              {{ row.status === 'approved' ? 'Approuvée' : 'Rejetée' }}
+            </StatusPill>
+          </template>
+          <template #cell-by="{ row }">
+            <span class="break-all">{{ row.reviewedByEmail ?? 'Compte supprimé' }}</span>
+          </template>
+          <template #cell-on="{ row }">
+            <span class="num">{{ row.reviewedAt ? formatDay(row.reviewedAt) : '—' }}</span>
+          </template>
+          <template #cell-actions="{ row }">
+            <Button v-if="row.status === 'approved' && row.listed" variant="text" size="sm" to="/shared-list">
+              Voir dans la liste partagée
+            </Button>
+          </template>
+        </DataTable>
+        <EmptyState v-else title="Aucune proposition traitée" />
+      </template>
+    </Tabs>
+
+    <Dialog
+      v-model:open="dialogOpen"
+      :title="`Bloquer ${formatPattern(candidate?.pattern ?? '')} pour tous les membres ?`"
+      confirm-label="Approuver et bloquer"
+      :busy="busyId !== null"
+      @confirm="candidate && decide(candidate, 'approve')"
+    >
+      <p>{{ reach }} : rejet silencieux sur le téléphone {{ members }}, dès leur prochaine synchronisation.</p>
+      <Banner v-if="broad" tone="watch" class="mt-md">
+        <strong>Préfixe très large.</strong> {{ coverage }} Un préfixe plus long vise mieux.
+      </Banner>
+      <p class="mt-md">
+        Vous pourrez retirer ce motif depuis la Liste partagée.
+      </p>
+    </Dialog>
   </div>
 </template>

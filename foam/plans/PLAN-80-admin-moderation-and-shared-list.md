@@ -1,6 +1,6 @@
 # PLAN-80 — Admin: moderation with evidence, shared list page
 
-- **Status**: draft
+- **Status**: implemented, in review (2026-12-23)
 - **PRD**: [[../prd/PRD-79-admin-console|PRD-79]]
 - **GitHub**: [#80](https://github.com/chatondearu/nomorecallcenter/issues/80)
 - **Date**: 2026-12-22
@@ -45,13 +45,21 @@ Reference: `design/prototypes/admin/03-moderation.html`, `06-shared-list.html`.
 
 ## Tasks
 
-- [ ] `GET /api/proposals` evidence fields
-- [ ] `reopen` endpoint and `deactivateSharedEntry` helper
-- [ ] List-entries read and delete endpoints
-- [ ] Moderation page: tabs, table, approve dialog, reject, undo toast, polling, empty state
-- [ ] Shared list page and nav item
-- [ ] Acceptance scripts: approve → reopen → entry inactive and revision bumped; remove → tombstone in `lists/sync?since=`
-- [ ] `doc/api.md`
+- [x] `GET /api/proposals` evidence fields
+- [x] `reopen` endpoint and `deactivateSharedEntry` helper
+- [x] List-entries read and delete endpoints
+- [x] Moderation page: tabs, table, approve dialog, reject, undo toast, polling, empty state
+- [x] Shared list page and nav item
+- [x] Acceptance scripts: approve → reopen → entry inactive and revision bumped; remove → tombstone in `lists/sync?since=`
+- [x] `doc/api.md`
+
+## Implementation notes
+
+- Android honours tombstones: `LocalRuleStore.applyListSync` removes an inactive entry by id when `since > 0`.
+- Call counts use the event prefix, and `number_hash` for a full number (PRD-79 open question 1).
+- Phones match every shared entry as a prefix, so a short "exact" pattern is shown as a prefix.
+- A removal leaves the proposal `approved`; `list_entries.created_at` is reset on reactivation so that older approvals no longer hold the entry.
+- Not run by the worker: `admin:acceptance` (ports held), `smoke`, `ui:parity`, design captures, keyboard check.
 
 ## Risks & mitigations
 

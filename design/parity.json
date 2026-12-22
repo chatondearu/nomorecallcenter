@@ -13,6 +13,18 @@
     "state": "fresh"
   },
   {
+    "surface": "admin",
+    "route": "/proposals",
+    "prototype": "admin/03-moderation.html",
+    "state": "queue"
+  },
+  {
+    "surface": "admin",
+    "route": "/shared-list",
+    "prototype": "admin/06-shared-list.html",
+    "state": "entries"
+  },
+  {
     "surface": "android",
     "screen": "onboarding",
     "prototype": "android/01-onboarding.html",

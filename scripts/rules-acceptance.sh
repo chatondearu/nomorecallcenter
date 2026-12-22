@@ -232,6 +232,71 @@ if (!hit) {
 console.log("[rules] shared list has pattern=" + hit.pattern + " source=" + hit.source);
 ' "$SYNC_AFTER" "$PATTERN"
 
+echo "[rules] two members on one pattern → proposerCount 2 → approve → reopen"
+UNDO_PATTERN="0199001234"
+UNDO_BODY="{\"pattern\":\"${UNDO_PATTERN}\",\"matchType\":\"exact\"}"
+UNDO_JSON="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" \
+  -H 'content-type: application/json' -X POST "${BASE_URL}/api/proposals" -d "$UNDO_BODY")"
+curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" \
+  -H 'content-type: application/json' -X POST "${BASE_URL}/api/proposals" -d "$UNDO_BODY" >/dev/null
+UNDO_ID="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).proposal.id)' "$UNDO_JSON")"
+
+QUEUE_JSON="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/proposals?status=pending")"
+node -e '
+const p = JSON.parse(process.argv[1]).proposals.find((p) => p.id === process.argv[2]);
+if (p?.proposerCount !== 2 || !p.proposedByEmail || p.fullNumber !== true) {
+  console.error("missing evidence", p); process.exit(2);
+}
+' "$QUEUE_JSON" "$UNDO_ID"
+
+APPROVE2_JSON="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" -X POST "${BASE_URL}/api/proposals/${UNDO_ID}/approve")"
+REOPEN_JSON="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" -X POST "${BASE_URL}/api/proposals/${UNDO_ID}/reopen")"
+SINCE="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).listRevision))' "$APPROVE2_JSON")"
+DELTA_JSON="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" "${BASE_URL}/api/lists/sync?since=${SINCE}")"
+node -e '
+const reopen = JSON.parse(process.argv[1]);
+const delta = JSON.parse(process.argv[2]);
+const since = Number(process.argv[3]);
+const hit = delta.entries.find((e) => e.pattern === process.argv[4]);
+if (reopen.proposal?.status !== "pending" || !(reopen.listRevision > since) || hit?.active !== false) {
+  console.error("undo did not tombstone the entry", reopen, delta); process.exit(2);
+}
+console.log("[rules] reopen OK revision=" + reopen.listRevision);
+' "$REOPEN_JSON" "$DELTA_JSON" "$SINCE" "$UNDO_PATTERN"
+
+HTTP_REOPEN_AGAIN="$(curl -sS -o /dev/null -w '%{http_code}' -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" \
+  -X POST "${BASE_URL}/api/proposals/${UNDO_ID}/reopen" || true)"
+[[ "$HTTP_REOPEN_AGAIN" == "409" ]] || { echo "[rules] expected 409, got ${HTTP_REOPEN_AGAIN}"; exit 1; }
+
+echo "[rules] a second approval keeps the entry; a removed one no longer counts"
+SIBLING_ID="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/proposals?status=pending" | node -e '
+const j = JSON.parse(require("fs").readFileSync(0, "utf8"));
+process.stdout.write(j.proposals.find((p) => p.pattern === process.argv[1] && p.id !== process.argv[2]).id);
+' "$UNDO_PATTERN" "$UNDO_ID")"
+
+# $1 proposal id, $2 approve|reopen → the list revision, "null" when the list did not change
+decide() {
+  curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" -X POST "${BASE_URL}/api/proposals/$1/$2" \
+    | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).listRevision))'
+}
+
+decide "$UNDO_ID" approve >/dev/null
+decide "$SIBLING_ID" approve >/dev/null
+KEPT="$(decide "$UNDO_ID" reopen)"
+[[ "$KEPT" == "null" ]] || { echo "[rules] entry removed while another approval holds it (${KEPT})"; exit 1; }
+
+ENTRY_ID="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/admin/list-entries" | node -e '
+const j = JSON.parse(require("fs").readFileSync(0, "utf8"));
+process.stdout.write(j.entries.find((e) => e.pattern === process.argv[1]).id);
+' "$UNDO_PATTERN")"
+curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" -X DELETE "${BASE_URL}/api/admin/list-entries/${ENTRY_ID}" >/dev/null
+
+# The sibling stays `approved` after the removal: it must not keep the next approval alive.
+decide "$UNDO_ID" approve >/dev/null
+REMOVED="$(decide "$UNDO_ID" reopen)"
+[[ "$REMOVED" != "null" ]] || { echo "[rules] an approval older than the removal kept the entry"; exit 1; }
+echo "[rules] shared pattern undo OK"
+
 echo "[rules] make-permanent + delete smoke"
 PERM_JSON="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" \
   -X POST "${BASE_URL}/api/rules/${RULE_ID}/make-permanent")"
