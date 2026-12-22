@@ -27,3 +27,5 @@ Blocked by: #69, #71, #84 (the issue body still lists #69 and #71 only; #84 was 
 - [ ] Settings in four sections with whole-row switches; À propos; notification tap opens the call
 - [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
 - [ ] `pnpm ui:parity` passes with the screens of this slice registered
+- [ ] CI captures the registered Android screens (PLAN-75 task "CI captures", from the PR #93 review)
+- [ ] Selected TTL chip uses `secondaryContainer` (PLAN-75 task "`TtlChipRow` selected chip", from the PR #93 review)

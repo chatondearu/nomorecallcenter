@@ -62,6 +62,8 @@ Reference: `design/prototypes/android/01-onboarding.html`, `02-home.html`, `03-j
 - [ ] Notification content intent
 - [ ] Glossary and raw-value pass on these screens (X-03, X-04)
 - [ ] `design/android-routes.json`; captures if an emulator is available
+- [ ] CI captures (PR #93 review): with the first Android screen registered in `design/parity.json`, add a JDK 17 + gradle capture step to the `captures` job of `.github/workflows/ui-parity.yml`. Today neither that job nor `pnpm ui:parity:captures` produces Android product shots, so the sheets would say "no product capture" and stay green, missing [[../prd/PRD-84-ui-parity-check|PRD-84]] goal 3
+- [ ] `TtlChipRow` selected chip (PR #93 review): use `secondaryContainer` / `onSecondaryContainer` (`chip.selected` in `design/tokens/component-roles.json`) instead of `primary` / `onPrimary`. The parity gate cannot see this override ([[../decisions/ADR-013-ui-parity-gate|ADR-013]], Limits)
 
 ## Risks & mitigations
 
