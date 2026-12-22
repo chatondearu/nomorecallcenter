@@ -3,6 +3,7 @@ package fr.chatondearu.nmcc.sync
 import fr.chatondearu.nmcc.matcher.expandCountryPrefixPatterns
 import fr.chatondearu.nmcc.store.LocalRuleStore
 import fr.chatondearu.nmcc.network.ApiClient
+import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.prefs.AppPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,6 +67,25 @@ class SyncCoordinator(
                 store.removePersonalRule(ruleId)
             }
         }
+    }
+
+    /**
+     * Undo of a delete. The switched-off ones are switched off after the last creation: each
+     * creation syncs, and the server marks every unexpired rule active.
+     */
+    suspend fun restorePersonalRules(rules: List<SyncRule>, switchedOff: List<SyncRule>): Result<Unit> {
+        val off = mutableListOf<String>()
+        val results = rules.map { rule ->
+            createPersonalRule(
+                pattern = rule.pattern,
+                matchType = rule.matchType.name.lowercase(),
+                ttlPreset = rule.ttlPreset,
+                countryCallingCode = null,
+                effect = rule.effect.name.lowercase(),
+            ).onSuccess { if (rule in switchedOff) off += it }
+        }
+        off.forEach { store.setPersonalRuleActive(it, false) }
+        return runCatching { results.forEach { it.getOrThrow() } }
     }
 
     suspend fun renewRule(ruleId: String): Result<Unit> = changeLifetime(ruleId, permanent = false)

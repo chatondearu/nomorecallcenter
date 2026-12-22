@@ -194,14 +194,15 @@ class ApiClient(
         }
     }
 
-    /** No body: the server restarts the preset the rule already has. */
-    fun renewRule(baseUrl: String, ruleId: String) = postEmpty("$baseUrl/api/rules/$ruleId/renew")
+    /** No preset sent: the server restarts the one the rule already has. */
+    fun renewRule(baseUrl: String, ruleId: String) = postNoFields("$baseUrl/api/rules/$ruleId/renew")
 
     fun makeRulePermanent(baseUrl: String, ruleId: String) =
-        postEmpty("$baseUrl/api/rules/$ruleId/make-permanent")
+        postNoFields("$baseUrl/api/rules/$ruleId/make-permanent")
 
-    private fun postEmpty(url: String) {
-        val req = Request.Builder().url(url).post("".toRequestBody(jsonMedia)).build()
+    /** `{}`, not an empty body: the server reads an empty one as `undefined` and answers 500. */
+    private fun postNoFields(url: String) {
+        val req = Request.Builder().url(url).post("{}".toRequestBody(jsonMedia)).build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) {
                 throw ApiException(resp.code, resp.body?.string().orEmpty())
