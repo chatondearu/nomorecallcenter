@@ -43,6 +43,6 @@ export default defineEventHandler(async (event) => {
       expiresAt: invite.expiresAt,
     },
     token,
-    url: `${baseUrl}/api/auth/sign-up/email?invite=${encodeURIComponent(token)}`,
+    url: `${baseUrl}/rejoindre?invitation=${encodeURIComponent(token)}`,
   }
 })

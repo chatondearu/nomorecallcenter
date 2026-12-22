@@ -5,6 +5,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# Ports and URLs from .env, as compose and dev-design.sh read them.
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+
 API_PORT="${API_PORT:-3000}"
 POSTGRES_PORT="${POSTGRES_PORT:-5432}"
 DATABASE_URL="${DATABASE_URL:-postgresql://nmcc:nmcc@localhost:${POSTGRES_PORT}/nmcc}"
@@ -71,7 +79,62 @@ INVITE_JSON="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
 INVITE_TOKEN="$(node -e 'const j=JSON.parse(process.argv[1]); if (!j.token) process.exit(2); process.stdout.write(j.token)' "$INVITE_JSON")"
 
 COOKIE_USER="$(mktemp)"
-trap 'rm -f "$COOKIE_JAR" "$COOKIE_USER"' EXIT
+BODY="$(mktemp)"
+HEADERS="$(mktemp)"
+trap 'rm -f "$COOKIE_JAR" "$COOKIE_USER" "$BODY" "$HEADERS"' EXIT
+
+echo "[auth] invite url opens the join page"
+echo "$INVITE_JSON" | grep -qF "/rejoindre?invitation=${INVITE_TOKEN}\""
+
+# expect_read <token> <status>
+expect_read() {
+  local status
+  status="$(curl -sS -o "$BODY" -w '%{http_code}' "${BASE_URL}/api/invites/by-token/$1")"
+  [[ "$status" == "$2" ]] || { echo "[auth] read invite: expected HTTP $2, got ${status}"; cat "$BODY"; exit 1; }
+}
+
+# expect_refusal <status> <body fragment> <json body>: what `/rejoindre` maps to French messages
+# (app/utils/signup-errors.ts). The hooks of server/lib/auth.ts send a message and no code.
+expect_refusal() {
+  local status
+  status="$(curl -sS -o "$BODY" -w '%{http_code}' -H 'content-type: application/json' \
+    -X POST "${BASE_URL}/api/auth/sign-up/email" -d "$3")"
+  if [[ "$status" != "$1" ]] || ! grep -qF "$2" "$BODY"; then
+    echo "[auth] expected HTTP $1 $2, got HTTP ${status}"
+    cat "$BODY"
+    exit 1
+  fi
+}
+
+echo "[auth] read the invite without a session"
+expect_read "$INVITE_TOKEN" 200
+grep -qF "\"email\":\"${USER_EMAIL}\"" "$BODY"
+grep -q '"expiresAt":"' "$BODY"
+expect_read "unknown-token" 404
+
+# expect_page <path> <text of the server-rendered page>
+expect_page() {
+  curl -fsS -D "$HEADERS" -o "$BODY" "${BASE_URL}$1"
+  grep -qF "$2" "$BODY" || { echo "[auth] $1: missing '$2'"; exit 1; }
+}
+
+echo "[auth] join page: form, invalid state, headers"
+expect_page "/rejoindre?invitation=${INVITE_TOKEN}" 'Rejoindre cette instance'
+grep -qF "$USER_EMAIL" "$BODY"
+grep -qi '^referrer-policy: no-referrer' "$HEADERS"
+grep -qi '^x-robots-tag: noindex' "$HEADERS"
+expect_page "/rejoindre?invitation=unknown-token" 'plus valable'
+expect_page "/rejoindre" 'plus valable'
+
+echo "[auth] refusals on a valid invite"
+expect_refusal 403 '"message":"Invite email does not match registration email"' \
+  "{\"name\":\"X\",\"email\":\"other@example.com\",\"password\":\"OtherPass123!\",\"inviteToken\":\"${INVITE_TOKEN}\"}"
+expect_refusal 400 '"code":"PASSWORD_TOO_SHORT"' \
+  "{\"name\":\"X\",\"email\":\"${USER_EMAIL}\",\"password\":\"short\",\"inviteToken\":\"${INVITE_TOKEN}\"}"
+OPEN_INVITE_JSON="$(curl -fsS -b "$COOKIE_JAR" -H 'content-type: application/json' -X POST "${BASE_URL}/api/invites" -d '{}')"
+OPEN_TOKEN="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).token)' "$OPEN_INVITE_JSON")"
+expect_refusal 422 '"code":"USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"' \
+  "{\"name\":\"X\",\"email\":\"${ADMIN_EMAIL}\",\"password\":\"OtherPass123!\",\"inviteToken\":\"${OPEN_TOKEN}\"}"
 
 echo "[auth] register invited user"
 SIGNUP_USER="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" \
@@ -82,6 +145,12 @@ echo "$SIGNUP_USER" | grep -q "$USER_EMAIL"
 
 ME_USER="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" "${BASE_URL}/api/me")"
 echo "$ME_USER" | grep -q '"role":"user"'
+
+echo "[auth] a used invite reads as gone"
+expect_read "$INVITE_TOKEN" 404
+
+expect_refusal 403 '"message":"Invite not found, used, or expired"' \
+  "{\"name\":\"X\",\"email\":\"late@example.com\",\"password\":\"LatePass123!\",\"inviteToken\":\"${INVITE_TOKEN}\"}"
 
 echo "[auth] reject reused invite"
 HTTP_REUSE="$(curl -sS -o /tmp/nmcc-reuse-invite.json -w '%{http_code}' \

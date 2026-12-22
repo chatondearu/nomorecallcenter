@@ -11,7 +11,8 @@ Base URL defaults to `http://localhost:3000`. Session cookies come from Better A
 - `POST /api/auth/sign-up/email` — first user becomes admin; later signups need `inviteToken`.
 - `POST /api/auth/sign-in/email` — email/password session cookie.
 - `GET /api/me` — authenticated; returns `{ user: { id, email, name, role } }`.
-- `POST /api/invites` — admin only; create invite `{ email? }` → `{ token, ... }`.
+- `POST /api/invites` — admin only; create invite `{ email?, expiresInDays? }` → `{ invite, token, url }`. `url` is `<BETTER_AUTH_URL>/rejoindre?invitation=<token>`, the page where the invited person creates the account.
+- `GET /api/invites/by-token/:token` — public (the token is the right to read). Valid invite → `{ email, expiresAt }`, `email` being `null` when the invite is not bound. Unknown, used and expired tokens all answer the same `404`.
 
 ## Lists sync
 

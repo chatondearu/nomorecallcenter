@@ -1,6 +1,6 @@
 # PLAN-73 — Invitation redemption page and flow (X-01)
 
-- **Status**: draft
+- **Status**: implemented, browser check not run
 - **PRD**: [[../prd/PRD-73-public-site-and-invitation|PRD-73]]
 - **GitHub**: [#73](https://github.com/chatondearu/nomorecallcenter/issues/73)
 - **Date**: 2026-12-22
@@ -49,12 +49,12 @@ Do not violate accepted ADRs without superseding them.
 
 ## Tasks
 
-- [ ] `pages/` host; landing moved unchanged
-- [ ] Read endpoint with its single refusal
-- [ ] `url` fix in `POST /api/invites`
-- [ ] `/rejoindre`: three states, French error mapping, no-referrer, noindex; keep the three account fields in one block of the template: #86 moves them to a shared component for the first-run setup page (PRD-85)
-- [ ] `auth-acceptance.sh` extended
-- [ ] `doc/api.md`: read endpoint, `url`
+- [x] `pages/` host; landing moved unchanged
+- [x] Read endpoint with its single refusal
+- [x] `url` fix in `POST /api/invites`
+- [x] `/rejoindre`: three states, French error mapping, no-referrer, noindex; keep the three account fields in one block of the template: #86 moves them to a shared component for the first-run setup page (PRD-85)
+- [x] `auth-acceptance.sh` extended
+- [x] `doc/api.md`: read endpoint, `url`
 
 ## Risks & mitigations
 
@@ -67,11 +67,11 @@ Do not violate accepted ADRs without superseding them.
 
 ## Test plan
 
-- [ ] Acceptance script: the five steps above
+- [x] Acceptance script: the five steps above
 - [ ] Manual or Playwright (`pnpm design:capture` with the new route): form, invalid, success at 375 / 768 / 1440, light and dark
-- [ ] Bound invitation with another e-mail typed through the API directly → the page-level message "ne correspond pas à l'invitation"
+- [ ] Bound invitation with another e-mail typed through the API directly → the page-level message "ne correspond pas à l'invitation" (API refusal and message mapping tested; not seen on the page)
 
 ## Verification
 
-- [ ] `pnpm install`, `pnpm smoke`, `pnpm auth:acceptance`, `pnpm test`, `pnpm typecheck`, `pnpm build`
-- [ ] `design/routes.json` gains `/rejoindre`
+- [ ] `pnpm install`, `pnpm smoke`, `pnpm auth:acceptance`, `pnpm test`, `pnpm typecheck`, `pnpm build` (all run except `pnpm smoke`; `auth:acceptance` does the same compose up, health and migrate)
+- [x] `design/routes.json` gains `/rejoindre`
