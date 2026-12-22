@@ -57,9 +57,12 @@ import fr.chatondearu.nmcc.ui.components.formatTime
 import kotlinx.coroutines.launch
 import java.time.Instant
 
-/** Calling code of E.164 digits, as `createPersonalRule` needs it to keep the number intact. */
-fun callingCodeOf(digits: String): String =
-    listOf("33", "32", "41", "352").firstOrNull { digits.startsWith(it) } ?: digits.take(1)
+/**
+ * Calling code of E.164 digits for the rule form. Null for a country the form does not list:
+ * guessing it would rewrite the number.
+ */
+fun callingCodeOf(digits: String): String? =
+    listOf("33", "32", "41", "352").firstOrNull { digits.startsWith(it) }
 
 /** The journal (AND-04, AND-16): where a member corrects a decision. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,15 +95,15 @@ fun JournalScreen(
     fun blockForGood(number: String) {
         openKey = null
         scope.launch {
-            val before = app.store.loadSyncRules().map { it.id }.toSet()
             val result = app.sync.createPersonalRule(
                 pattern = number,
                 matchType = "exact",
                 ttlPreset = "permanent",
-                countryCallingCode = callingCodeOf(number),
+                // The journal holds full international numbers: no country expansion.
+                countryCallingCode = null,
                 effect = "block",
             )
-            val created = app.store.loadSyncRules().map { it.id }.filter { it !in before }
+            val created = result.getOrDefault(emptyList())
             when {
                 result.isFailure -> snackbars.show(result.exceptionOrNull()?.message ?: "Échec du blocage")
                 created.isEmpty() -> snackbars.show("Une règle bloque déjà ce numéro", "Voir") { onOpenRules() }

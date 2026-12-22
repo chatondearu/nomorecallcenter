@@ -65,7 +65,10 @@ fun RulesScreen(prefillNumber: String? = null, prefillEffect: String? = null) {
     var tab by remember { mutableStateOf(RulesTab.PERSONAL) }
     var personalRules by remember { mutableStateOf<List<SyncRule>>(emptyList()) }
     var defaultEntries by remember { mutableStateOf<List<SyncListEntry>>(emptyList()) }
-    var countryCode by remember { mutableStateOf(prefillNumber?.let(::callingCodeOf) ?: "33") }
+    // Null: a prefilled international number, saved as is.
+    var countryCode by remember {
+        mutableStateOf(if (prefillNumber == null) "33" else callingCodeOf(prefillNumber))
+    }
     var countryExpanded by remember { mutableStateOf(false) }
     var pattern by remember { mutableStateOf(prefillNumber.orEmpty()) }
     var matchType by remember { mutableStateOf(if (prefillNumber == null) "prefix" else "exact") }
@@ -76,9 +79,14 @@ fun RulesScreen(prefillNumber: String? = null, prefillEffect: String? = null) {
 
     // A number prefilled from the journal can come from a country the menu does not list.
     val selectedCountry = countryOptions.firstOrNull { it.callingCode == countryCode }
-        ?: CountryOption(countryCode, "Autre pays")
+        ?: CountryOption("", "Numéro international")
     val preview = remember(countryCode, pattern) {
-        runCatching { expandCountryPrefixPatterns(countryCode, pattern) }.getOrDefault(emptyList())
+        val code = countryCode
+        if (code == null) {
+            listOf(pattern.filter { it.isDigit() }).filter { it.length >= 2 }
+        } else {
+            runCatching { expandCountryPrefixPatterns(code, pattern) }.getOrDefault(emptyList())
+        }
     }
 
     fun reload() {

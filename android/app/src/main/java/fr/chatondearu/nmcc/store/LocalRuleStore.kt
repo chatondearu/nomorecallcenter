@@ -94,7 +94,7 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         matchType: String,
         ttlPreset: String,
         effect: String = "block",
-    ) {
+    ): List<String> {
         require(patterns.isNotEmpty()) { "Aucun motif" }
         val expiresAt = expiresIsoFor(ttlPreset)
         val type = if (matchType.equals("exact", true)) MatchType.EXACT else MatchType.PREFIX
@@ -110,6 +110,7 @@ class LocalRuleStore(private val prefs: AppPrefs) {
             }
             .map { ruleKey(it.pattern, it.matchType, it.effect) }
             .toHashSet()
+        val created = mutableListOf<String>()
         patterns.forEachIndexed { index, pattern ->
             val digits = pattern.filter { it.isDigit() }
             require(digits.length in 2..15) { "Le motif doit contenir 2 à 15 chiffres" }
@@ -125,8 +126,10 @@ class LocalRuleStore(private val prefs: AppPrefs) {
                 effect = ruleEffect,
             )
             existingKeys += key
+            created += "local-${now + index}"
         }
         saveRules(existing)
+        return created
     }
 
     private fun expiresIsoFor(ttlPreset: String): String? {

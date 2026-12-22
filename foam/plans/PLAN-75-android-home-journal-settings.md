@@ -5,6 +5,8 @@
 ## Changes during implementation
 
 - The journal now holds allowed calls too (PRD-75 "Bloquer ce numéro"), with `action` and `source`; device statistics count blocked entries only. The cap stays at 100 entries.
+- The journal moved to its own DataStore in `noBackupFilesDir` (no cloud backup, no device transfer); earlier entries are migrated.
+- A journal number is saved as a rule as is (no country expansion); `createPersonalRule` returns the ids it created, which is all "Annuler" deletes.
 - SMS switch: a `sms_filter` preference (on by default) that `SmsFilterReceiver` reads, since the app cannot revoke its permission.
 - `addLocalRules` no longer treats an off, expired or (for a permanent ask) temporary rule as a duplicate.
 - No "Réessayer" snackbar on home: home only reads local data, there is no refresh that can fail.
