@@ -4,7 +4,10 @@ import android.telecom.Call
 import android.telecom.CallScreeningService
 import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.matcher.ScreenAction
+import fr.chatondearu.nmcc.store.HIDDEN_NUMBER
+import fr.chatondearu.nmcc.store.JournalEntry
 import fr.chatondearu.nmcc.store.OfflineBootstrap
+import fr.chatondearu.nmcc.store.matchSource
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import java.time.Instant
@@ -41,11 +44,25 @@ class NmccCallScreeningService : CallScreeningService() {
                     .put("at", at)
                     .toString(),
             )
-            if (block) {
-                val shown = decision.normalizedNumber ?: "Numéro masqué"
-                app.prefs.appendBlockedJournal(shown, decision.matchedPattern, at)
-                if (app.prefs.getNotifyBlocked()) {
-                    postBlockedCallNotification(this@NmccCallScreeningService, shown, decision.matchedPattern)
+            // Android also sends outgoing calls here: they are not "screened calls".
+            if (callDetails.callDirection != Call.Details.DIRECTION_OUTGOING) {
+                val contactsOnly =
+                    app.prefs.getContactsOnly() && hasContactsPermission(this@NmccCallScreeningService)
+                val entry = JournalEntry(
+                    number = decision.normalizedNumber ?: HIDDEN_NUMBER,
+                    pattern = decision.matchedPattern.orEmpty(),
+                    at = at,
+                    blocked = block,
+                    source = matchSource(decision, app.store.loadAllListEntries(), contactsOnly),
+                )
+                app.prefs.appendJournal(entry)
+                if (block && app.prefs.getNotifyBlocked()) {
+                    postBlockedCallNotification(
+                        this@NmccCallScreeningService,
+                        entry.number,
+                        decision.matchedPattern,
+                        entry.key,
+                    )
                 }
             }
         }

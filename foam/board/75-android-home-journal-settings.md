@@ -1,6 +1,6 @@
 ---
 title: "feat(android): first run, home, journal and settings"
-status: ready
+status: in-review
 priority: P1
 updated: 2026-12-22
 github_issue: 75

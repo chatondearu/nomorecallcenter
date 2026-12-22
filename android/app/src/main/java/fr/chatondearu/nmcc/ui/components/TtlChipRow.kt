@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,10 +24,6 @@ fun ttlChipLabel(preset: String): String =
 
 @Composable
 fun TtlChipRow(selected: String, onSelect: (String) -> Unit) {
-    val colors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = MaterialTheme.colorScheme.primary,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-    )
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -39,7 +33,6 @@ fun TtlChipRow(selected: String, onSelect: (String) -> Unit) {
                 selected = selected == value,
                 onClick = { onSelect(value) },
                 label = { Text(label) },
-                colors = colors,
             )
         }
     }

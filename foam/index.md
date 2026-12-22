@@ -69,7 +69,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-73-invitation-redemption\|PLAN-73]] Invitation redemption page (X-01) | draft |
 | [[plans/PLAN-74-public-landing\|PLAN-74]] Public landing | draft |
 | [[prd/PRD-75-android-screens\|PRD-75]] Android screens | approved |
-| [[plans/PLAN-75-android-home-journal-settings\|PLAN-75]] Android: first run, home, journal, settings | draft |
+| [[plans/PLAN-75-android-home-journal-settings\|PLAN-75]] Android: first run, home, journal, settings | in review |
 | [[plans/PLAN-76-android-rules\|PLAN-76]] Android: rules list and rule form | draft |
 | [[plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | draft |
 | [[prd/PRD-79-admin-console\|PRD-79]] Admin console | approved |

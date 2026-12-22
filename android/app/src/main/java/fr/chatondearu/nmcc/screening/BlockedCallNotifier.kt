@@ -3,9 +3,12 @@ package fr.chatondearu.nmcc.screening
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.compose.ui.graphics.toArgb
+import fr.chatondearu.nmcc.MainActivity
 import fr.chatondearu.nmcc.R
 import fr.chatondearu.nmcc.ui.theme.NmccBrand
 
@@ -16,7 +19,7 @@ private const val CHANNEL_ID = "blocked_calls_silent"
 private const val LEGACY_CHANNEL_ID = "blocked_calls"
 
 /** One local notification after a silent reject. No-op when the pref is off (caller decides). */
-fun postBlockedCallNotification(context: Context, number: String, pattern: String?) {
+fun postBlockedCallNotification(context: Context, number: String, pattern: String?, eventKey: String) {
     val nm = context.getSystemService(NotificationManager::class.java) ?: return
     if (Build.VERSION.SDK_INT >= 33) {
         val granted = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
@@ -33,7 +36,17 @@ fun postBlockedCallNotification(context: Context, number: String, pattern: Strin
         nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Appels bloqués", importance))
     }
     val detail = if (pattern.isNullOrBlank()) number else "$number · $pattern"
+    // Tapping opens this call in the journal (AND-17).
+    val open = PendingIntent.getActivity(
+        context,
+        number.hashCode(),
+        Intent(context, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_EVENT_KEY, eventKey)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
     val notification = Notification.Builder(context, CHANNEL_ID)
+        .setContentIntent(open)
         .setSmallIcon(R.drawable.ic_stat_nmcc)
         .setColor(NmccBrand.pine.toArgb())
         .setContentTitle("Appel bloqué")

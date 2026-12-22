@@ -5,7 +5,10 @@
   "outDir": "design/shots-android",
   "settleMs": 2500,
   "routes": [
+    { "id": "onboarding", "route": "onboarding" },
     { "id": "home", "route": "home" },
+    { "id": "journal", "route": "journal" },
+    { "id": "about", "route": "about" },
     { "id": "rules", "route": "rules" },
     { "id": "stats", "route": "stats" },
     { "id": "settings", "route": "settings" },

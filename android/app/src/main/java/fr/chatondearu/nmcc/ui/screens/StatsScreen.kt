@@ -32,36 +32,28 @@ import androidx.compose.ui.unit.dp
 import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.network.PrefixCount
 import fr.chatondearu.nmcc.network.StatsBundle
-import fr.chatondearu.nmcc.ui.components.ActivityRow
-import fr.chatondearu.nmcc.ui.components.formatActivityTime
+import fr.chatondearu.nmcc.store.JournalEntry
+import fr.chatondearu.nmcc.store.parseJournal
+import fr.chatondearu.nmcc.ui.components.JournalRow
+import fr.chatondearu.nmcc.ui.components.formatRelative
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-private data class JournalHit(val number: String, val pattern: String, val at: Instant)
+private data class JournalHit(val entry: JournalEntry, val at: Instant) {
+    val pattern get() = entry.pattern
+}
 
 private val dayLabels = listOf("Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim")
 
-private fun parseJournal(raw: String): List<JournalHit> {
-    val arr = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
-    return buildList {
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val at = runCatching { Instant.parse(o.optString("at")) }.getOrNull() ?: continue
-            add(
-                JournalHit(
-                    number = o.optString("number").ifBlank { "Numéro masqué" },
-                    pattern = o.optString("pattern"),
-                    at = at,
-                ),
-            )
-        }
+/** The device figures count blocked calls only; the journal also holds allowed ones. */
+private fun blockedHits(raw: String): List<JournalHit> =
+    parseJournal(raw).filter { it.blocked }.mapNotNull { entry ->
+        runCatching { JournalHit(entry, Instant.parse(entry.at)) }.getOrNull()
     }
-}
 
 private fun inLastDays(at: Instant, days: Long, now: Instant): Boolean =
     !at.isBefore(now.minus(days, ChronoUnit.DAYS))
@@ -102,7 +94,7 @@ private fun BigNumber(value: Int, label: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-fun StatsScreen() {
+fun StatsScreen(onOpenCall: (key: String) -> Unit) {
     val app = NmccApp.instance
     var scope by remember { mutableStateOf("local") }
     var stats by remember { mutableStateOf<StatsBundle?>(null) }
@@ -115,7 +107,7 @@ fun StatsScreen() {
     LaunchedEffect(scope) {
         error = null
         stats = null
-        journal = withContext(Dispatchers.IO) { parseJournal(app.prefs.getBlockedJournalJson()) }
+        journal = withContext(Dispatchers.IO) { blockedHits(app.prefs.getBlockedJournalJson()) }
         if (scope == "local") return@LaunchedEffect
         runCatching {
             withContext(Dispatchers.IO) {
@@ -143,7 +135,6 @@ fun StatsScreen() {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Statistiques", style = MaterialTheme.typography.headlineSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = scope == "local", onClick = { scope = "local" }, label = { Text("Cet appareil") })
             FilterChip(selected = scope == "personal", onClick = { scope = "personal" }, label = { Text("Personnel") })
@@ -228,13 +219,7 @@ fun StatsScreen() {
             Text("Aucun appel bloqué enregistré sur cet appareil.", style = MaterialTheme.typography.bodySmall)
         } else {
             journal.sortedByDescending { it.at }.take(20).forEach { hit ->
-                ActivityRow(
-                    number = hit.number,
-                    reason = hit.pattern.ifBlank { "Rejet silencieux" },
-                    time = formatActivityTime(hit.at.toString()),
-                    status = "Rejeté",
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                JournalRow(hit.entry, formatRelative(hit.entry.at), onClick = { onOpenCall(hit.entry.key) })
             }
         }
     }

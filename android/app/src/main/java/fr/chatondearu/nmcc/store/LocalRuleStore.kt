@@ -100,8 +100,16 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         val type = if (matchType.equals("exact", true)) MatchType.EXACT else MatchType.PREFIX
         val ruleEffect = if (effect.equals("allow", true)) RuleEffect.ALLOW else RuleEffect.BLOCK
         val existing = loadSyncRules().toMutableList()
-        val existingKeys = existing.map { ruleKey(it.pattern, it.matchType, it.effect) }.toHashSet()
         val now = System.currentTimeMillis()
+        // Only a rule that still does the job makes the new one a duplicate: one that is off,
+        // expired, or temporary when a permanent one is asked, does not.
+        val existingKeys = existing
+            .filter { rule ->
+                val until = rule.expiresAt?.let { parseIso(it) }
+                rule.active && (until == null || (expiresAt != null && until > now))
+            }
+            .map { ruleKey(it.pattern, it.matchType, it.effect) }
+            .toHashSet()
         patterns.forEachIndexed { index, pattern ->
             val digits = pattern.filter { it.isDigit() }
             require(digits.length in 2..15) { "Le motif doit contenir 2 à 15 chiffres" }
