@@ -57,6 +57,10 @@
   --um3-on-status-watch: #ffffff;
   --um3-status-watch-container: #ffdf9c;
   --um3-on-status-watch-container: #251a00;
+  --um3-accent: #576400;
+  --um3-on-accent: #ffffff;
+  --um3-accent-container: #daec7a;
+  --um3-on-accent-container: #191e00;
 
   /* Type: MD3 roles as font shorthands (weight size/line-height family). */
   --font-sans: "Roboto Flex", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -97,6 +101,13 @@
   --state-hover: 8%;
   --state-pressed: 12%;
   --motion-fast: 150ms;
+
+  /* Brand layer: design/prototypes/brand/brand.html. Fixed colours do not follow the theme. */
+  --brand-pine: #1a6352;
+  --brand-tilleul: #daec7a;
+  --brand-paper: #ffffff;
+  --brand-weight: 640;
+  --motion-calm: 320ms cubic-bezier(0.2, 0, 0, 1);
 
   /* Web expression, "calm console" (report 3.4, point 4). Default density = admin. */
   --body: var(--type-body-md);
@@ -177,6 +188,10 @@
     --um3-on-status-watch: #3f2e00;
     --um3-status-watch-container: #5b4300;
     --um3-on-status-watch-container: #ffdf9c;
+    --um3-accent: #becf61;
+    --um3-on-accent: #2c3400;
+    --um3-accent-container: #414c00;
+    --um3-on-accent-container: #daec7a;
   }
 }
 
@@ -232,4 +247,8 @@
   --um3-on-status-watch: #3f2e00;
   --um3-status-watch-container: #5b4300;
   --um3-on-status-watch-container: #ffdf9c;
+  --um3-accent: #becf61;
+  --um3-on-accent: #2c3400;
+  --um3-accent-container: #414c00;
+  --um3-on-accent-container: #daec7a;
 }

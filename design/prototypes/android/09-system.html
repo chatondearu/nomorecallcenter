@@ -21,12 +21,14 @@
     .sys-app { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); min-width: 0; font: var(--type-label-md); }
     .sys-app > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sys-app__placeholder { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--um3-surface-container-lowest); }
-    /* The launcher icon: flat `primary` background layer, shield glyph as foreground layer. */
-    .launcher-icon { flex: none; display: grid; place-items: center; width: var(--size, 56px); height: var(--size, 56px); border-radius: var(--mask, var(--radius-full)); background: var(--um3-primary); color: var(--um3-on-primary); }
-    .launcher-icon .icon { width: 50%; height: 50%; }
+    /* The launcher icon: flat pine background layer, the brand mark as foreground layer.
+       A launcher shows the centre 72 dp of the 108 dp layers: the mark fills 86 % of the mask. */
+    .launcher-icon { flex: none; display: grid; place-items: center; width: var(--size, 56px); height: var(--size, 56px); border-radius: var(--mask, var(--radius-full)); background: var(--brand-pine); color: var(--brand-paper); overflow: hidden; }
+    .launcher-icon svg { width: 86%; height: 86%; }
+    .launcher-icon--layer svg { width: 57.4%; height: 57.4%; }
     .launcher-icon--themed { background: var(--um3-primary-container); color: var(--um3-on-primary-container); }
     .launcher-icon--layer { position: relative; border-radius: 0; }
-    .launcher-icon--layer::after { content: ""; position: absolute; inset: 0; margin: auto; width: 61%; height: 61%; border: 1px dashed var(--um3-on-primary); border-radius: var(--radius-full); }
+    .launcher-icon--layer::after { content: ""; position: absolute; inset: 0; margin: auto; width: 61%; height: 61%; border: 1px dashed var(--brand-paper); border-radius: var(--radius-full); }
     ul.spec { max-width: 412px; padding-left: 1.25rem; list-style: disc; color: var(--um3-on-surface-variant); }
   </style>
 </head>
@@ -36,16 +38,18 @@
     foam/design-audit/REPORT.md, part 4, step 1.
     AND-17  The channel is IMPORTANCE_LOW: no sound, no vibration, listed under
             "Silencieuses", as the setting promises ("L'appel reste rejeté en silence").
-            Small icon = the app's shield, not the system alert triangle. Tapping opens the
+            Small icon = the app's mark, not the system alert triangle. Tapping opens the
             call in the journal (03-journal). The text names the rule in words, not a raw pattern.
     Taste note of the report (not rated): the launcher glyph read as a clock and was a plain
-    vector. Here: an adaptive icon, shield foreground inside the 66 dp safe zone, flat
-    `primary` background, plus the monochrome layer for themed icons (Android 13+).
+    vector. Here: an adaptive icon, the brand mark (../brand/brand.html) as foreground inside
+    the 66 dp safe zone, flat pine background, plus the monochrome layer for themed icons
+    (Android 13+). The notification small icon is the same mark as a silhouette.
     The status bar, the shade, the launcher grid and the other apps are Android's, drawn as
     neutral placeholders.
   -->
   <svg hidden style="position: absolute; width: 0; height: 0">
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+    <symbol id="brand-glyph" viewBox="0 0 48 48"><path d="M10.63 37V15.12M10.63 27.63a10.63 10.63 0 0 1 21.25 0V37" fill="none" stroke="currentColor" stroke-width="8.13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37.13" cy="11.13" r="4.5" fill="currentColor"/></symbol>
+    <symbol id="brand-foreground" viewBox="0 0 48 48"><path d="M10.63 37V15.12M10.63 27.63a10.63 10.63 0 0 1 21.25 0V37" fill="none" stroke-width="8.13" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand-paper, #fff)"/><circle cx="37.13" cy="11.13" r="4.5" style="fill: var(--brand-tilleul, #daec7a)"/></symbol>
   </svg>
 
   <header class="proto-bar">
@@ -71,7 +75,7 @@
           <!-- Low importance: Android lists it here, without sound or vibration (AND-17). -->
           <p class="text-label-lg muted" style="padding: var(--space-md) var(--space-sm) 0">Silencieuses</p>
           <a class="sys-notification" href="03-journal.html">
-            <span class="sys-notification__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <span class="sys-notification__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#brand-glyph"/></svg></span>
             <span class="text-body-sm muted">nomorecallcenter · maintenant</span>
             <span class="text-title-sm">Appel bloqué</span>
             <span class="text-body-md muted"><span class="num">+33 1 99 00 01 42</span> · Liste ARCEP</span>
@@ -80,7 +84,7 @@
       </div>
       <ul class="spec stack" style="--gap: var(--space-xs)">
         <li>Canal « Appels bloqués » : importance basse, ni son ni vibration.</li>
-        <li>Petite icône : le bouclier de l'application.</li>
+        <li>Petite icône : le « n » et son point, en silhouette.</li>
         <li>Toucher la notification ouvre cet appel dans l'historique.</li>
         <li>Désactivée par défaut (Paramètres › Notifications).</li>
       </ul>
@@ -95,7 +99,7 @@
           <div class="sys-apps">
             <div class="sys-app" aria-hidden="true"><span class="sys-app__placeholder"></span><span>&nbsp;</span></div>
             <div class="sys-app">
-              <span class="launcher-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="launcher-icon"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span>
               <span>nomorecallcenter</span>
             </div>
             <div class="sys-app" aria-hidden="true"><span class="sys-app__placeholder"></span><span>&nbsp;</span></div>
@@ -122,25 +126,25 @@
           <h2 class="text-title-md">Calques (108 × 108 dp)</h2>
           <div class="cluster" style="--gap: var(--space-lg); align-items: flex-start">
             <div class="stack" style="--gap: var(--space-xs)">
-              <span class="launcher-icon launcher-icon--layer" style="--size: 108px" role="img" aria-label="Calque de fond uni et bouclier au premier plan, dans la zone sûre"><svg class="icon" style="width: 40%; height: 40%" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="launcher-icon launcher-icon--layer" style="--size: 108px" role="img" aria-label="Calque de fond uni et signe au premier plan, dans la zone sûre"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span>
               <span class="text-label-md muted">Fond + premier plan</span>
             </div>
-            <p class="muted" style="flex: 1; min-width: 10rem">Fond : aplat <span class="mono">primary</span>. Premier plan : le bouclier, à l'intérieur de la zone sûre de 66 dp (pointillés), pour qu'aucun masque ne le rogne.</p>
+            <p class="muted" style="flex: 1; min-width: 10rem">Fond : aplat pin <span class="mono">#1A6352</span>, la graine. Premier plan : le « n » blanc et son point tilleul, à l'intérieur de la zone sûre de 66 dp (pointillés), pour qu'aucun masque ne les rogne.</p>
           </div>
         </div>
         <div class="stack" style="--gap: var(--space-sm)">
           <h2 class="text-title-md">Masques des lanceurs</h2>
           <div class="cluster" style="--gap: var(--space-lg)">
             <div class="stack" style="--gap: var(--space-xs); align-items: center">
-              <span class="launcher-icon" style="--size: 72px"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="launcher-icon" style="--size: 72px"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span>
               <span class="text-label-md muted">Cercle</span>
             </div>
             <div class="stack" style="--gap: var(--space-xs); align-items: center">
-              <span class="launcher-icon" style="--size: 72px; --mask: 32%"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="launcher-icon" style="--size: 72px; --mask: 32%"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span>
               <span class="text-label-md muted">Squircle</span>
             </div>
             <div class="stack" style="--gap: var(--space-xs); align-items: center">
-              <span class="launcher-icon" style="--size: 72px; --mask: var(--radius-lg)"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <span class="launcher-icon" style="--size: 72px; --mask: var(--radius-lg)"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span>
               <span class="text-label-md muted">Carré arrondi</span>
             </div>
           </div>
@@ -148,11 +152,11 @@
         <div class="stack" style="--gap: var(--space-sm)">
           <h2 class="text-title-md">Version monochrome (icônes à thème, Android 13 et plus)</h2>
           <div class="cluster" style="--gap: var(--space-lg)">
-            <span class="launcher-icon launcher-icon--themed" style="--size: 72px" role="img" aria-label="Icône à thème : bouclier sur fond teinté"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
-            <p class="muted" style="flex: 1; min-width: 10rem">Le même bouclier, fourni comme calque monochrome : Android le teinte avec les couleurs du fond d'écran. Teintes d'exemple.</p>
+            <span class="launcher-icon launcher-icon--themed" style="--size: 72px" role="img" aria-label="Icône à thème : signe sur fond teinté"><svg aria-hidden="true"><use href="#brand-glyph"/></svg></span>
+            <p class="muted" style="flex: 1; min-width: 10rem">Le même signe, fourni comme calque monochrome : Android le teinte avec les couleurs du fond d'écran. Teintes d'exemple.</p>
           </div>
         </div>
-        <p class="text-body-sm muted">L'icône réelle ne suit pas le thème : son fond reste le <span class="mono">primary</span> du schéma clair. Ici elle utilise les rôles du thème affiché, comme le reste du prototype.</p>
+        <p class="text-body-sm muted">L'icône ne suit pas le thème : fond pin, signe blanc, point tilleul, en clair comme en sombre. Fichiers et export vers <span class="mono">android/</span> : <a class="link" href="../brand/README.md">brand/README.md</a>.</p>
       </div>
     </figure>
   </section>
