@@ -1,0 +1,1030 @@
+/*
+ * Public site, expressive layer (landing v2). Load after tokens.css and kit.css.
+ * Markup: design/prototypes/site/01-landing.html. 02-join.html uses the brand and the footer only.
+ *
+ * Colours: --um3-* roles only, no hex. light-dark() follows the color-scheme tokens.css sets.
+ * Shape rule: controls 8 px (kit), cards 16 px, panels 24 px. The arch and the phone are the
+ * only large round shapes.
+ * Motion: declared inside (prefers-reduced-motion: no-preference) only; the still page is complete.
+ *
+ * Contents: scale · frame and header · hero · phone mockup · facts · section head · steps ·
+ * screens strip · privacy lenses · lists bento · self-host and code · get the app · footer · motion.
+ */
+
+/* ---- Scale ----------------------------------------------------------------- */
+
+.site {
+  --site-display: 500 clamp(2.75rem, 6.4vw + 0.25rem, 5.5rem)/1 var(--font-sans);
+  --site-h2: 500 clamp(1.875rem, 2.2vw + 1.2rem, 3rem)/1.1 var(--font-sans);
+  --site-h3: 500 1.25rem/1.75rem var(--font-sans);
+  --site-lead: 400 clamp(1.0625rem, 0.4vw + 1rem, 1.25rem)/1.55 var(--font-sans);
+  --site-gap-section: clamp(4.5rem, 8vw, 8rem);
+  --site-gutter: var(--space-md);
+  --site-radius-card: var(--radius-lg);
+  --site-radius-panel: var(--radius-xl);
+  --site-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The phone body stays dark in both themes. */
+  --site-bezel: light-dark(var(--um3-on-surface), var(--um3-surface-container-lowest));
+  --site-bezel-edge: light-dark(transparent, var(--um3-outline));
+  /* Shadows are tinted with the surface hue, never pure black on a light page. */
+  --site-shadow: light-dark(color-mix(in srgb, var(--um3-on-primary-container) 28%, transparent), color-mix(in srgb, var(--um3-scrim) 60%, transparent));
+  --site-lift: light-dark(var(--um3-surface-container-lowest), var(--um3-surface-container-high));
+}
+
+@media (min-width: 48em) {
+  .site {
+    --site-gutter: var(--space-lg);
+  }
+}
+
+/* Fields reach the 44 px touch height on a phone (the kit default is 40 px). */
+@media (max-width: 47.99em) {
+  .site {
+    --field-h: var(--target-min);
+  }
+}
+
+/* ---- Frame and header -------------------------------------------------------- */
+
+.site-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-gap-section);
+  padding-bottom: var(--site-gap-section);
+  overflow-x: clip;
+}
+
+.site-flow > section {
+  scroll-margin-top: var(--space-lg);
+}
+
+.site-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 72px;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--target-min);
+  color: var(--um3-on-surface);
+  font: 500 1.125rem/1.5rem var(--font-sans);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.site-brand__mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--um3-primary);
+  fill: var(--um3-on-primary);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-right: calc(-1 * var(--space-12));
+}
+
+.site-nav .btn {
+  color: var(--um3-on-surface);
+}
+
+/* Section anchors and the documentation link join the header when there is room. */
+.site-nav [data-wide] {
+  display: none;
+}
+
+@media (min-width: 64em) {
+  .site-nav [data-wide] {
+    display: inline-flex;
+  }
+}
+
+.site .btn--lg {
+  min-height: 52px;
+  padding: 0 var(--space-lg);
+  font: 500 1rem/1.5rem var(--font-sans);
+}
+
+/* ---- Hero ---------------------------------------------------------------------- */
+
+.site-hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-xl);
+  padding-top: var(--space-lg);
+}
+
+.site-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.site-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--um3-primary);
+  font: var(--type-label-lg);
+}
+
+.site-display {
+  font: var(--site-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.site-display span {
+  display: block;
+}
+
+/* Emphasis stays in the family: the second sentence takes the primary role. */
+.site-display span + span {
+  color: var(--um3-primary);
+}
+
+.site-lead {
+  max-width: 34rem;
+  color: var(--um3-on-surface-variant);
+  font: var(--site-lead);
+  text-wrap: pretty;
+}
+
+.site-hero__visual {
+  --w: 15rem;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  height: 27rem;
+}
+
+/* The arch: one tonal shape that holds the phone and crops its lower part. */
+.site-arch {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: min(100%, calc(var(--w) * 1.6));
+  height: 100%;
+  border-radius: var(--radius-full) var(--radius-full) var(--site-radius-panel) var(--site-radius-panel);
+  background: var(--um3-primary-container);
+  overflow: hidden;
+}
+
+.site-arch .site-phone {
+  position: relative;
+  margin-top: calc(var(--w) * 0.32);
+}
+
+/* Rings: a call that fades before it reaches the phone. Still by default. */
+.site-ring {
+  position: absolute;
+  top: calc(var(--w) * 0.9);
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 1;
+  border: 1.5px solid color-mix(in srgb, var(--um3-on-primary-container) 20%, transparent);
+  border-radius: 50%;
+  translate: -50% -50%;
+  scale: var(--s);
+}
+
+.site-ring:nth-child(1) { --s: 1.25; }
+.site-ring:nth-child(2) { --s: 1.6; }
+.site-ring:nth-child(3) { --s: 1.95; }
+
+/* The first journal row of the screen, pulled out of the phone. */
+.site-callout {
+  position: absolute;
+  bottom: var(--space-xl);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-md) var(--space-12) var(--space-12);
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: var(--site-radius-card);
+  background: var(--site-lift);
+  box-shadow: 0 18px 36px -18px var(--site-shadow);
+  font: var(--type-body-md);
+}
+
+.site-callout strong {
+  display: block;
+  font: var(--type-title-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-callout time {
+  margin-left: var(--space-sm);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-md);
+}
+
+@media (min-width: 48em) {
+  .site-hero__visual {
+    --w: 18rem;
+    height: 34rem;
+  }
+
+  .site-callout {
+    left: calc(50% - var(--w) * 1.05);
+    bottom: calc(2 * var(--space-xl));
+  }
+}
+
+@media (min-width: 64em) {
+  .site-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: calc(2 * var(--space-xl));
+    padding-top: var(--space-xl);
+  }
+
+  .site-hero__visual {
+    --w: 19.5rem;
+    height: 38rem;
+  }
+
+  .site-callout {
+    left: calc(50% - var(--w) * 1.1);
+  }
+}
+
+/* ---- Phone mockup ---------------------------------------------------------------- */
+/*
+ * <div class="site-phone">            sized by --w (a length), set on the phone or a parent
+ *   <div class="site-phone__screen">
+ *     <div class="site-phone__status" aria-hidden="true">…</div>
+ *     <img class="site-shot site-shot--light"> <img class="site-shot site-shot--dark">
+ *     <div class="site-phone__gesture" aria-hidden="true"></div>
+ * The two images are the same prototype screen in each theme (capture.mjs --screens).
+ */
+
+.site-phone {
+  flex: none;
+  width: var(--w);
+  padding: calc(var(--w) * 0.03);
+  border-radius: calc(var(--w) * 0.15);
+  background: var(--site-bezel);
+  box-shadow: 0 0 0 1px var(--site-bezel-edge), 0 calc(var(--w) * 0.12) calc(var(--w) * 0.2) calc(var(--w) * -0.1) var(--site-shadow);
+}
+
+.site-phone__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--w) * 0.12);
+  background: var(--um3-surface);
+  overflow: hidden;
+}
+
+.site-phone__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--w) * 0.09);
+  padding: calc(var(--w) * 0.015) calc(var(--w) * 0.075) 0;
+  color: var(--um3-on-surface);
+  font: 500 calc(var(--w) * 0.038)/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-phone__status::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--w) * 0.03);
+  left: 50%;
+  width: calc(var(--w) * 0.04);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: light-dark(var(--site-bezel), var(--um3-outline-variant));
+  translate: -50%;
+}
+
+.site-phone__status svg {
+  width: calc(var(--w) * 0.14);
+  height: calc(var(--w) * 0.045);
+  fill: currentColor;
+}
+
+.site-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.site-shot--dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .site-shot--light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .site-shot--dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .site-shot--light {
+  display: none;
+}
+
+:root[data-theme="dark"] .site-shot--dark {
+  display: block;
+}
+
+/* Gesture bar, on the colour of the app navigation bar. */
+.site-phone__gesture {
+  display: grid;
+  place-items: center;
+  height: calc(var(--w) * 0.055);
+  background: var(--um3-surface-container);
+}
+
+.site-phone__gesture::after {
+  content: "";
+  width: 30%;
+  height: calc(var(--w) * 0.012);
+  border-radius: var(--radius-full);
+  background: var(--um3-on-surface);
+  opacity: 0.7;
+}
+
+/* ---- Facts (the product in four lines, right under the hero) --------------------- */
+
+.site-facts-wrap {
+  margin-top: calc(var(--site-gap-section) * -0.4);
+}
+
+/* ul.x / .a .b selectors below: the kit resets padding on ul[class] and ol[class]. */
+ul.site-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-lg) var(--space-xl);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.site-facts li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: var(--space-xs) var(--space-12);
+}
+
+.site-facts .icon {
+  grid-row: span 2;
+  color: var(--um3-primary);
+}
+
+.site-facts strong {
+  font: var(--type-title-md);
+}
+
+.site-facts span {
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+/* ---- Section head ------------------------------------------------------------------ */
+
+.site-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.site-h2 {
+  font: var(--site-h2);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.site-h3 {
+  font: var(--site-h3);
+}
+
+/* ---- How it works: three illustrated steps ------------------------------------------ */
+
+.site-steps {
+  display: grid;
+  gap: var(--space-xl);
+  counter-reset: step;
+}
+
+.site-step {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  counter-increment: step;
+}
+
+.site-step__art {
+  border-radius: var(--site-radius-panel);
+  background: var(--um3-surface-container);
+  overflow: hidden;
+}
+
+.site-step:nth-child(2) .site-step__art {
+  background: var(--um3-secondary-container);
+}
+
+.site-step:nth-child(3) .site-step__art {
+  background: var(--um3-primary-container);
+}
+
+.site-step__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.site-step__text p {
+  color: var(--um3-on-surface-variant);
+}
+
+.site-step .site-h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+
+.site-step .site-h3::before {
+  content: counter(step);
+  color: var(--um3-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Illustrations: inline SVG, 320 x 220, painted with roles through these classes. */
+.site-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 500 13px/1 var(--font-sans);
+}
+
+.site-art .t-num { font-variant-numeric: tabular-nums; }
+.site-art .f-lift { fill: var(--um3-surface-container-lowest); }
+.site-art .f-ink { fill: var(--um3-on-surface); }
+.site-art .f-soft { fill: var(--um3-on-surface-variant); }
+.site-art .f-primary { fill: var(--um3-primary); }
+.site-art .f-on-primary { fill: var(--um3-on-primary); }
+.site-art .f-primary-c { fill: var(--um3-primary-container); }
+.site-art .f-on-primary-c { fill: var(--um3-on-primary-container); }
+.site-art .f-tertiary-c { fill: var(--um3-tertiary-container); }
+.site-art .f-on-tertiary-c { fill: var(--um3-on-tertiary-container); }
+.site-art .f-bezel { fill: var(--site-bezel); }
+.site-art .s-line { fill: none; stroke: var(--um3-outline); stroke-width: 1.5; stroke-linecap: round; }
+.site-art .s-faint { fill: none; stroke: var(--um3-outline-variant); stroke-width: 1.5; stroke-linecap: round; }
+.site-art .s-primary { fill: none; stroke: var(--um3-primary); stroke-width: 2; stroke-linecap: round; }
+.site-art .s-quiet { fill: none; stroke: var(--um3-on-primary-container); stroke-width: 3; stroke-linecap: round; }
+
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .site-step {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xl);
+  }
+}
+
+/* The staircase says "in this order" without a label. */
+@media (min-width: 64em) {
+  .site-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .site-step:nth-child(2) { margin-top: 2.5rem; }
+  .site-step:nth-child(3) { margin-top: 5rem; }
+}
+
+/* ---- Screens strip ------------------------------------------------------------------- */
+
+.site-band {
+  padding-block: var(--site-gap-section);
+  background: var(--um3-surface-container-low);
+}
+
+.site-band .site-head {
+  margin-bottom: var(--space-lg);
+}
+
+/* Scrolls sideways when the four phones do not fit; centred when they do. */
+.site-strip {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--site-gutter);
+  scrollbar-width: thin;
+  scrollbar-color: var(--um3-outline) transparent;
+}
+
+.site-strip:focus-visible {
+  outline-offset: -2px;
+}
+
+ul.site-strip__track {
+  --w: clamp(13.5rem, 19vw, 15.5rem);
+  display: flex;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  width: max-content;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--site-gutter) var(--space-xl);
+}
+
+.site-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: var(--w);
+  scroll-snap-align: start;
+}
+
+.site-strip__item .site-phone {
+  margin-bottom: var(--space-md);
+}
+
+.site-strip__item p {
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+@media (min-width: 64em) {
+  /* The four phones fit: line them up with the page frame. */
+  ul.site-strip__track {
+    justify-content: space-between;
+    width: 100%;
+    max-width: 72rem;
+  }
+
+  .site-strip__item:nth-child(even) {
+    margin-top: 3rem;
+  }
+}
+
+/* ---- Privacy: who sees what ------------------------------------------------------------ */
+
+.site-split {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.site-split .site-head {
+  margin-bottom: 0;
+}
+
+@media (min-width: 64em) {
+  .site-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: calc(2 * var(--space-xl));
+  }
+
+  .site-split .site-head {
+    position: sticky;
+    top: var(--space-xl);
+  }
+}
+
+/* <ul class="site-lenses">: the class is what makes the kit drop the list indent. */
+.site-lens {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.site-lens:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.site-lens__who {
+  color: var(--um3-primary);
+  font: var(--type-label-lg);
+}
+
+/* The same call, as each reader gets it. */
+.site-lens__sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-md);
+  font: 400 clamp(1.375rem, 1.4vw + 1rem, 2rem)/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.site-lens__sample i {
+  color: var(--um3-outline);
+  font-style: normal;
+}
+
+.site-lens__sample small {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--um3-surface-container-high);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-lg);
+  letter-spacing: 0;
+}
+
+.site-lens__note {
+  max-width: 36rem;
+  color: var(--um3-on-surface-variant);
+}
+
+/* ---- Lists: bento, three cells for three sources ------------------------------------------ */
+
+.site-bento {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.site-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--site-radius-panel);
+  background: var(--um3-surface-container);
+}
+
+.site-cell p {
+  max-width: 34rem;
+  color: var(--um3-on-surface-variant);
+}
+
+.site-cell .site-cell__visual {
+  margin-top: auto;
+  padding-top: var(--space-lg);
+}
+
+.site-cell--shared {
+  background: var(--um3-primary-container);
+  color: var(--um3-on-primary-container);
+}
+
+.site-cell--shared p {
+  color: inherit;
+}
+
+.site-cell--rules {
+  background: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+.site-cell--rules p {
+  color: inherit;
+}
+
+@media (min-width: 64em) {
+  .site-bento {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .site-cell--shared {
+    grid-row: span 2;
+  }
+}
+
+/* Proposal flow: proposed, approved, blocked for every member. */
+.site-relay {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+}
+
+.site-relay__node {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  min-height: 64px;
+  padding: var(--space-12) var(--space-lg);
+  border-radius: var(--site-radius-card);
+  background: var(--site-lift);
+  color: var(--um3-on-surface);
+  font: var(--type-body-md);
+}
+
+.site-relay__node:nth-child(3) { margin-left: clamp(1rem, 6%, 2.5rem); }
+.site-relay__node:nth-child(5) { margin-left: clamp(2rem, 12%, 5rem); }
+
+.site-relay__node strong {
+  font: 500 1.125rem/1.5rem var(--font-sans);
+}
+
+.site-relay__node .pill {
+  min-height: 28px;
+  padding: 0 var(--space-12);
+  font: var(--type-label-lg);
+}
+
+.site-relay__arrow {
+  margin-left: var(--space-lg);
+  rotate: 90deg;
+  opacity: 0.7;
+}
+
+.site-relay__node:nth-child(3) + .site-relay__arrow {
+  margin-left: calc(var(--space-lg) + clamp(1rem, 6%, 2.5rem));
+}
+
+.site-relay__phones {
+  display: flex;
+  color: var(--um3-primary);
+}
+
+/* A whole range in one entry: the prefix is kept, the rest does not matter. */
+.site-range {
+  font: 500 clamp(2rem, 2.4vw + 1.25rem, 3rem)/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.site-range b {
+  padding: 0 0.2em;
+  border-radius: var(--radius-sm);
+  background: var(--um3-primary);
+  color: var(--um3-on-primary);
+  font-weight: inherit;
+}
+
+.site-range i {
+  color: var(--um3-outline);
+  font-style: normal;
+}
+
+/* Duration presets, shown as the app chips. Not controls. */
+.site-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.site-chips .chip {
+  --_layer: transparent;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  color: inherit;
+  cursor: default;
+}
+
+.site-chips .chip[data-on] {
+  border-color: transparent;
+  background-color: var(--um3-on-secondary-container);
+  color: var(--um3-secondary-container);
+}
+
+.site-aside {
+  max-width: 44rem;
+  margin-top: var(--space-lg);
+  color: var(--um3-on-surface-variant);
+}
+
+/* ---- Self-host --------------------------------------------------------------------------- */
+
+.site-ops {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+  counter-reset: op;
+}
+
+.site-ops li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  counter-increment: op;
+}
+
+.site-ops li::before {
+  content: counter(op);
+  color: var(--um3-primary);
+  font: var(--site-h3);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-ops strong {
+  display: block;
+  font: var(--type-title-md);
+}
+
+.site-ops span {
+  color: var(--um3-on-surface-variant);
+}
+
+.site-fineprint {
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+/* Code block: dark in the light theme, one tone up in the dark theme. Never a theme flip. */
+.site-code {
+  --_bg: light-dark(var(--um3-inverse-surface), var(--um3-surface-container-high));
+  --_fg: light-dark(var(--um3-inverse-on-surface), var(--um3-on-surface));
+  --_accent: light-dark(var(--um3-inverse-primary), var(--um3-primary));
+  min-width: 0;
+  border-radius: var(--site-radius-panel);
+  background: var(--_bg);
+  color: var(--_fg);
+  overflow: hidden;
+}
+
+.site-code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  min-height: 56px;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid color-mix(in srgb, var(--_fg) 16%, transparent);
+  font: var(--type-label-lg);
+}
+
+.site-code .btn {
+  color: var(--_accent);
+}
+
+.site-code :focus-visible {
+  outline-color: var(--_accent);
+}
+
+.site-code pre {
+  margin: 0;
+  padding: var(--space-lg);
+  overflow-x: auto;
+  font: 400 0.875rem/1.7 var(--font-mono);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--_fg) 40%, transparent) transparent;
+}
+
+.site-code pre:focus-visible {
+  outline-offset: -4px;
+}
+
+.site-code .c {
+  color: color-mix(in srgb, var(--_fg) 68%, var(--_bg));
+}
+
+.site-code .k {
+  color: var(--_accent);
+}
+
+/* ---- Get the app (closing panel) ----------------------------------------------------------- */
+
+.site-cta {
+  display: grid;
+  gap: var(--space-xl);
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border-radius: var(--site-radius-panel);
+  background: var(--um3-primary-container);
+  color: var(--um3-on-primary-container);
+}
+
+.site-cta__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.site-cta__main .site-lead {
+  color: inherit;
+}
+
+/* The download first, the two side doors under it. */
+.site-cta__actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-12);
+}
+
+.site-cta .btn--outlined {
+  border-color: var(--um3-on-primary-container);
+  color: var(--um3-on-primary-container);
+}
+
+.site-cta__join {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--site-radius-card);
+  background: var(--um3-surface);
+  color: var(--um3-on-surface);
+}
+
+@media (min-width: 64em) {
+  .site-cta {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(2 * var(--space-xl));
+  }
+}
+
+/* ---- Footer ---------------------------------------------------------------------------------- */
+
+.site-foot {
+  padding-block: var(--space-xl) calc(2 * var(--space-xl));
+  border-top: 1px solid var(--um3-outline-variant);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+.site-foot__inner {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.site-foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-inline: calc(-1 * var(--space-12));
+}
+
+@media (min-width: 64em) {
+  .site-foot__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .site-foot__notice {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Motion ----------------------------------------------------------------------------------- */
+/* Hero entrance: the message first, then the phone, then the blocked call (reading order). */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site-flow) {
+    scroll-behavior: smooth;
+  }
+
+  .site-hero__copy > *,
+  .site-arch .site-phone,
+  .site-callout {
+    animation: site-rise 0.8s var(--site-ease) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .site-hero__copy > :nth-child(2) { --i: 1; }
+  .site-hero__copy > :nth-child(3) { --i: 2; }
+  .site-hero__copy > :nth-child(4) { --i: 3; }
+  .site-arch .site-phone { --i: 3; }
+  .site-callout { --i: 10; }
+
+  .site-ring {
+    animation: site-ring 6s linear infinite;
+  }
+
+  .site-ring:nth-child(2) { animation-delay: -2s; }
+  .site-ring:nth-child(3) { animation-delay: -4s; }
+
+  .site .btn .icon {
+    transition: translate var(--motion-fast);
+  }
+
+  .site .btn:hover .icon[data-nudge] {
+    translate: 3px;
+  }
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes site-ring {
+  from {
+    opacity: 0;
+    scale: 2.1;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
