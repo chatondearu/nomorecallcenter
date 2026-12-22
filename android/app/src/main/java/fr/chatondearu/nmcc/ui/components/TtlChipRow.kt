@@ -27,8 +27,8 @@ fun ttlChipLabel(preset: String): String =
 @Composable
 fun TtlChipRow(selected: String, onSelect: (String) -> Unit) {
     val colors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
     )
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),

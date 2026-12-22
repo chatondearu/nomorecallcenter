@@ -1,0 +1,26 @@
+{
+  "seed": "#1A6352",
+  "scheme": "tonalSpot",
+  "status": {
+    "blocked": "#8E4A49",
+    "allowed": "#2A6A4E",
+    "watch": "#7D5721"
+  },
+  "accent": "#C6D283",
+  "paper": "#ffffff",
+  "radius": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "xl": "24px",
+    "full": "9999px"
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px"
+  }
+}

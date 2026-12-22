@@ -1,1 +1,1 @@
-export { md3Theme, themeFromSeed } from './m3'
+export { md3Theme } from './m3'

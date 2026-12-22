@@ -1,98 +1,82 @@
 import type { TonalPalette } from '@material/material-color-utilities'
 import {
   argbFromHex,
-  DynamicColor,
   Hct,
   hexFromArgb,
-  MaterialDynamicColors,
   SchemeTonalSpot,
 } from '@material/material-color-utilities'
 import tokens from '../../../design/tokens/md3-colors.json'
 
 type UnoPalette = Record<string, string> & { DEFAULT: string }
 
+/** Role name (camelCase) to hex. */
+type Roles = Record<string, string>
+
 export interface Md3Theme {
   seed: string
-  light: Record<string, number>
-  dark: Record<string, number>
+  light: Roles
+  dark: Roles
+  brand: Roles
   palettes: Record<string, UnoPalette>
-  semantic: Record<string, string>
 }
 
-const colorRoles = Object.keys(MaterialDynamicColors).filter((key) => {
-  const color = MaterialDynamicColors[key as keyof typeof MaterialDynamicColors]
-  return color instanceof DynamicColor
-})
+// Palettes whose DEFAULT alias (`bg-primary`, `text-error`) is the role of the same name.
+const rolePalettes = ['primary', 'secondary', 'tertiary', 'error'] as const
 
-function schemeColors(scheme: SchemeTonalSpot): Record<string, number> {
-  return Object.fromEntries(
-    colorRoles
-      .map((role) => {
-        const color = MaterialDynamicColors[role as keyof typeof MaterialDynamicColors]
-        if (color instanceof DynamicColor)
-          return [role, color.getArgb(scheme)] as const
-        return null
-      })
-      .filter((entry): entry is readonly [string, number] => entry !== null),
-  )
+export function toKebab(token: string) {
+  return token.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
 }
 
-function tonalScaleToUnoPalette(scale: TonalPalette): UnoPalette {
+export function roleVar(role: string) {
+  return `var(--um3-${toKebab(role)})`
+}
+
+function tonalScaleToUnoPalette(scale: TonalPalette, role?: string): UnoPalette {
   const tones = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99, 100]
   const hexs = Object.fromEntries(
     tones.map(tone => [tone, hexFromArgb(scale.tone(tone))]),
   ) as Record<string, string>
 
   return {
-    DEFAULT: hexs[40],
+    // The role variable follows the dark scheme; a fixed tone 40 would not.
+    DEFAULT: role ? roleVar(role) : hexs[40]!,
     ...hexs,
   }
 }
 
-function toKebab(token: string) {
-  return token.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
-}
-
-export function schemeToCssVars(
-  scheme: Record<string, number>,
-  prefix = 'um3',
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(scheme).map(([key, value]) => [
-      `--${prefix}-${toKebab(key)}`,
-      hexFromArgb(value),
-    ]),
-  )
-}
-
-export function themeFromSeed(seed = tokens.seed): Md3Theme {
-  const source = argbFromHex(seed)
-  const hct = Hct.fromInt(source)
-  const light = new SchemeTonalSpot(hct, false, 0)
-  const dark = new SchemeTonalSpot(hct, true, 0)
+/**
+ * Roles come from the generated JSON (design/tokens/generate.mjs), the same values
+ * Android gets. Only the static tonal palettes are computed here.
+ */
+function buildTheme(): Md3Theme {
+  const scheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(tokens.seed)), false, 0)
 
   return {
-    seed,
-    light: schemeColors(light),
-    dark: schemeColors(dark),
+    seed: tokens.seed,
+    light: tokens.light,
+    dark: tokens.dark,
+    brand: tokens.brand,
     palettes: {
-      primary: tonalScaleToUnoPalette(light.primaryPalette),
-      secondary: tonalScaleToUnoPalette(light.secondaryPalette),
-      tertiary: tonalScaleToUnoPalette(light.tertiaryPalette),
-      error: tonalScaleToUnoPalette(light.errorPalette),
-      neutral: tonalScaleToUnoPalette(light.neutralPalette),
+      ...Object.fromEntries(rolePalettes.map(name => [
+        name,
+        tonalScaleToUnoPalette(scheme[`${name}Palette`], name),
+      ])),
+      neutral: tonalScaleToUnoPalette(scheme.neutralPalette),
     },
-    semantic: { ...tokens.semantic },
   }
 }
 
-export const md3Theme = themeFromSeed(tokens.seed)
+export const md3Theme = buildTheme()
 
-export function systemColorTheme(scheme: Record<string, number>) {
+export function schemeToCssVars(scheme: Roles, prefix = 'um3'): Record<string, string> {
   return Object.fromEntries(
-    Object.keys(scheme).map((key) => {
-      const kebab = toKebab(key)
-      return [kebab.includes('-') ? kebab : key, `var(--um3-${kebab})`]
-    }),
+    Object.entries(scheme).map(([key, value]) => [`--${prefix}-${toKebab(key)}`, value]),
+  )
+}
+
+/** `system-on-primary` style aliases, one per role, resolved by the CSS variables. */
+export function systemColorTheme(scheme: Roles) {
+  return Object.fromEntries(
+    Object.keys(scheme).map(key => [toKebab(key), roleVar(key)]),
   )
 }

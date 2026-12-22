@@ -50,7 +50,7 @@ import fr.chatondearu.nmcc.screening.decideIncoming
 import fr.chatondearu.nmcc.store.OfflineBootstrap
 import fr.chatondearu.nmcc.ui.components.ActivityRow
 import fr.chatondearu.nmcc.ui.components.formatActivityTime
-import fr.chatondearu.nmcc.ui.theme.NmccColors
+import fr.chatondearu.nmcc.ui.theme.LocalNmccExtendedColors
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -82,6 +82,7 @@ private fun Activity.openAppPermissionSettings() {
 fun HomeScreen(activity: Activity) {
     val app = NmccApp.instance
     val scope = rememberCoroutineScope()
+    val extendedColors = LocalNmccExtendedColors.current
     var holdsRole by remember { mutableStateOf(ScreeningRole.holdsCallScreeningRole(activity)) }
     var roleAvailable by remember { mutableStateOf(ScreeningRole.isRoleAvailable(activity)) }
     var listCount by remember { mutableStateOf(0) }
@@ -222,13 +223,14 @@ fun HomeScreen(activity: Activity) {
 
         Card(
             colors = CardDefaults.cardColors(
+                // Deep-pine block: `primary`, since `primaryContainer` is a light tone (ADR-009).
                 containerColor = if (holdsRole) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.errorContainer
                 },
                 contentColor = if (holdsRole) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    MaterialTheme.colorScheme.onPrimary
                 } else {
                     MaterialTheme.colorScheme.onErrorContainer
                 },
@@ -302,7 +304,7 @@ fun HomeScreen(activity: Activity) {
             Text(
                 "Aucun pour l’instant. Si cela reste vide après un appel, Android n’a pas appelé cette application — le rôle n’est pas actif.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = NmccColors.statusBlocked,
+                color = extendedColors.statusBlocked,
             )
         } else {
             Text(lastScreen!!, style = MaterialTheme.typography.bodyMedium)
@@ -384,7 +386,7 @@ fun HomeScreen(activity: Activity) {
         if (testResult != null) {
             Text(
                 testResult!!,
-                color = if (testBlocked) NmccColors.statusBlocked else NmccColors.statusAllowed,
+                color = if (testBlocked) extendedColors.statusBlocked else extendedColors.statusAllowed,
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -393,7 +395,7 @@ fun HomeScreen(activity: Activity) {
         if (smsGranted) {
             Text(
                 "Accès SMS accordé — filtre au mieux.",
-                color = NmccColors.statusAllowed,
+                color = extendedColors.statusAllowed,
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
@@ -415,7 +417,7 @@ fun HomeScreen(activity: Activity) {
             if (smsDeniedHard) {
                 Text(
                     "SMS refusés définitivement — à activer dans les réglages.",
-                    color = NmccColors.statusBlocked,
+                    color = extendedColors.statusBlocked,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

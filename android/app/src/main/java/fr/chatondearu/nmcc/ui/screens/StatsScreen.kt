@@ -198,7 +198,7 @@ fun StatsScreen() {
                             .width(18.dp)
                             .height((96f * count / maxBar).dp.coerceAtLeast(if (count == 0) 2.dp else 8.dp))
                             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(MaterialTheme.colorScheme.primary),
                     )
                     Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
                 }

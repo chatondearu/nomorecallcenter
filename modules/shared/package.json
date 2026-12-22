@@ -13,7 +13,7 @@
     "build": "nuxt prepare",
     "typecheck": "nuxt prepare && vue-tsc --noEmit",
     "postinstall": "nuxt prepare",
-    "test": "vitest run"
+    "test": "node ../../design/tokens/generate.mjs --check && vitest run"
   },
   "dependencies": {
     "@material/material-color-utilities": "catalog:",
