@@ -20,7 +20,7 @@ The five points ADR-011 left open are settled in PRD-72 and were confirmed by th
 
 ## Acceptance
 
-- [ ] `POST /api/admin/events/:id/reveal` writes a `number_reveals` row and returns the number in one transaction; no number when the insert fails
-- [ ] Feed returns `reveal: { at, by } | null` per event
-- [ ] Records purged after 12 months; no clear number in the record
-- [ ] `pnpm smoke`, `pnpm stats:acceptance`, `pnpm test`, `pnpm typecheck`
+- [x] `POST /api/admin/events/:id/reveal` writes a `number_reveals` row and returns the number in one transaction; no number when the insert fails
+- [x] Feed returns `reveal: { at, by } | null` per event
+- [x] Records purged after 12 months; no clear number in the record
+- [x] `pnpm smoke`, `pnpm stats:acceptance`, `pnpm test`, `pnpm typecheck`

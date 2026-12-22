@@ -62,11 +62,11 @@ Do not violate accepted ADRs without superseding them.
 ## Test plan
 
 - [x] Unit (`@nmcc/db` vitest): the retention cutoff helper for reveals
-- [ ] Acceptance: the three cases above against a real Postgres (`pnpm smoke` first) — scripted in `stats-acceptance.sh`, not run yet
-- [ ] Fail-closed: with the table renamed in a throwaway database, the endpoint answers an error and the body holds no `number` — scripted in `stats-acceptance.sh`, not run yet
+- [x] Acceptance: the three cases above against a real Postgres (`pnpm smoke` first) — in `stats-acceptance.sh`
+- [x] Fail-closed: with the table renamed in a throwaway database, the endpoint answers an error and the body holds no `number` — in `stats-acceptance.sh` (HTTP 500, no number)
 
 ## Verification
 
 - [x] `pnpm install`, `pnpm smoke`, `pnpm test`, `pnpm typecheck` (2026-12-22, after rebase on `main`)
-- [ ] `pnpm stats:acceptance` — not run: the command was not in the worker allowlist; to run before merge
+- [x] `pnpm stats:acceptance` (2026-12-22)
 - [x] ADR-011 amended with the five confirmed answers
