@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { hashCallerNumber } from './events.js'
-import { countMatchingCalls, isFullNumber } from './evidence.js'
+import { countMatchingCalls, isFullNumber, patternKey } from './evidence.js'
+
+describe('patternKey', () => {
+  it('gives the national and international spellings one identity', () => {
+    expect(patternKey('0162')).toBe(patternKey('33162'))
+    expect(patternKey('0033162')).toBe(patternKey('0162'))
+    expect(patternKey('0163')).not.toBe(patternKey('0162'))
+  })
+})
 
 const call = (prefix: string | null, count: number, number?: string) => ({
   prefix,

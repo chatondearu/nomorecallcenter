@@ -12,6 +12,14 @@ export function isFullNumber(pattern: string, matchType: string): boolean {
   return digits.startsWith('33') ? digits.length >= 11 : matchType === 'exact'
 }
 
+/**
+ * Identity of a pattern as phones see it: `0162` and `33162` block the same numbers.
+ * Compare patterns through this, never as raw strings.
+ */
+export function patternKey(pattern: string): string {
+  return normalizeCallerNumber(pattern) ?? pattern
+}
+
 export interface CallGroup {
   prefix: string | null
   numberHash: string | null

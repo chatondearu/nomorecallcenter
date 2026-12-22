@@ -1,4 +1,4 @@
-import { countMatchingCalls, db, isFullNumber, listEntries, proposals } from '@nmcc/db'
+import { countMatchingCalls, db, isFullNumber, listEntries, patternKey, proposals } from '@nmcc/db'
 import { and, eq } from 'drizzle-orm'
 import { requireAdminSession } from '../../utils/auth-session'
 import { recentCallGroups, userEmails } from '../../utils/list-evidence'
@@ -27,8 +27,10 @@ export default defineEventHandler(async (event) => {
     ? rows.filter(row => row.status === 'pending')
     : []
   const proposers = new Map<string, Set<string>>()
-  for (const row of pending)
-    proposers.set(row.pattern, (proposers.get(row.pattern) ?? new Set()).add(row.proposedBy))
+  for (const row of pending) {
+    const key = patternKey(row.pattern)
+    proposers.set(key, (proposers.get(key) ?? new Set()).add(row.proposedBy))
+  }
 
   const calls = pending.length ? await recentCallGroups() : []
   const emails = await userEmails()
@@ -36,7 +38,7 @@ export default defineEventHandler(async (event) => {
     .select({ pattern: listEntries.pattern })
     .from(listEntries)
     .where(and(eq(listEntries.source, PROPOSAL_SOURCE), eq(listEntries.active, true)))
-  ).map(entry => entry.pattern))
+  ).map(entry => patternKey(entry.pattern)))
 
   return {
     memberCount: emails.size,
@@ -53,11 +55,11 @@ export default defineEventHandler(async (event) => {
         proposedBy: row.proposedBy,
         proposedByEmail: emails.get(row.proposedBy) ?? null,
         /** Distinct members with a pending proposal for this pattern; null once decided. */
-        proposerCount: row.status === 'pending' ? proposers.get(row.pattern)?.size ?? 1 : null,
+        proposerCount: row.status === 'pending' ? proposers.get(patternKey(row.pattern))?.size ?? 1 : null,
         matchingCalls30d: matching?.count ?? null,
         matchingCallsExact: matching?.exact ?? false,
         /** The pattern is on the shared list right now, from a proposal. */
-        listed: listed.has(row.pattern),
+        listed: listed.has(patternKey(row.pattern)),
         personalRuleId: row.personalRuleId,
         reviewedBy: row.reviewedBy,
         reviewedByEmail: row.reviewedBy ? emails.get(row.reviewedBy) ?? null : null,

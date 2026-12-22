@@ -1,5 +1,5 @@
 import { db, proposals } from '@nmcc/db'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { requireAdminSession } from '../../../utils/auth-session'
 
 export default defineEventHandler(async (event) => {
@@ -35,11 +35,12 @@ export default defineEventHandler(async (event) => {
       reviewedAt: now,
       updatedAt: now,
     })
-    .where(eq(proposals.id, id))
+    // Still pending at write time: a concurrent approval must not be overwritten.
+    .where(and(eq(proposals.id, id), eq(proposals.status, 'pending')))
     .returning()
 
   if (!row) {
-    throw createError({ statusCode: 500, statusMessage: 'Failed to reject proposal' })
+    throw createError({ statusCode: 409, statusMessage: 'Proposal is no longer pending' })
   }
 
   return {

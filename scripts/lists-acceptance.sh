@@ -132,4 +132,48 @@ if (hit?.active !== false) { console.error("no tombstone", process.argv[1]); pro
 console.log("[lists] removal OK (tombstone)");
 ' "$DELTA_JSON"
 
+echo "[lists] an ARCEP entry cannot be removed"
+ARCEP_ID="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).entries.find((e) => e.source !== "proposal").id)' "$SYNC_JSON")"
+status="$(curl -sS -o /dev/null -w '%{http_code}' -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X DELETE "${BASE_URL}/api/admin/list-entries/${ARCEP_ID}" || true)"
+[[ "$status" == "409" ]] || { echo "[lists] expected 409 for an ARCEP entry, got ${status}"; exit 1; }
+
+echo "[lists] 0… and 33… spellings are one pattern"
+# $1 cookie jar, $2 pattern → proposal id
+propose() {
+  curl -fsS -c "$1" -b "$1" -H 'content-type: application/json' -X POST "${BASE_URL}/api/proposals" \
+    -d "{\"pattern\":\"$2\",\"matchType\":\"prefix\"}" \
+    | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).proposal.id)'
+}
+# $1 proposal id, $2 approve|reopen → the list revision, "null" when the list did not change
+decide() {
+  curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X POST "${BASE_URL}/api/proposals/$1/$2" \
+    | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).listRevision))'
+}
+NATIONAL_ID="$(propose "$COOKIE_MEMBER" 019901)"
+INTL_ID="$(propose "$COOKIE_JAR" 3319901)"
+curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "${BASE_URL}/api/proposals?status=pending" | node -e '
+const rows = JSON.parse(require("fs").readFileSync(0, "utf8")).proposals.filter((p) => p.pattern.endsWith("19901"));
+if (rows.length !== 2 || rows.some((p) => p.proposerCount !== 2)) { console.error(rows); process.exit(2); }
+'
+decide "$NATIONAL_ID" approve >/dev/null
+SINCE="$(decide "$INTL_ID" approve)"
+TWIN_ID="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "${BASE_URL}/api/admin/list-entries" | node -e '
+const rows = JSON.parse(require("fs").readFileSync(0, "utf8")).entries.filter((e) => e.pattern.endsWith("19901"));
+if (rows.length !== 1) { console.error(rows); process.exit(2); }
+process.stdout.write(rows[0].id);
+')"
+curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -X DELETE "${BASE_URL}/api/admin/list-entries/${TWIN_ID}" >/dev/null
+curl -fsS -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" "${BASE_URL}/api/lists/sync?since=${SINCE}" | node -e '
+const rows = JSON.parse(require("fs").readFileSync(0, "utf8")).entries.filter((e) => e.pattern.endsWith("19901"));
+if (rows.length !== 2 || rows.some((e) => e.active !== false)) { console.error("twin still blocks", rows); process.exit(2); }
+'
+for id in "$NATIONAL_ID" "$INTL_ID"; do
+  decide "$id" reopen >/dev/null
+done
+decide "$NATIONAL_ID" approve >/dev/null
+decide "$INTL_ID" approve >/dev/null
+[[ "$(decide "$NATIONAL_ID" reopen)" == "null" ]] || { echo "[lists] removed while the other spelling holds"; exit 1; }
+[[ "$(decide "$INTL_ID" reopen)" != "null" ]] || { echo "[lists] last undo left an entry"; exit 1; }
+echo "[lists] spellings OK"
+
 echo "[lists] done"
