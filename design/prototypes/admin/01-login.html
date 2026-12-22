@@ -12,7 +12,8 @@
 </head>
 <body>
   <!--
-    Admin · Connexion (/login). States, side by side: idle · busy · error.
+    Admin · Connexion (/login). States, side by side: idle · busy · error · instance without account.
+    The last state documents a case that is a redirect to /setup in the product (PRD-85, 07-setup.html).
     Findings (foam/design-audit/REPORT.md):
     - ADM-01: the submit button is primary / on-primary (6.44:1 light, 7.73:1 dark), not on-primary on primary-container (1.29:1).
     - ADM-05: field border is the outline role (4.5:1 on the field fill); the error is tied to the fields
@@ -114,6 +115,21 @@
           <button type="submit" class="btn btn--filled btn--block">Se connecter</button>
           <p class="field__support">Un compte administrateur est requis. Les membres se connectent depuis l'application.</p>
         </form>
+      </div>
+    </figure>
+
+    <!-- ---- Instance without account: no form, one way forward ------------- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Instance sans compte</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <div class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Connexion administrateur</h2>
+            <p class="muted text-body-md">Aucun compte n’existe encore sur cette instance. Créez le compte administrateur pour commencer.</p>
+          </div>
+          <a class="btn btn--filled btn--block" href="07-setup.html">Créer le compte administrateur</a>
+        </div>
       </div>
     </figure>
   </main>
