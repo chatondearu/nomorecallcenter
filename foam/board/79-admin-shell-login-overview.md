@@ -1,0 +1,28 @@
+---
+title: "feat(admin): shell, sign-in and overview"
+status: ready
+priority: P1
+updated: 2026-12-22
+github_issue: 79
+blocked_by: [70, 71]
+---
+
+## Goal
+
+First admin slice: shell, sign-in and overview rebuilt on the kit, plus the French error mapping the other admin pages reuse.
+
+Closes: ADM-08, 10, 12, 13; adopts the ADM-01 and ADM-05 fixes on `/login`. Epic #68.
+
+Blocked by: #70, #71
+
+- PRD: [[../prd/PRD-79-admin-console|PRD-79]]
+- Plan: [[../plans/PLAN-79-admin-shell-login-overview|PLAN-79]]
+- Prototype: `design/prototypes/admin/01-login.html`, `02-overview.html`
+
+## Acceptance
+
+- [ ] Shell with logo, kit nav items, 44 px targets, per-page titles, French error page
+- [ ] Sign-in on kit Field and Button with idle, busy, error states
+- [ ] Overview: queue card first, "Appels" table, update time, stale banner on a failed poll
+- [ ] API failures shown as French sentences
+- [ ] `pnpm admin:acceptance`, `pnpm test`, `pnpm typecheck`, `pnpm build`
