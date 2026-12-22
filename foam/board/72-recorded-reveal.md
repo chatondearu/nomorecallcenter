@@ -1,6 +1,6 @@
 ---
 title: "feat(api): record every admin number reveal (ADR-011)"
-status: in-progress
+status: in-review
 priority: P1
 updated: 2026-12-22
 github_issue: 72

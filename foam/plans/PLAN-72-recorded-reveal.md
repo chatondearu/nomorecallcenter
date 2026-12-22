@@ -1,6 +1,6 @@
 # PLAN-72 — Recorded reveal (server)
 
-- **Status**: draft
+- **Status**: verify
 - **PRD**: [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
 - **GitHub**: [#72](https://github.com/chatondearu/nomorecallcenter/issues/72)
 - **Date**: 2026-12-22
@@ -61,11 +61,12 @@ Do not violate accepted ADRs without superseding them.
 
 ## Test plan
 
-- [ ] Unit (`@nmcc/db` vitest): the retention cutoff helper for reveals
-- [ ] Acceptance: the three cases above against a real Postgres (`pnpm smoke` first)
-- [ ] Fail-closed: with the table renamed in a throwaway database, the endpoint answers an error and the body holds no `number`
+- [x] Unit (`@nmcc/db` vitest): the retention cutoff helper for reveals
+- [ ] Acceptance: the three cases above against a real Postgres (`pnpm smoke` first) — scripted in `stats-acceptance.sh`, not run yet
+- [ ] Fail-closed: with the table renamed in a throwaway database, the endpoint answers an error and the body holds no `number` — scripted in `stats-acceptance.sh`, not run yet
 
 ## Verification
 
-- [ ] `pnpm install`, `pnpm smoke`, `pnpm stats:acceptance`, `pnpm test`, `pnpm typecheck`
-- [ ] ADR-011 amended with the five confirmed answers
+- [x] `pnpm install`, `pnpm smoke`, `pnpm test`, `pnpm typecheck` (2026-12-22, after rebase on `main`)
+- [ ] `pnpm stats:acceptance` — not run: the command was not in the worker allowlist; to run before merge
+- [x] ADR-011 amended with the five confirmed answers
