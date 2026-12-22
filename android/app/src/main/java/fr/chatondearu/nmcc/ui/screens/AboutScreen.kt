@@ -1,0 +1,62 @@
+package fr.chatondearu.nmcc.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import fr.chatondearu.nmcc.ui.brand.BrandLogo
+import fr.chatondearu.nmcc.ui.brand.NmccIcons
+import fr.chatondearu.nmcc.ui.components.NavRow
+import fr.chatondearu.nmcc.ui.components.SectionTitle
+
+/** Version, licence, source, list attribution and what an instance receives (AND-25). */
+@Composable
+fun AboutScreen() {
+    val context = LocalContext.current
+    val version = remember {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    }
+    fun open(url: String) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        ListItem(
+            headlineContent = { BrandLogo(markSize = 48.dp) },
+            supportingContent = { Text("Version $version") },
+        )
+        NavRow("Licence", "GNU AGPL, version 3", { open("https://www.gnu.org/licenses/agpl-3.0.html") }, NmccIcons.Open)
+        NavRow(
+            "Code source",
+            "github.com/chatondearu/nomorecallcenter",
+            { open("https://github.com/chatondearu/nomorecallcenter") },
+            NmccIcons.Open,
+        )
+        NavRow(
+            "Liste ARCEP",
+            "Liste dérivée des données ARCEP (Licence Ouverte 2.0).",
+            { open("https://www.data.gouv.fr/datasets/ressources-en-numerotation-telephonique") },
+            NmccIcons.Open,
+        )
+        HorizontalDivider()
+        SectionTitle("Ce que reçoit votre instance")
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Sans instance connectée, rien ne quitte ce téléphone.")
+            Text("Avec une instance : pour chaque appel filtré, le numéro, l’heure et le résultat (bloqué ou autorisé). Les autres membres n’en voient qu’une empreinte et le début du numéro.")
+            Text("Un administrateur peut révéler un numéro ; chaque révélation est consignée.")
+            Text("Vos contacts ne sont jamais envoyés.")
+        }
+    }
+}

@@ -1,6 +1,14 @@
 # PLAN-75 — Android: first run, home, journal, settings
 
-- **Status**: draft
+- **Status**: in review
+
+## Changes during implementation
+
+- The journal now holds allowed calls too (PRD-75 "Bloquer ce numéro"), with `action` and `source`; device statistics count blocked entries only. The cap stays at 100 entries.
+- SMS switch: a `sms_filter` preference (on by default) that `SmsFilterReceiver` reads, since the app cannot revoke its permission.
+- `addLocalRules` no longer treats an off, expired or (for a permanent ask) temporary rule as a duplicate.
+- No "Réessayer" snackbar on home: home only reads local data, there is no refresh that can fail.
+- The bundled list has no update date, so "À propos" shows the ARCEP attribution without one (`NOTICE` asks for it).
 - **PRD**: [[../prd/PRD-75-android-screens|PRD-75]]
 - **GitHub**: [#75](https://github.com/chatondearu/nomorecallcenter/issues/75)
 - **Date**: 2026-12-22
@@ -52,18 +60,18 @@ Reference: `design/prototypes/android/01-onboarding.html`, `02-home.html`, `03-j
 
 ## Tasks
 
-- [ ] Scaffold: snackbar host, app bars, back-stack fix, routes
-- [ ] Shared components and formatting helpers (+ unit tests for the helpers)
-- [ ] First run and its flag
-- [ ] Home reduced to card + last calls
-- [ ] Journal screen and entry sheet
-- [ ] Test tool in settings, writing nothing
-- [ ] Settings sections, SMS switch, contacts refusal snackbar, About
-- [ ] Notification content intent
-- [ ] Glossary and raw-value pass on these screens (X-03, X-04)
-- [ ] `design/android-routes.json`; captures if an emulator is available
-- [ ] CI captures (PR #93 review): with the first Android screen registered in `design/parity.json`, add a JDK 17 + gradle capture step to the `captures` job of `.github/workflows/ui-parity.yml`. Today neither that job nor `pnpm ui:parity:captures` produces Android product shots, so the sheets would say "no product capture" and stay green, missing [[../prd/PRD-84-ui-parity-check|PRD-84]] goal 3
-- [ ] `TtlChipRow` selected chip (PR #93 review): use `secondaryContainer` / `onSecondaryContainer` (`chip.selected` in `design/tokens/component-roles.json`) instead of `primary` / `onPrimary`. The parity gate cannot see this override ([[../decisions/ADR-013-ui-parity-gate|ADR-013]], Limits)
+- [x] Scaffold: snackbar host, app bars, back-stack fix, routes
+- [x] Shared components and formatting helpers (+ unit tests for the helpers)
+- [x] First run and its flag
+- [x] Home reduced to card + last calls
+- [x] Journal screen and entry sheet
+- [x] Test tool in settings, writing nothing
+- [x] Settings sections, SMS switch, contacts refusal snackbar, About
+- [x] Notification content intent
+- [x] Glossary and raw-value pass on these screens (X-03, X-04)
+- [x] `design/android-routes.json`; no emulator capture taken (JVM shots from `ScreenCaptureTest`)
+- [x] CI captures (PR #93 review): with the first Android screen registered in `design/parity.json`, add a JDK 17 + gradle capture step to the `captures` job of `.github/workflows/ui-parity.yml`. Today neither that job nor `pnpm ui:parity:captures` produces Android product shots, so the sheets would say "no product capture" and stay green, missing [[../prd/PRD-84-ui-parity-check|PRD-84]] goal 3
+- [x] `TtlChipRow` selected chip (PR #93 review): use `secondaryContainer` / `onSecondaryContainer` (`chip.selected` in `design/tokens/component-roles.json`) instead of `primary` / `onPrimary`. The parity gate cannot see this override ([[../decisions/ADR-013-ui-parity-gate|ADR-013]], Limits)
 
 ## Risks & mitigations
 
@@ -76,13 +84,13 @@ Reference: `design/prototypes/android/01-onboarding.html`, `02-home.html`, `03-j
 
 ## Test plan
 
-- [ ] Unit: `formatPhone`, `formatDay`, `formatRelative` (French locale, day boundaries)
-- [ ] Unit or instrumented: a test of the number tool leaves the journal store unchanged
+- [x] Unit: `formatPhone`, `formatDay`, `formatRelative` (French locale, day boundaries)
+- [x] Unit or instrumented: a test of the number tool leaves the journal store unchanged
 - [ ] Manual on emulator: first run granted / refused; home in its five states; entry sheet actions; settings switches by tapping the label; notification tap; Back from each tab leaves the app after returning to home
 - [ ] TalkBack: a settings row reads label, state and "interrupteur" once
 
 ## Verification
 
-- [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [x] `cd android && ./gradlew :matcher:test :app:assembleDebug`
 - [ ] `pnpm ui:parity` (#84) passes; the screens of this slice are registered in `design/parity.json`
 - [ ] `pnpm android:emulator:daemon` → `pnpm android:design:capture` when available, else stated in the PR

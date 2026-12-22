@@ -8,6 +8,7 @@ import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.matcher.ScreenAction
 import fr.chatondearu.nmcc.matcher.decideScreen
 import fr.chatondearu.nmcc.store.OfflineBootstrap
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -20,6 +21,8 @@ class SmsFilterReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
 
         val app = NmccApp.instance
+        // The settings switch: the app cannot revoke its own SMS permission.
+        if (!runBlocking { app.prefs.smsFilter.first() }) return
         val (list, rules) = runBlocking {
             OfflineBootstrap.ensureBundledList(app, app.prefs)
             app.store.loadListEntries() to app.store.loadPersonalRules()

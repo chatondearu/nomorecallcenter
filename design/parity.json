@@ -5,5 +5,29 @@
     "anonymous": true,
     "prototype": "admin/01-login.html",
     "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "onboarding",
+    "prototype": "android/01-onboarding.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "home",
+    "prototype": "android/02-home.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "journal",
+    "prototype": "android/03-journal.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "settings",
+    "prototype": "android/07-settings.html",
+    "selector": "figure.state >> nth=0"
   }
 ]

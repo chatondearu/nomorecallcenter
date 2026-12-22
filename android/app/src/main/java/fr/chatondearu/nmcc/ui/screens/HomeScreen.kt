@@ -1,446 +1,167 @@
 package fr.chatondearu.nmcc.ui.screens
 
-import android.Manifest
-import android.app.Activity
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleEventEffect
 import fr.chatondearu.nmcc.NmccApp
-import fr.chatondearu.nmcc.matcher.ScreenAction
 import fr.chatondearu.nmcc.screening.ScreeningRole
-import fr.chatondearu.nmcc.screening.decideIncoming
-import fr.chatondearu.nmcc.store.OfflineBootstrap
-import fr.chatondearu.nmcc.ui.components.ActivityRow
-import fr.chatondearu.nmcc.ui.components.formatActivityTime
-import fr.chatondearu.nmcc.ui.theme.LocalNmccExtendedColors
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
+import fr.chatondearu.nmcc.screening.hasContactsPermission
+import fr.chatondearu.nmcc.store.JournalEntry
+import fr.chatondearu.nmcc.store.parseJournal
+import fr.chatondearu.nmcc.ui.brand.NmccIcons
+import fr.chatondearu.nmcc.ui.brand.ProtectionLight
+import fr.chatondearu.nmcc.ui.components.JournalRow
+import fr.chatondearu.nmcc.ui.components.SectionTitle
+import fr.chatondearu.nmcc.ui.components.formatRelative
 import java.time.Instant
 
-private data class JournalEntry(val number: String, val pattern: String, val at: String)
+enum class Protection { ACTIVE, CONTACTS_ONLY, INACTIVE, UNAVAILABLE }
 
-private val smsPermissions = arrayOf(
-    Manifest.permission.RECEIVE_SMS,
-    Manifest.permission.READ_SMS,
-)
+/** A status screen (AND-01): the protection card and the last three calls. */
+@Composable
+fun HomeScreen(onActivate: () -> Unit, onOpenJournal: (key: String?) -> Unit) {
+    val app = NmccApp.instance
+    val context = LocalContext.current
+    val raw by app.prefs.blockedJournalJson.collectAsState(initial = "[]")
+    val contactsOnly by app.prefs.contactsOnly.collectAsState(initial = false)
 
-private fun Activity.hasSmsAccess(): Boolean =
-    smsPermissions.all {
-        ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+    fun roleState() =
+        ScreeningRole.holdsCallScreeningRole(context) to ScreeningRole.isRoleAvailable(context)
+    var role by remember { mutableStateOf(roleState()) }
+    var contactsGranted by remember { mutableStateOf(hasContactsPermission(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        role = roleState()
+        contactsGranted = hasContactsPermission(context)
     }
 
-private fun Activity.openAppPermissionSettings() {
-    startActivity(
-        Intent(
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.fromParts("package", packageName, null),
-        ),
+    val (held, available) = role
+    HomeContent(
+        protection = when {
+            !available -> Protection.UNAVAILABLE
+            !held -> Protection.INACTIVE
+            contactsOnly && contactsGranted -> Protection.CONTACTS_ONLY
+            else -> Protection.ACTIVE
+        },
+        calls = remember(raw) { parseJournal(raw).take(3) },
+        onActivate = onActivate,
+        onOpenJournal = onOpenJournal,
     )
 }
 
 @Composable
-fun HomeScreen(activity: Activity) {
-    val app = NmccApp.instance
-    val scope = rememberCoroutineScope()
-    val extendedColors = LocalNmccExtendedColors.current
-    var holdsRole by remember { mutableStateOf(ScreeningRole.holdsCallScreeningRole(activity)) }
-    var roleAvailable by remember { mutableStateOf(ScreeningRole.isRoleAvailable(activity)) }
-    var listCount by remember { mutableStateOf(0) }
-    var statusMessage by remember { mutableStateOf<String?>(null) }
-    var smsGranted by remember { mutableStateOf(activity.hasSmsAccess()) }
-    var smsDeniedHard by remember { mutableStateOf(false) }
-    var lastScreen by remember { mutableStateOf<String?>(null) }
-    var journal by remember { mutableStateOf<List<JournalEntry>>(emptyList()) }
-    var testNumber by remember { mutableStateOf("0783123456") }
-    var testResult by remember { mutableStateOf<String?>(null) }
-    var testBlocked by remember { mutableStateOf(false) }
+fun HomeContent(
+    protection: Protection,
+    calls: List<JournalEntry>,
+    onActivate: () -> Unit,
+    onOpenJournal: (key: String?) -> Unit,
+    now: Instant = Instant.now(),
+) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        ProtectionCard(protection, onActivate, Modifier.padding(horizontal = 16.dp))
+        if (protection != Protection.UNAVAILABLE) {
+            SectionTitle("Derniers appels", Modifier.padding(top = 16.dp))
+            if (calls.isEmpty()) {
+                Text(
+                    "Aucun appel filtré pour l’instant.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            calls.forEach { call ->
+                JournalRow(call, formatRelative(call.at, now), onClick = { onOpenJournal(call.key) })
+            }
+            TextButton(onClick = { onOpenJournal(null) }, Modifier.padding(horizontal = 4.dp)) {
+                Text("Tout l’historique")
+            }
+        }
+    }
+}
 
-    val roleLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
+@Composable
+private fun ProtectionCard(protection: Protection, onActivate: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val (container, content) = when (protection) {
+        Protection.ACTIVE, Protection.CONTACTS_ONLY -> scheme.primary to scheme.onPrimary
+        Protection.INACTIVE -> scheme.errorContainer to scheme.onErrorContainer
+        Protection.UNAVAILABLE -> scheme.surfaceContainerHigh to scheme.onSurface
+    }
+    val lit = protection == Protection.ACTIVE || protection == Protection.CONTACTS_ONLY
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
     ) {
-        holdsRole = ScreeningRole.holdsCallScreeningRole(activity)
-        statusMessage = if (holdsRole) {
-            "Rôle de filtrage accordé — les appels entrants sont filtrés automatiquement"
-        } else {
-            "Rôle pas encore accordé. Une seule application de filtrage peut être active — choisissez NoMoreCallCenter dans Applications par défaut."
-        }
-    }
-
-    val smsPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { result ->
-        smsGranted = result.values.all { it }
-        smsDeniedHard = !smsGranted &&
-            smsPermissions.any {
-                !ActivityCompat.shouldShowRequestPermissionRationale(activity, it)
-            }
-        statusMessage = when {
-            smsGranted -> "Accès SMS accordé — filtre au mieux"
-            smsDeniedHard -> "SMS bloqués par le système — Réglages de l’application → Autorisations → SMS → Autoriser"
-            else -> "Autorisation SMS refusée — le filtrage des appels fonctionne sans SMS"
-        }
-    }
-
-    fun refreshRole() {
-        holdsRole = ScreeningRole.holdsCallScreeningRole(activity)
-        roleAvailable = ScreeningRole.isRoleAvailable(activity)
-    }
-
-    fun refreshSms() {
-        smsGranted = activity.hasSmsAccess()
-        if (smsGranted) smsDeniedHard = false
-    }
-
-    fun refreshJournal() {
-        scope.launch {
-            val raw = app.prefs.blockedJournalJson.first()
-            journal = runCatching {
-                val arr = JSONArray(raw)
-                buildList {
-                    for (i in arr.length() - 1 downTo 0) {
-                        val o = arr.getJSONObject(i)
-                        add(
-                            JournalEntry(
-                                number = o.optString("number").ifBlank { "Numéro masqué" },
-                                pattern = o.optString("pattern"),
-                                at = o.optString("at"),
-                            ),
-                        )
-                    }
-                }
-            }.getOrDefault(emptyList())
-        }
-    }
-
-    fun refreshLastScreen() {
-        scope.launch {
-            val raw = app.prefs.lastScreenJson.first()
-            lastScreen = if (raw.isBlank()) {
-                null
-            } else {
-                runCatching {
-                    val o = JSONObject(raw)
-                    val action = o.optString("action")
-                    val normalized = o.optString("normalized").ifBlank { o.optString("raw") }
-                    val matched = o.optString("matched")
-                    val at = o.optString("at")
-                    val actionLabel = when (action) {
-                        "blocked" -> "bloqué"
-                        "allowed" -> "autorisé"
-                        else -> action
-                    }
-                    buildString {
-                        append("Dernier filtrage : $actionLabel")
-                        if (normalized.isNotBlank()) append(" · $normalized")
-                        if (matched.isNotBlank()) append(" · règle $matched")
-                        if (at.isNotBlank()) append("\n$at")
-                    }
-                }.getOrNull()
-            }
-        }
-    }
-
-    fun refreshListCount() {
-        scope.launch {
-            OfflineBootstrap.ensureBundledList(activity, app.prefs)
-            listCount = app.store.loadListEntries().size
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        refreshListCount()
-        refreshLastScreen()
-        refreshJournal()
-    }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                refreshRole()
-                refreshSms()
-                refreshLastScreen()
-                refreshJournal()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text("Accueil", style = MaterialTheme.typography.headlineSmall)
-        Text(
-            "Préfixes NPV intégrés ($listCount) et règles personnelles. Le filtrage est automatique dès que le rôle est accordé.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Card(
-            colors = CardDefaults.cardColors(
-                // Deep-pine block: `primary`, since `primaryContainer` is a light tone (ADR-009).
-                containerColor = if (holdsRole) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.errorContainer
-                },
-                contentColor = if (holdsRole) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onErrorContainer
-                },
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        Box(Modifier.heightIn(min = 112.dp)) {
+            ProtectionLight(lit = lit, modifier = Modifier.align(Alignment.CenterEnd))
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 24.dp, end = 72.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Filled.Shield,
+                        when (protection) {
+                            Protection.INACTIVE -> NmccIcons.Error
+                            Protection.UNAVAILABLE -> NmccIcons.Info
+                            else -> NmccIcons.Shield
+                        },
                         contentDescription = null,
                         modifier = Modifier.size(40.dp),
                     )
                     Column {
                         Text(
-                            if (holdsRole) "Protection active" else "Protection inactive",
+                            when (protection) {
+                                Protection.INACTIVE -> "Protection inactive"
+                                Protection.UNAVAILABLE -> "Filtrage indisponible"
+                                else -> "Protection active"
+                            },
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            if (holdsRole) "Rejet silencieux" else "Les appels ne sont pas filtrés.",
+                            when (protection) {
+                                Protection.ACTIVE -> "Rejet silencieux des numéros bloqués"
+                                Protection.CONTACTS_ONLY -> "Contacts uniquement : les numéros inconnus sont rejetés"
+                                Protection.INACTIVE -> "Le filtrage d’appels n’est pas activé sur ce téléphone : aucun appel n’est bloqué."
+                                Protection.UNAVAILABLE -> "Ce téléphone ne propose pas le filtrage d’appels. nomorecallcenter ne peut pas y bloquer d’appels."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
-                if (!holdsRole && !roleAvailable) {
-                    Text(
-                        "Le rôle de filtrage des appels n’est pas disponible sur cet appareil.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                // The single filled button of the screen.
+                if (protection == Protection.INACTIVE) {
+                    Button(
+                        onClick = onActivate,
+                        colors = ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError),
+                    ) { Text("Activer le filtrage") }
                 }
             }
-        }
-
-        Text("Filtrage des appels", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Ce n’est pas une autorisation d’application. C’est un rôle système (Applications par défaut → Filtrage d’appels / Identification et indésirables). L’autorisation SMS seule ne bloque pas les appels.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-
-        Button(
-            onClick = {
-                val intent = ScreeningRole.createRequestIntent(activity)
-                if (intent != null) {
-                    roleLauncher.launch(intent)
-                } else {
-                    statusMessage = "Impossible de demander le rôle de filtrage sur cet appareil"
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(if (holdsRole) "Confirmer le rôle de filtrage" else "Activer le filtrage des appels")
-        }
-        OutlinedButton(
-            onClick = {
-                ScreeningRole.openDefaultAppsSettings(activity)
-                statusMessage = "Choisissez NoMoreCallCenter comme application de filtrage d’appels"
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Applications par défaut")
-        }
-
-        Text("Dernier appel filtré", style = MaterialTheme.typography.titleMedium)
-        if (lastScreen == null) {
-            Text(
-                "Aucun pour l’instant. Si cela reste vide après un appel, Android n’a pas appelé cette application — le rôle n’est pas actif.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = extendedColors.statusBlocked,
-            )
-        } else {
-            Text(lastScreen!!, style = MaterialTheme.typography.bodyMedium)
-        }
-
-        Text("Activité récente", style = MaterialTheme.typography.titleMedium)
-        if (journal.isEmpty()) {
-            Text(
-                "Aucun appel bloqué enregistré sur cet appareil.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            journal.take(20).forEach { entry ->
-                ActivityRow(
-                    number = entry.number,
-                    reason = entry.pattern.ifBlank { "Rejet silencieux" },
-                    time = formatActivityTime(entry.at),
-                    status = "Rejeté",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-
-        Text("Simuler un appel", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Même correspondance que le service de filtrage (liste + règles personnelles). " +
-                "Aucun appel réel — sert à vérifier les préfixes. Un appel réel exige le rôle et la ligne « Dernier appel filtré ».",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = testNumber,
-            onValueChange = { testNumber = it },
-            label = { Text("Numéro fictif (ex. +33783123456 ou 0783123456)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        Button(
-            onClick = {
-                scope.launch {
-                    OfflineBootstrap.ensureBundledList(activity, app.prefs)
-                    val decision = decideIncoming(activity, app.prefs, app.store, testNumber)
-                    val blocked = decision.action == ScreenAction.BLOCK
-                    val at = Instant.now().toString()
-                    if (blocked) {
-                        app.prefs.appendBlockedJournal(
-                            decision.normalizedNumber ?: "Numéro masqué",
-                            decision.matchedPattern,
-                            at,
-                        )
-                    }
-                    testBlocked = blocked
-                    testResult = buildString {
-                        append(if (blocked) "BLOQUÉ" else "AUTORISÉ")
-                        decision.normalizedNumber?.let { append(" · normalisé $it") }
-                        decision.matchedPattern?.let { append(" · correspond à $it") }
-                            ?: append(" · aucune règle")
-                    }
-                    app.prefs.setLastScreenJson(
-                        JSONObject()
-                            .put("action", if (blocked) "blocked" else "allowed")
-                            .put("raw", testNumber)
-                            .put("normalized", decision.normalizedNumber ?: "")
-                            .put("matched", decision.matchedPattern ?: "")
-                            .put("at", at)
-                            .put("source", "simulate")
-                            .toString(),
-                    )
-                    refreshLastScreen()
-                    refreshJournal()
-                }
-            },
-            enabled = testNumber.filter { it.isDigit() }.length >= 2,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Vérifier ce numéro")
-        }
-        if (testResult != null) {
-            Text(
-                testResult!!,
-                color = if (testBlocked) extendedColors.statusBlocked else extendedColors.statusAllowed,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
-
-        Text("SMS (facultatif)", style = MaterialTheme.typography.titleMedium)
-        if (smsGranted) {
-            Text(
-                "Accès SMS accordé — filtre au mieux.",
-                color = extendedColors.statusAllowed,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        } else {
-            Button(
-                onClick = { smsPermissionLauncher.launch(smsPermissions) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Autoriser le filtrage SMS")
-            }
-            OutlinedButton(
-                onClick = {
-                    activity.openAppPermissionSettings()
-                    statusMessage = "Activez les SMS pour NoMoreCallCenter, puis revenez ici"
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Autorisations de l’application (SMS)")
-            }
-            if (smsDeniedHard) {
-                Text(
-                    "SMS refusés définitivement — à activer dans les réglages.",
-                    color = extendedColors.statusBlocked,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-
-        OutlinedButton(
-            onClick = {
-                scope.launch {
-                    refreshRole()
-                    refreshSms()
-                    refreshLastScreen()
-                    OfflineBootstrap.ensureBundledList(activity, app.prefs)
-                    listCount = app.store.loadListEntries().size
-                    statusMessage =
-                        "Rôle=${if (holdsRole) "oui" else "non"} · SMS=${if (smsGranted) "oui" else "non"} · liste=$listCount"
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Actualiser")
-        }
-        if (statusMessage != null) {
-            Text(statusMessage!!, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

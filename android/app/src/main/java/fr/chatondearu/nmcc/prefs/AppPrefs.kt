@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import fr.chatondearu.nmcc.store.JournalEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -24,6 +25,8 @@ class AppPrefs(private val context: Context) {
     private val keyBlockHidden = booleanPreferencesKey("block_hidden_numbers")
     private val keyNotifyBlocked = booleanPreferencesKey("notify_blocked")
     private val keyJournal = stringPreferencesKey("blocked_journal_json")
+    private val keySmsFilter = booleanPreferencesKey("sms_filter")
+    private val keyFirstRunDone = booleanPreferencesKey("first_run_done")
 
     val baseUrl: Flow<String> = context.dataStore.data.map { it[keyBaseUrl] ?: "" }
     val email: Flow<String> = context.dataStore.data.map { it[keyEmail] ?: "" }
@@ -32,6 +35,9 @@ class AppPrefs(private val context: Context) {
     val blockHiddenNumbers: Flow<Boolean> = context.dataStore.data.map { it[keyBlockHidden] ?: false }
     val notifyBlocked: Flow<Boolean> = context.dataStore.data.map { it[keyNotifyBlocked] ?: false }
     val blockedJournalJson: Flow<String> = context.dataStore.data.map { it[keyJournal] ?: "[]" }
+    /** On by default: before the switch existed, granting the permission was enough. */
+    val smsFilter: Flow<Boolean> = context.dataStore.data.map { it[keySmsFilter] ?: true }
+    val firstRunDone: Flow<Boolean> = context.dataStore.data.map { it[keyFirstRunDone] ?: false }
 
     suspend fun getBaseUrl(): String = baseUrl.first()
     suspend fun getEmail(): String = email.first()
@@ -101,17 +107,32 @@ class AppPrefs(private val context: Context) {
         context.dataStore.edit { it[keyNotifyBlocked] = enabled }
     }
 
-    /** Local blocked-call journal. Contacts are never written here from the provider. */
-    suspend fun appendBlockedJournal(number: String, pattern: String?, at: String) {
-        val arr = org.json.JSONArray(getBlockedJournalJson())
-        arr.put(
-            org.json.JSONObject()
-                .put("number", number)
-                .put("pattern", pattern ?: "")
-                .put("at", at),
-        )
-        while (arr.length() > 100) arr.remove(0)
-        context.dataStore.edit { it[keyJournal] = arr.toString() }
+    /**
+     * Local journal of screened calls. Contacts are never written here from the provider.
+     * The stored key keeps its old name ("blocked") so earlier entries are still read.
+     */
+    suspend fun appendJournal(entry: JournalEntry) {
+        context.dataStore.edit {
+            val arr = org.json.JSONArray(it[keyJournal] ?: "[]")
+            arr.put(
+                org.json.JSONObject()
+                    .put("number", entry.number)
+                    .put("pattern", entry.pattern)
+                    .put("at", entry.at)
+                    .put("action", if (entry.blocked) "blocked" else "allowed")
+                    .put("source", entry.source?.name),
+            )
+            while (arr.length() > 100) arr.remove(0)
+            it[keyJournal] = arr.toString()
+        }
+    }
+
+    suspend fun setSmsFilter(enabled: Boolean) {
+        context.dataStore.edit { it[keySmsFilter] = enabled }
+    }
+
+    suspend fun setFirstRunDone() {
+        context.dataStore.edit { it[keyFirstRunDone] = true }
     }
 
     /** Clears auth identity only — keeps bundled/local lists for offline screening. */

@@ -1,222 +1,235 @@
 package fr.chatondearu.nmcc.ui.screens
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import fr.chatondearu.nmcc.NmccApp
-import kotlinx.coroutines.flow.first
+import fr.chatondearu.nmcc.screening.hasContactsPermission
+import fr.chatondearu.nmcc.ui.components.NavRow
+import fr.chatondearu.nmcc.ui.components.SettingsSection
+import fr.chatondearu.nmcc.ui.components.Snackbars
+import fr.chatondearu.nmcc.ui.components.SwitchRow
 import kotlinx.coroutines.launch
 
+private val smsPermissions = arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
+
+private fun Context.granted(permission: String) =
+    ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+private fun Context.openAppSettings() {
+    startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+    )
+}
+
+data class SettingsState(
+    val contactsOnly: Boolean = false,
+    val blockHidden: Boolean = false,
+    val sms: Boolean = false,
+    val notifyBlocked: Boolean = false,
+    val email: String = "",
+    val baseUrl: String = "",
+    val version: String = "",
+)
+
+data class SettingsActions(
+    val onContactsOnly: (Boolean) -> Unit = {},
+    val onBlockHidden: (Boolean) -> Unit = {},
+    val onSms: (Boolean) -> Unit = {},
+    val onNotify: (Boolean) -> Unit = {},
+    val onTestNumber: () -> Unit = {},
+    val onConnect: () -> Unit = {},
+    val onSignOut: () -> Unit = {},
+    val onAbout: () -> Unit = {},
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onOpenLogin: () -> Unit, onSignedOut: () -> Unit) {
+fun SettingsScreen(
+    activity: Activity,
+    snackbars: Snackbars,
+    onOpenLogin: () -> Unit,
+    onOpenAbout: () -> Unit,
+    onOpenRules: () -> Unit,
+) {
     val app = NmccApp.instance
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var baseUrl by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf(false) }
-    var contactsOnly by remember { mutableStateOf(false) }
-    var blockHidden by remember { mutableStateOf(false) }
-    var notifyBlocked by remember { mutableStateOf(false) }
+    val contactsOnly by app.prefs.contactsOnly.collectAsState(initial = false)
+    val blockHidden by app.prefs.blockHiddenNumbers.collectAsState(initial = false)
+    val smsFilter by app.prefs.smsFilter.collectAsState(initial = true)
+    val notifyBlocked by app.prefs.notifyBlocked.collectAsState(initial = false)
+    val email by app.prefs.email.collectAsState(initial = "")
+    val baseUrl by app.prefs.baseUrl.collectAsState(initial = "")
 
-    val contactsPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        scope.launch {
-            app.prefs.setContactsOnly(granted)
-            contactsOnly = granted
-        }
+    fun smsGranted() = smsPermissions.all { activity.granted(it) }
+    var smsAccess by remember { mutableStateOf(smsGranted()) }
+    var contactsAccess by remember { mutableStateOf(hasContactsPermission(activity)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        smsAccess = smsGranted()
+        contactsAccess = hasContactsPermission(activity)
     }
-    val notifyPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        scope.launch {
-            app.prefs.setNotifyBlocked(granted)
-            notifyBlocked = granted
-        }
+    var testing by rememberSaveable { mutableStateOf(false) }
+
+    fun refused(message: String) = snackbars.show(message, "Ouvrir les réglages") { activity.openAppSettings() }
+
+    val contactsRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        contactsAccess = granted
+        scope.launch { app.prefs.setContactsOnly(granted) }
+        if (!granted) refused("Accès aux contacts refusé : « Contacts uniquement » reste désactivé.")
+    }
+    val notifyRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        scope.launch { app.prefs.setNotifyBlocked(granted) }
+        if (!granted) refused("Notifications refusées : aucune ne sera affichée.")
+    }
+    val smsRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        smsAccess = smsGranted()
+        scope.launch { app.prefs.setSmsFilter(smsAccess) }
+        if (!smsAccess) refused("Accès aux SMS refusé : le filtrage des SMS reste désactivé.")
     }
 
-    LaunchedEffect(Unit) {
-        baseUrl = app.prefs.baseUrl.first()
-        email = app.prefs.email.first()
-        contactsOnly = app.prefs.contactsOnly.first()
-        blockHidden = app.prefs.blockHiddenNumbers.first()
-        notifyBlocked = app.prefs.notifyBlocked.first()
+    val version = remember {
+        activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Paramètres", style = MaterialTheme.typography.headlineSmall)
-        PrefSwitch(
-            title = "Contacts uniquement",
-            subtitle = "Les numéros hors contacts sont rejetés. La liste des contacts reste sur l’appareil.",
-            checked = contactsOnly,
-            onCheckedChange = { enabled ->
-                if (!enabled) {
-                    scope.launch {
-                        app.prefs.setContactsOnly(false)
-                        contactsOnly = false
-                    }
+    SettingsContent(
+        state = SettingsState(
+            contactsOnly = contactsOnly && contactsAccess,
+            blockHidden = blockHidden,
+            sms = smsFilter && smsAccess,
+            notifyBlocked = notifyBlocked,
+            email = email,
+            baseUrl = baseUrl,
+            version = version,
+        ),
+        actions = SettingsActions(
+            onContactsOnly = { on ->
+                if (on && !contactsAccess) {
+                    contactsRequest.launch(Manifest.permission.READ_CONTACTS)
                 } else {
-                val granted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.READ_CONTACTS,
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (granted) {
-                    scope.launch {
-                        app.prefs.setContactsOnly(true)
-                        contactsOnly = true
-                    }
-                } else {
-                    contactsPermission.launch(Manifest.permission.READ_CONTACTS)
-                }
+                    scope.launch { app.prefs.setContactsOnly(on) }
                 }
             },
-        )
-        PrefSwitch(
-            title = "Bloquer les numéros masqués",
-            subtitle = "Rejeter les appels sans numéro.",
-            checked = blockHidden,
-            onCheckedChange = { enabled ->
+            onBlockHidden = { on -> scope.launch { app.prefs.setBlockHiddenNumbers(on) } },
+            onSms = { on ->
+                if (on && !smsAccess) {
+                    smsRequest.launch(smsPermissions)
+                } else {
+                    scope.launch { app.prefs.setSmsFilter(on) }
+                }
+            },
+            onNotify = { on ->
+                if (on && Build.VERSION.SDK_INT >= 33 && !activity.granted(Manifest.permission.POST_NOTIFICATIONS)) {
+                    notifyRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    scope.launch { app.prefs.setNotifyBlocked(on) }
+                }
+            },
+            onTestNumber = { testing = true },
+            onConnect = onOpenLogin,
+            onSignOut = {
                 scope.launch {
-                    app.prefs.setBlockHiddenNumbers(enabled)
-                    blockHidden = enabled
+                    app.api.clearCookies()
+                    app.prefs.clearSessionLocal()
                 }
             },
-        )
-        PrefSwitch(
-            title = "Notifier un appel bloqué",
-            subtitle = "Désactivé par défaut. L’appel reste rejeté en silence ; une notification locale est ajoutée.",
-            checked = notifyBlocked,
-            onCheckedChange = { enabled ->
-                if (!enabled) {
-                    scope.launch {
-                        app.prefs.setNotifyBlocked(false)
-                        notifyBlocked = false
-                    }
-                } else if (Build.VERSION.SDK_INT >= 33) {
-                    val granted = ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.POST_NOTIFICATIONS,
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                    if (granted) {
-                        scope.launch {
-                            app.prefs.setNotifyBlocked(true)
-                            notifyBlocked = true
-                        }
-                    } else {
-                        notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                } else {
-                    scope.launch {
-                        app.prefs.setNotifyBlocked(true)
-                        notifyBlocked = true
-                    }
-                }
-            },
-        )
-        Text(
-            "Facultatif : indiquez l’URL d’une instance pour synchroniser règles et statistiques.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = baseUrl,
-            onValueChange = { baseUrl = it },
-            label = { Text("URL de l’instance") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        if (email.isNotBlank()) {
-            Text("Connecté en tant que $email", style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Text("Non connecté (hors ligne)", style = MaterialTheme.typography.bodyMedium)
-        }
-        Button(
-            onClick = {
-                scope.launch {
-                    app.prefs.setBaseUrl(baseUrl)
-                    saved = true
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
+            onAbout = onOpenAbout,
+        ),
+    )
+
+    if (testing) {
+        ModalBottomSheet(
+            onDismissRequest = { testing = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
-            Text("Enregistrer l’URL")
-        }
-        if (saved) {
-            Text("Enregistré", style = MaterialTheme.typography.bodySmall)
-        }
-        OutlinedButton(
-            onClick = onOpenLogin,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Se connecter à l’instance")
-        }
-        if (email.isNotBlank()) {
-            Button(
-                onClick = {
-                    scope.launch {
-                        app.api.clearCookies()
-                        app.prefs.clearSessionLocal()
-                        onSignedOut()
-                    }
+            TestNumberSheetContent(
+                onOpenRules = {
+                    testing = false
+                    onOpenRules()
                 },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Se déconnecter")
-            }
+            )
         }
     }
 }
 
+/** Four sections (AND-13). */
 @Composable
-private fun PrefSwitch(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall)
+fun SettingsContent(state: SettingsState, actions: SettingsActions) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        SettingsSection("Filtrage") {
+            SwitchRow(
+                "Contacts uniquement",
+                "Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.",
+                state.contactsOnly,
+                actions.onContactsOnly,
+            )
+            SwitchRow(
+                "Bloquer les numéros masqués",
+                "Les appels sans numéro sont rejetés.",
+                state.blockHidden,
+                actions.onBlockHidden,
+            )
+            SwitchRow(
+                "Filtrer aussi les SMS (expérimental)",
+                "Écarte les SMS des numéros bloqués. Seul le numéro de l’expéditeur est lu, jamais le texte. Peut rester sans effet sur ce téléphone.",
+                state.sms,
+                actions.onSms,
+            )
+            NavRow("Tester un numéro", "Voir ce que ferait le filtrage, sans rien enregistrer.", actions.onTestNumber)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        SettingsSection("Notifications") {
+            SwitchRow(
+                "Notifier un appel bloqué",
+                "L’appel reste rejeté en silence. La notification n’émet aucun son.",
+                state.notifyBlocked,
+                actions.onNotify,
+            )
+        }
+        SettingsSection("Instance") {
+            if (state.email.isBlank()) {
+                NavRow("Connecter une instance", "Liste partagée et statistiques communes. Facultatif.", actions.onConnect)
+            } else {
+                ListItem(
+                    headlineContent = { Text(state.email) },
+                    supportingContent = { Text(state.baseUrl) },
+                    trailingContent = { TextButton(actions.onSignOut) { Text("Se déconnecter") } },
+                )
+            }
+        }
+        SettingsSection("À propos") {
+            NavRow(
+                "À propos de nomorecallcenter",
+                "Version ${state.version} · licence, code source, données",
+                actions.onAbout,
+            )
+        }
     }
 }

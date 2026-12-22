@@ -59,22 +59,24 @@ private enum class RulesTab { DEFAULT, PERSONAL }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RulesScreen() {
+fun RulesScreen(prefillNumber: String? = null, prefillEffect: String? = null) {
     val app = NmccApp.instance
     val scope = rememberCoroutineScope()
     var tab by remember { mutableStateOf(RulesTab.PERSONAL) }
     var personalRules by remember { mutableStateOf<List<SyncRule>>(emptyList()) }
     var defaultEntries by remember { mutableStateOf<List<SyncListEntry>>(emptyList()) }
-    var countryCode by remember { mutableStateOf("33") }
+    var countryCode by remember { mutableStateOf(prefillNumber?.let(::callingCodeOf) ?: "33") }
     var countryExpanded by remember { mutableStateOf(false) }
-    var pattern by remember { mutableStateOf("") }
-    var matchType by remember { mutableStateOf("prefix") }
-    var effect by remember { mutableStateOf("block") }
+    var pattern by remember { mutableStateOf(prefillNumber.orEmpty()) }
+    var matchType by remember { mutableStateOf(if (prefillNumber == null) "prefix" else "exact") }
+    var effect by remember { mutableStateOf(prefillEffect ?: "block") }
     var ttl by remember { mutableStateOf("7d") }
     var message by remember { mutableStateOf<String?>(null) }
     var rulePendingDelete by remember { mutableStateOf<SyncRule?>(null) }
 
-    val selectedCountry = countryOptions.firstOrNull { it.callingCode == countryCode } ?: countryOptions.first()
+    // A number prefilled from the journal can come from a country the menu does not list.
+    val selectedCountry = countryOptions.firstOrNull { it.callingCode == countryCode }
+        ?: CountryOption(countryCode, "Autre pays")
     val preview = remember(countryCode, pattern) {
         runCatching { expandCountryPrefixPatterns(countryCode, pattern) }.getOrDefault(emptyList())
     }
@@ -134,13 +136,11 @@ fun RulesScreen() {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 24.dp),
     ) {
         item {
-            Text("Règles", style = MaterialTheme.typography.headlineSmall)
             Text(
                 "Tranches officielles FR (intégrées) et vos règles personnelles. Activez ou désactivez. " +
                     "Le rôle de filtrage doit être actif (Accueil).",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
             )
         }
 
@@ -328,7 +328,7 @@ fun RulesScreen() {
             }
             if (defaultEntries.isEmpty()) {
                 item {
-                    Text("Liste vide — actualisez depuis Accueil", style = MaterialTheme.typography.bodySmall)
+                    Text("Liste vide", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

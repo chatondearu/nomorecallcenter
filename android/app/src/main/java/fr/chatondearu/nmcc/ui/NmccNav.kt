@@ -1,99 +1,162 @@
 package fr.chatondearu.nmcc.ui
 
 import android.app.Activity
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Rule
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import android.net.Uri
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import fr.chatondearu.nmcc.NmccApp
+import fr.chatondearu.nmcc.screening.ScreeningRole
+import fr.chatondearu.nmcc.ui.components.Snackbars
+import fr.chatondearu.nmcc.ui.screens.AboutScreen
 import fr.chatondearu.nmcc.ui.screens.HomeScreen
+import fr.chatondearu.nmcc.ui.screens.JournalScreen
 import fr.chatondearu.nmcc.ui.screens.LoginScreen
+import fr.chatondearu.nmcc.ui.screens.OnboardingScreen
 import fr.chatondearu.nmcc.ui.screens.RulesScreen
 import fr.chatondearu.nmcc.ui.screens.SettingsScreen
 import fr.chatondearu.nmcc.ui.screens.StatsScreen
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
-private data class Tab(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private const val RULES = "rules?number={number}&effect={effect}"
+private const val JOURNAL = "journal?event={event}"
+
+private fun optionalArg(name: String) = navArgument(name) {
+    type = NavType.StringType
+    nullable = true
+}
+
+/** A tab keeps its state, and Back from any tab goes home, then leaves the app (AND-18). */
+private fun NavHostController.openTab(route: String) {
+    // Restoring "home" would bring back the screen that was stacked on it.
+    if (route == "home") {
+        popBackStack("home", inclusive = false)
+        return
+    }
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
 
 @Composable
-fun NmccNav(activity: Activity, designRoute: String? = null) {
+fun NmccNav(
+    activity: Activity,
+    designRoute: String? = null,
+    eventKey: String? = null,
+    onEventOpened: () -> Unit = {},
+) {
+    val app = NmccApp.instance
+    val scope = rememberCoroutineScope()
+    // Null until the flag is read.
+    var firstRunDone by remember { mutableStateOf<Boolean?>(null) }
+    // Step of the first run when the inactive card asks for it again.
+    var firstRunAgain by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        // A member who already granted the role before this version has nothing to set up.
+        firstRunDone = app.prefs.firstRunDone.first() || ScreeningRole.holdsCallScreeningRole(activity)
+    }
+
+    val done = firstRunDone ?: return
+    val showFirstRun = when {
+        designRoute != null -> designRoute == "onboarding"
+        eventKey != null -> false
+        else -> !done || firstRunAgain
+    }
+    if (showFirstRun) {
+        Surface(Modifier.fillMaxSize()) {
+            OnboardingScreen(
+                activity = activity,
+                initialStep = if (firstRunAgain) 1 else 0,
+                onDone = {
+                    scope.launch {
+                        app.prefs.setFirstRunDone()
+                        firstRunDone = true
+                        firstRunAgain = false
+                    }
+                },
+            )
+        }
+        return
+    }
+
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
+    val host = remember { SnackbarHostState() }
+    val snackbars = remember { Snackbars(host, scope) }
+    val route = entry?.destination?.route?.substringBefore('?') ?: "home"
 
-    LaunchedEffect(designRoute) {
-        val route = designRoute ?: return@LaunchedEffect
-        if (route !in setOf("home", "rules", "stats", "settings", "login"))
-            return@LaunchedEffect
-        nav.navigate(route) {
-            launchSingleTop = true
-        }
-    }
-    val route = entry?.destination?.route
-    val showBar = route in setOf("home", "rules", "stats", "settings")
-
-    val tabs = listOf(
-        Tab("home", "Accueil", Icons.Filled.Home),
-        Tab("rules", "Règles", Icons.AutoMirrored.Filled.Rule),
-        Tab("stats", "Statistiques", Icons.Filled.BarChart),
-        Tab("settings", "Paramètres", Icons.Filled.Settings),
-    )
-
-    Scaffold(
-        bottomBar = {
-            if (showBar) {
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = route == tab.route,
-                            onClick = { nav.navigate(tab.route) { launchSingleTop = true } },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) },
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        NavHost(
-            navController = nav,
-            startDestination = "home",
-            modifier = Modifier.padding(padding),
-        ) {
-            composable("login") {
-                LoginScreen(
-                    onLoggedIn = {
-                        nav.navigate("home") {
-                            popUpTo("login") { inclusive = true }
-                        }
+    NmccFrame(route = route, snackbar = host, onTab = nav::openTab, onBack = { nav.popBackStack() }) {
+        NavHost(navController = nav, startDestination = "home") {
+            composable("home") {
+                HomeScreen(
+                    onActivate = { firstRunAgain = true },
+                    onOpenJournal = { key ->
+                        nav.navigate(if (key == null) "journal" else "journal?event=${Uri.encode(key)}")
                     },
                 )
             }
-            composable("home") { HomeScreen(activity = activity) }
-            composable("rules") { RulesScreen() }
-            composable("stats") { StatsScreen() }
+            composable(JOURNAL, arguments = listOf(optionalArg("event"))) {
+                JournalScreen(
+                    eventKey = it.arguments?.getString("event"),
+                    snackbars = snackbars,
+                    onOpenRules = { nav.openTab("rules") },
+                    onPrefillRule = { number, effect -> nav.navigate("rules?number=$number&effect=$effect") },
+                    onTestNumber = { nav.openTab("settings") },
+                )
+            }
+            composable(RULES, arguments = listOf(optionalArg("number"), optionalArg("effect"))) {
+                RulesScreen(
+                    prefillNumber = it.arguments?.getString("number"),
+                    prefillEffect = it.arguments?.getString("effect"),
+                )
+            }
+            composable("stats") {
+                StatsScreen(onOpenCall = { key -> nav.navigate("journal?event=${Uri.encode(key)}") })
+            }
             composable("settings") {
                 SettingsScreen(
+                    activity = activity,
+                    snackbars = snackbars,
                     onOpenLogin = { nav.navigate("login") },
-                    onSignedOut = {
-                        nav.navigate("home") {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    },
+                    onOpenAbout = { nav.navigate("about") },
+                    onOpenRules = { nav.openTab("rules") },
                 )
             }
+            composable("about") { AboutScreen() }
+            composable("login") {
+                LoginScreen(onLoggedIn = { nav.popBackStack() })
+            }
+        }
+        // After NavHost: the Scaffold composes it late, and navigating needs its graph.
+        LaunchedEffect(designRoute) {
+            val target = designRoute ?: return@LaunchedEffect
+            if (target != "onboarding") nav.navigate(target) { launchSingleTop = true }
+        }
+        LaunchedEffect(eventKey) {
+            val key = eventKey ?: return@LaunchedEffect
+            nav.navigate("journal?event=${Uri.encode(key)}") { popUpTo("home") }
+            onEventOpened()
         }
     }
 }

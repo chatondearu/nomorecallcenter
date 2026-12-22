@@ -89,6 +89,9 @@ try {
           let product = null
           if (pair.surface === 'android') {
             product = await fs.readFile(path.join(out, 'android', `${pair.screen}-${theme}.png`)).catch(() => null)
+            // A registered screen without a shot must not pass as green.
+            if (!product)
+              problems.push(`${label}: no product capture (ScreenCaptureTest)`)
           }
           else {
             side = 'product'
