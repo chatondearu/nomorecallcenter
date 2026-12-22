@@ -3,70 +3,88 @@ definePageMeta({
   middleware: 'admin',
 })
 
+useHead({ title: 'Vue d’ensemble' })
+
+type Counters = Record<'screened' | 'blocked' | 'allowed', number>
+
 interface InstanceStats {
   proposalFunnel?: {
-    submitted: number
     pending: number
     approved: number
     rejected: number
   }
   eventVolume?: number
-  counters?: {
-    '7d': { screened: number, blocked: number, allowed: number }
-    '30d': { screened: number, blocked: number, allowed: number }
-  }
+  counters: { '7d': Counters, '30d': Counters }
 }
 
-const { apiFetch } = useApi()
+const { apiFetch, errorMessage } = useApi()
+// The last successful data: a failed poll never replaces it (ADM-10).
 const stats = ref<InstanceStats | null>(null)
-const error = ref<string | null>(null)
-const loading = ref(true)
-const statsStatus = ref('')
-let statsSignature = ''
+const updatedAt = ref('')
+const failure = ref('')
+const announcement = ref('')
+let signature = ''
 
-const funnelTiles = computed(() => [
-  { label: 'Propositions en attente', value: stats.value?.proposalFunnel?.pending ?? 0 },
-  { label: 'Approuvées', value: stats.value?.proposalFunnel?.approved ?? 0 },
-  { label: 'Rejetées', value: stats.value?.proposalFunnel?.rejected ?? 0 },
-  { label: 'Volume d’événements', value: stats.value?.eventVolume ?? 0 },
-])
+const funnel = computed(() => stats.value?.proposalFunnel ?? { pending: 0, approved: 0, rejected: 0 })
 
-const windowTiles = computed(() => {
+const queueTitle = computed(() => {
+  const n = funnel.value.pending
+  if (!n)
+    return 'Aucune proposition en attente'
+  return n === 1 ? '1 proposition en attente' : `${n} propositions en attente`
+})
+
+const isFresh = computed(() => {
+  if (!stats.value)
+    return false
+  const { pending, approved, rejected } = funnel.value
+  const calls = Object.values(stats.value.counters).flatMap(window => Object.values(window))
+  return [pending, approved, rejected, stats.value.eventVolume ?? 0, ...calls].every(n => !n)
+})
+
+const columns = [
+  { key: 'label', label: 'Issue' },
+  { key: 'week', label: '7 j', align: 'end' as const },
+  { key: 'month', label: '30 j', align: 'end' as const },
+]
+
+const rows = computed(() => {
   const counters = stats.value?.counters
   if (!counters)
     return []
-  return [
-    { label: 'Filtrés (7 j)', value: counters['7d'].screened },
-    { label: 'Bloqués (7 j)', value: counters['7d'].blocked },
-    { label: 'Autorisés (7 j)', value: counters['7d'].allowed },
-    { label: 'Filtrés (30 j)', value: counters['30d'].screened },
-    { label: 'Bloqués (30 j)', value: counters['30d'].blocked },
-    { label: 'Autorisés (30 j)', value: counters['30d'].allowed },
-  ]
+  const format = new Intl.NumberFormat('fr-FR')
+  return ([
+    { key: 'screened', label: 'Analysés', tone: 'neutral' },
+    { key: 'blocked', label: 'Bloqués', tone: 'blocked' },
+    { key: 'allowed', label: 'Autorisés', tone: 'allowed' },
+  ] as const).map(row => ({
+    ...row,
+    week: format.format(counters['7d'][row.key]),
+    month: format.format(counters['30d'][row.key]),
+  }))
 })
 
 async function load() {
   try {
-    stats.value = await apiFetch<InstanceStats>('/api/stats/instance')
-    error.value = null
-    const nextSignature = JSON.stringify(stats.value)
-    if (statsSignature && nextSignature !== statsSignature)
-      statsStatus.value = 'Compteurs mis à jour.'
-    statsSignature = nextSignature
+    const next = await apiFetch<InstanceStats>('/api/stats/instance')
+    stats.value = next
+    failure.value = ''
+    updatedAt.value = new Date().toLocaleTimeString('fr-FR')
+    // `retentionCutoff` moves at every call: compare what is shown only.
+    const shown = JSON.stringify([next.proposalFunnel, next.counters])
+    if (signature && shown !== signature)
+      announcement.value = 'Compteurs mis à jour.'
+    signature = shown
   }
   catch (e: unknown) {
-    const err = e as { statusMessage?: string }
-    error.value = err?.statusMessage || 'Impossible de charger les statistiques.'
-  }
-  finally {
-    loading.value = false
+    failure.value = errorMessage(e)
   }
 }
 
-await load()
-
+// Loaded in the browser only, so the update time is the reader's local time.
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
+  void load()
   timer = setInterval(() => {
     void load()
   }, 5000)
@@ -79,50 +97,82 @@ onUnmounted(() => {
 
 <template>
   <div class="flex flex-col gap-lg max-w-5xl">
-    <header>
-      <h1 class="text-2xl font-bold text-system-on-surface">
-        Vue d’ensemble
-      </h1>
-      <p class="text-system-on-surface-variant text-sm mt-xs">
-        Compteurs de l’instance, rafraîchis toutes les 5 s.
-      </p>
-    </header>
+    <PageHeader title="Vue d’ensemble" description="Ce qui attend une décision, puis l’activité de l’instance.">
+      <template #action>
+        <p v-if="updatedAt && !failure" class="text-system-on-surface-variant num">
+          Mis à jour à {{ updatedAt }} · actualisation automatique
+        </p>
+      </template>
+    </PageHeader>
 
     <p class="sr-only" aria-live="polite">
-      {{ statsStatus }}
+      {{ announcement }}
     </p>
-    <p v-if="error" class="text-error text-sm" role="alert">
-      {{ error }}
-    </p>
-    <p v-else-if="loading" class="text-system-on-surface-variant text-sm">
+
+    <Banner v-if="failure" :tone="stats ? 'watch' : 'error'">
+      <template v-if="stats">
+        Données non actualisées. {{ failure }} Dernière mise à jour à {{ updatedAt }}.
+      </template>
+      <template v-else>
+        {{ failure }}
+      </template>
+      <template #action>
+        <Button variant="text" size="sm" @click="load">
+          Réessayer
+        </Button>
+      </template>
+    </Banner>
+
+    <p v-if="!stats && !failure" class="text-system-on-surface-variant">
       Chargement…
     </p>
 
-    <template v-else>
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
-        <StatTile
-          v-for="tile in funnelTiles"
-          :key="tile.label"
-          :label="tile.label"
-          :value="tile.value"
-        />
-      </section>
+    <EmptyState v-else-if="isFresh" title="Aucun appel analysé pour l’instant">
+      <template #illustration>
+        <NmccIllustration name="repos" />
+      </template>
+      Les compteurs sur 7 et 30 jours apparaîtront après le premier appel filtré par un membre.
+      <template #action>
+        <Button to="/invites">
+          Inviter un membre
+        </Button>
+      </template>
+    </EmptyState>
 
-      <section v-if="windowTiles.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
-        <StatTile
-          v-for="tile in windowTiles"
-          :key="tile.label"
-          :label="tile.label"
-          :value="tile.value"
-        />
-      </section>
-
-      <NuxtLink
-        to="/proposals"
-        class="text-sm font-medium text-system-primary hover:underline w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-primary"
+    <template v-else-if="stats">
+      <section
+        class="flex flex-wrap items-center justify-between gap-md rounded-card border border-system-outline-variant bg-system-surface-container p-md"
+        aria-labelledby="queue-title"
       >
-        Examiner la file
-      </NuxtLink>
+        <div class="flex flex-col gap-xs">
+          <h2 id="queue-title" class="text-title-lg num">
+            {{ queueTitle }}
+          </h2>
+          <p class="text-system-on-surface-variant">
+            Depuis la création de l’instance : {{ funnel.approved }} approuvées, {{ funnel.rejected }} rejetées.
+          </p>
+        </div>
+        <Button v-if="funnel.pending" to="/proposals">
+          Examiner les propositions
+        </Button>
+      </section>
+
+      <section class="flex flex-col gap-sm" aria-labelledby="calls-title">
+        <h2 id="calls-title" class="text-title-md">
+          Appels
+        </h2>
+        <DataTable class="max-w-128" :columns="columns" :rows="rows" row-key="key">
+          <template #cell-label="{ row }">
+            <StatusPill :tone="row.tone">
+              {{ row.label }}
+            </StatusPill>
+          </template>
+        </DataTable>
+        <p class="text-system-on-surface-variant">
+          Tous membres confondus. Détail appel par appel :
+          <NuxtLink to="/events" class="text-system-primary underline underline-offset-2">Événements</NuxtLink>.
+        </p>
+      </section>
     </template>
   </div>
 </template>

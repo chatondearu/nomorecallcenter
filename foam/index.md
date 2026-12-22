@@ -73,7 +73,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-76-android-rules\|PLAN-76]] Android: rules list and rule form | draft |
 | [[plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | draft |
 | [[prd/PRD-79-admin-console\|PRD-79]] Admin console | approved |
-| [[plans/PLAN-79-admin-shell-login-overview\|PLAN-79]] Admin: shell, sign-in, overview | draft |
+| [[plans/PLAN-79-admin-shell-login-overview\|PLAN-79]] Admin: shell, sign-in, overview | in review |
 | [[plans/PLAN-80-admin-moderation-and-shared-list\|PLAN-80]] Admin: moderation, shared list | draft |
 | [[plans/PLAN-81-admin-members-and-invitations\|PLAN-81]] Admin: members and invitations | draft |
 | [[plans/PLAN-82-admin-events-and-reveal\|PLAN-82]] Admin: events and reveal | draft |

@@ -2,6 +2,7 @@
 definePageMeta({
   middleware: 'admin',
 })
+useHead({ title: 'Modération' })
 
 interface Proposal {
   id: string

@@ -22,7 +22,8 @@ const page = await context.newPage()
 
 await page.goto(`${base}/login`, { waitUntil: 'networkidle' })
 await page.getByLabel('E-mail').fill(email)
-await page.getByLabel('Mot de passe').fill(password)
+// Exact: the visibility button is labelled "Afficher le mot de passe".
+await page.getByLabel('Mot de passe', { exact: true }).fill(password)
 await page.getByRole('button', { name: 'Se connecter' }).click()
 await page.waitForURL(url => !url.pathname.endsWith('/login'), { timeout: 15_000 })
 

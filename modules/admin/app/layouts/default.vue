@@ -8,10 +8,10 @@ watch(() => route.path, () => {
 })
 
 const links = [
-  { to: '/', label: 'Vue d’ensemble' },
-  { to: '/proposals', label: 'Modération' },
-  { to: '/invites', label: 'Membres' },
-  { to: '/events', label: 'Événements' },
+  { to: '/', label: 'Vue d’ensemble', icon: 'dashboard' },
+  { to: '/proposals', label: 'Modération', icon: 'inbox' },
+  { to: '/invites', label: 'Membres et invitations', icon: 'group' },
+  { to: '/events', label: 'Événements', icon: 'call' },
 ] as const
 
 async function onSignOut() {
@@ -28,59 +28,49 @@ async function onSignOut() {
     >
       Aller au contenu
     </a>
-    <button
-      type="button"
-      class="md:hidden m-sm w-fit rounded-lg px-md py-sm text-sm text-system-on-surface hover:bg-system-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-primary"
-      :aria-expanded="navOpen"
-      aria-controls="admin-nav"
-      @click="navOpen = !navOpen"
-    >
-      Menu
-    </button>
+    <div class="md:hidden flex items-center justify-between gap-md px-md py-sm bg-system-surface-container-low">
+      <BrandLogo :height="24" />
+      <Button
+        variant="text"
+        :aria-expanded="navOpen"
+        aria-controls="admin-nav"
+        @click="navOpen = !navOpen"
+      >
+        Menu
+      </Button>
+    </div>
     <aside
       id="admin-nav"
-      class="w-full md:w-72 shrink-0 border-r border-system-outline-variant bg-system-surface-container-low p-md flex-col"
+      class="w-full md:w-72 shrink-0 border-r border-system-outline-variant bg-system-surface-container-low p-md flex-col gap-md"
       :class="navOpen ? 'flex' : 'hidden md:flex'"
     >
-      <div class="px-sm py-sm mb-md border-b border-system-outline-variant">
-        <p class="text-system-on-surface font-semibold truncate" translate="no">
-          nomorecallcenter
-        </p>
-        <p class="text-system-on-surface-variant text-sm mt-xs">
+      <div class="flex flex-col gap-xs px-3">
+        <BrandLogo class="max-md:hidden" :height="22" />
+        <p class="text-body-sm text-system-on-surface-variant">
           Administration
         </p>
       </div>
 
-      <nav class="flex flex-col gap-1 flex-1" aria-label="Administration">
-        <NuxtLink
-          v-for="link in links"
-          :key="link.to"
-          :to="link.to"
-          class="rounded-lg px-md py-sm text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-primary"
-          :class="route.path === link.to
-            ? 'bg-system-secondary-container text-system-on-secondary-container font-medium'
-            : 'text-system-on-surface-variant hover:bg-system-surface-container hover:text-system-on-surface'"
-          :aria-current="route.path === link.to ? 'page' : undefined"
-        >
+      <nav class="flex flex-col gap-xs flex-1" aria-label="Administration">
+        <NavItem v-for="link in links" :key="link.to" :to="link.to">
+          <template #icon>
+            <NmccIcon :name="link.icon" />
+          </template>
           {{ link.label }}
-        </NuxtLink>
+        </NavItem>
       </nav>
 
-      <div class="border-t border-system-outline-variant pt-md text-sm">
-        <p class="text-system-on-surface-variant truncate px-sm" :title="user?.email">
+      <div class="flex flex-col items-start gap-xs border-t border-system-outline-variant pt-md">
+        <p class="max-w-full truncate px-3 text-system-on-surface-variant" :title="user?.email">
           {{ user?.email }}
         </p>
-        <button
-          type="button"
-          class="mt-sm rounded-lg px-sm py-sm text-system-on-surface-variant hover:bg-system-surface-container hover:text-system-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-primary"
-          @click="onSignOut"
-        >
-          Déconnexion
-        </button>
+        <Button variant="text" @click="onSignOut">
+          Se déconnecter
+        </Button>
       </div>
     </aside>
 
-    <main id="contenu" class="min-w-0 flex-1 p-lg overflow-auto bg-system-surface">
+    <main id="contenu" tabindex="-1" class="min-w-0 flex-1 p-lg overflow-auto bg-system-surface">
       <slot />
     </main>
   </div>

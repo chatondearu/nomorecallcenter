@@ -20,5 +20,12 @@ export function useApi() {
     })
   }
 
-  return { apiFetch, apiBase: base }
+  /** French sentence to show; the server text only goes to the console. */
+  function errorMessage(error: unknown): string {
+    const err = error as { statusCode?: number, statusMessage?: string, data?: { message?: string } } | null
+    console.warn('[api]', err?.statusCode, err?.data?.message || err?.statusMessage || error)
+    return apiErrorMessage(error)
+  }
+
+  return { apiFetch, apiBase: base, errorMessage }
 }

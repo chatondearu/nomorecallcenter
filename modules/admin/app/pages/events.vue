@@ -2,6 +2,7 @@
 definePageMeta({
   middleware: 'admin',
 })
+useHead({ title: 'Événements' })
 
 interface FeedEvent {
   id: string
