@@ -10,6 +10,7 @@ watch(() => route.path, () => {
 const links = [
   { to: '/', label: 'Vue d’ensemble', icon: 'dashboard' },
   { to: '/proposals', label: 'Modération', icon: 'inbox' },
+  { to: '/shared-list', label: 'Liste partagée', icon: 'list' },
   { to: '/invites', label: 'Membres et invitations', icon: 'group' },
   { to: '/events', label: 'Événements', icon: 'call' },
 ] as const
@@ -73,5 +74,6 @@ async function onSignOut() {
     <main id="contenu" tabindex="-1" class="min-w-0 flex-1 p-lg overflow-auto bg-system-surface">
       <slot />
     </main>
+    <Toast />
   </div>
 </template>

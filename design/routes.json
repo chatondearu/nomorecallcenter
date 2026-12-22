@@ -8,6 +8,6 @@
     "baseEnv": "DEV_URL_ADMIN",
     "baseDefault": "http://127.0.0.1:3001",
     "storageState": ".playwright/admin.json",
-    "paths": ["/login", "/", "/proposals", "/invites", "/events"]
+    "paths": ["/login", "/", "/proposals", "/shared-list","/invites", "/events"]
   }
 }
