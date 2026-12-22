@@ -1,6 +1,6 @@
 ---
 title: "feat(design): prototype the first-run admin setup and account creation screens"
-status: in-progress
+status: in-review
 priority: P1
 updated: 2026-12-22
 github_issue: 85
