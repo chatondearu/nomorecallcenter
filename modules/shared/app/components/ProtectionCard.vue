@@ -30,7 +30,17 @@ withDefaults(defineProps<{
           : 'Le filtrage d’appels n’est pas activé sur ce téléphone.') }}
       </p>
     </div>
-    <div v-if="$slots.action" class="mt-sm w-full">
+    <!--
+      The card is already filled, so its button inverts to stay the single primary action.
+      `!`: these classes have the specificity of the button's own colour classes.
+    -->
+    <div
+      v-if="$slots.action"
+      class="mt-sm w-full"
+      :class="active
+        ? '[&>*]:!bg-system-on-primary [&>*]:!text-system-primary'
+        : '[&>*]:!bg-system-error [&>*]:!text-system-on-error'"
+    >
       <slot name="action" />
     </div>
   </article>

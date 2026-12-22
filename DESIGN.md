@@ -154,7 +154,7 @@ The web kit lives in the Nuxt **shared layer** (`modules/shared/app/components/`
 | `Chip` | `selected`; `radio` inside a `role="radiogroup"`, else a toggle with `aria-pressed` |
 | `StatTile` | label, value (tabular), optional `support` line |
 | `EventRow` | title (prefix or hash, ADR-010), reason, status pill with a `tone`, time; `#icon` slot |
-| `ProtectionCard` | `active` (on `primary`) or inactive (on `error-container`), `mode` line; `#icon` and `#action` slots. The card owns its copy |
+| `ProtectionCard` | `active` (on `primary`) or inactive (on `error-container`), `mode` line; `#icon` and `#action` slots. The card owns its copy and repaints the button of `#action`: `primary` on `on-primary` when active, `on-error` on `error` when inactive |
 | `Dialog` | `v-model:open`, `title`, `confirm-label` (the verb of the action, never "OK"), `danger`, `busy`; emits `confirm` |
 | `Toast` | mounted once in the layout; `useToast().show({ text, undo })`. With `undo` the toast offers "Annuler" |
 | `Tabs` | `tabs`, `v-model`; `#tab` slot for a label with a count, `#panel-<value>` slots |

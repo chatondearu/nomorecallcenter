@@ -18,6 +18,7 @@ const { toasts, dismiss } = useToast()
     <ToastRoot
       v-for="toast in toasts"
       :key="toast.id"
+      :duration="toast.undo ? 10000 : 5000"
       class="min-h-12 max-w-[min(100%,36rem)] w-fit flex pointer-events-auto items-center gap-md rounded-sm bg-system-inverse-surface py-xs pl-md pr-xs text-system-inverse-on-surface shadow-elevation-3"
       @update:open="(open: boolean) => { if (!open) dismiss(toast.id) }"
     >

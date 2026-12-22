@@ -84,6 +84,20 @@ describe('web density profile', () => {
     expect(css).toMatch(/@media \(max-width: 767\.9px\)\{\s*\.max-md\\:min-h-target\{min-height:44px;\}/)
   })
 
+  it('the touch target wins over the control heights it is paired with', async () => {
+    // Same specificity: the media rule must come last in the stylesheet.
+    const css = await cssOf('min-h-8 min-h-9 min-h-control max-md:min-h-target')
+    for (const height of ['.min-h-8{', '.min-h-9{', '.min-h-control{'])
+      expect(css.indexOf(height), height).toBeLessThan(css.indexOf('.max-md\\:min-h-target{'))
+  })
+
+  it('a card can repaint the button in its action slot', async () => {
+    // `!important`: the child selector has the specificity of the button's own colour classes.
+    const css = await cssOf('[&>*]:!bg-system-on-primary [&>*]:!text-system-primary')
+    expect(css).toMatch(/>\*\{background-color:var\(--um3-on-primary\) !important;\}/)
+    expect(css).toMatch(/>\*\{color:var\(--um3-primary\) !important;\}/)
+  })
+
   it('the state layer is 8 % of the content colour on hover and 12 % when pressed', async () => {
     const css = await cssOf('state-layer')
     expect(css).toContain('.state-layer:hover{--state-layer:color-mix(in srgb,currentColor 8%,transparent);}')
