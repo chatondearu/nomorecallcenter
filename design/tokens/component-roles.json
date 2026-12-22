@@ -1,0 +1,9 @@
+{
+  "button.filled": { "container": "primary", "content": "onPrimary", "outline": null },
+  "button.tonal": { "container": "secondaryContainer", "content": "onSecondaryContainer", "outline": null },
+  "chip.selected": { "container": "secondaryContainer", "content": "onSecondaryContainer", "outline": null },
+  "chip.unselected": { "container": null, "content": "onSurfaceVariant", "outline": "outline" },
+  "card": { "container": "surfaceContainer", "content": "onSurface", "outline": null },
+  "banner.watch": { "container": "statusWatchContainer", "content": "onStatusWatchContainer", "outline": null },
+  "banner.error": { "container": "errorContainer", "content": "onErrorContainer", "outline": null }
+}

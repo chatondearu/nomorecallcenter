@@ -180,6 +180,20 @@ Cleartext HTTP is allowed in the debug app for local self-host
 
 All respect `API_PORT`, `POSTGRES_PORT`, and `DATABASE_URL` like `smoke`.
 
+## UI parity (Android and web)
+
+Needs JDK 17, Android SDK 35 and a Chromium, all in the Nix shell ([ADR-013](../foam/decisions/ADR-013-ui-parity-gate.md)).
+
+```bash
+nix develop -c pnpm ui:parity             # the three layers below
+nix develop -c pnpm ui:parity:tokens      # JSON = UnoCSS preset = Android theme
+nix develop -c pnpm ui:parity:components  # roles of design/tokens/component-roles.json
+nix develop -c pnpm ui:parity:captures    # sheets in design/shots/parity/, pairs in design/parity.json
+```
+
+The first two need no database or emulator. Captures of signed-in routes need the API and
+`pnpm design:auth` (see Design loop). CI: `.github/workflows/ui-parity.yml`.
+
 ## Stop and reset
 
 ```bash

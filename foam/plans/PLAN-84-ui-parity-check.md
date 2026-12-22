@@ -1,6 +1,6 @@
 # PLAN-84 — UI parity check between Android and web
 
-- **Status**: draft
+- **Status**: in review (`pnpm ui:parity` as a chain and the capture script are first run by CI)
 - **PRD**: [[../prd/PRD-84-ui-parity-check|PRD-84]]
 - **GitHub**: [#84](https://github.com/chatondearu/nomorecallcenter/issues/84)
 - **Date**: 2026-12-22
@@ -52,16 +52,16 @@ Do not violate accepted ADRs without superseding them.
 
 ## Tasks
 
-- [ ] Preset-output test against the JSON, light and dark
-- [ ] Android theme test against the JSON; allowlist with reasons
-- [ ] `component-roles.json`; kit role-pair test reads it
-- [ ] Web specimen page and Playwright reader
-- [ ] Android specimen composable and JVM screenshot test
-- [ ] `parity.json`, capture script, side-by-side sheet, `/login` registered
-- [ ] Root scripts `ui:parity*`
-- [ ] `ui-parity.yml` with gate and capture jobs
-- [ ] ADR, `AGENTS.md`, `doc/local-development.md`
-- [ ] PR note: required status check to enable
+- [x] Preset-output test against the JSON, light and dark
+- [x] Android theme test against the JSON; allowlist with reasons
+- [x] `component-roles.json`; kit role-pair test reads it
+- [x] Web specimen page and Playwright reader
+- [x] Android specimen composable and JVM screenshot test
+- [x] `parity.json`, capture script, side-by-side sheet, `/login` registered (script not run yet)
+- [x] Root scripts `ui:parity*` (not run through pnpm yet)
+- [x] `ui-parity.yml` with gate and capture jobs
+- [x] ADR, `AGENTS.md`, `doc/local-development.md`
+- [x] PR note: required status check to enable
 
 ## Risks & mitigations
 

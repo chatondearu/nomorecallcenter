@@ -1,6 +1,7 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tokens from '../../design/tokens/md3-colors.json'
+import { addSpecimenPage } from './specimen/register'
 
 const currentDir = dirname(fileURLToPath(import.meta.url))
 
@@ -22,6 +23,10 @@ export default defineNuxtConfig({
     '@fontsource-variable/roboto-mono/wght.css',
     join(currentDir, 'app/assets/css/main.css'),
   ],
+
+  hooks: {
+    'pages:extend': pages => addSpecimenPage(pages, process.env),
+  },
 
   experimental: {
     payloadExtraction: false,

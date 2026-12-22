@@ -1,0 +1,9 @@
+[
+  {
+    "surface": "admin",
+    "route": "/login",
+    "anonymous": true,
+    "prototype": "admin/01-login.html",
+    "selector": "figure.state >> nth=0"
+  }
+]

@@ -1,6 +1,6 @@
 ---
 title: "test(design): automated UI parity check between Android and web"
-status: ready
+status: in-review
 priority: P0
 updated: 2026-12-22
 github_issue: 84

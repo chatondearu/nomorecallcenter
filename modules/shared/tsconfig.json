@@ -10,6 +10,7 @@
     "uno.config.ts",
     "unocss/**/*.ts",
     "app/**/*",
+    "specimen/**/*.ts",
     ".nuxt/nuxt.d.ts",
     ".nuxt/nuxt.node.d.ts"
   ]

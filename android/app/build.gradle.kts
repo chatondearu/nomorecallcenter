@@ -40,6 +40,21 @@ android {
         compose = true
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                val root = rootDir.parentFile
+                it.systemProperty("nmcc.root", root.absolutePath)
+                // The parity tests read these files: without this an edit leaves the task up to date.
+                it.inputs.files(
+                    File(root, "design/tokens/md3-colors.json"),
+                    File(root, "design/tokens/component-roles.json"),
+                )
+            }
+        }
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -67,4 +82,18 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+    // The activity the Compose test rule launches.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+// Unit tests run on debug only: the test activity above is not in release.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) {
+        (it as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = false
+    }
 }
