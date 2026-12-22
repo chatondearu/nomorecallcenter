@@ -90,6 +90,11 @@ const STATUS = {
   watch: tokens.semantic.statusWatch,
 }
 
+// Brand layer (design/prototypes/brand/brand.html). One accent, "tilleul": not harmonised,
+// so it stays a yellow-green next to the pine instead of drifting into the status jade.
+// Decoration only (logo dot, illustration spot, protection light): never a status.
+const BRAND_ACCENT = '#C6D283'
+
 const kebab = name => name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
 const hex = argb => hexFromArgb(argb).toLowerCase()
 const tone = value => Hct.fromInt(argbFromHex(value)).tone
@@ -124,11 +129,25 @@ function scheme(isDark) {
     out[`${key}Container`] = hex(g.colorContainer)
     out[`on${key[0].toUpperCase()}${key.slice(1)}Container`] = hex(g.onColorContainer)
   }
+
+  const accent = customColor(argbFromHex(tokens.seed), { name: 'accent', value: argbFromHex(BRAND_ACCENT), blend: false })
+  const a = isDark ? accent.dark : accent.light
+  out.accent = hex(a.color)
+  out.onAccent = hex(a.onColor)
+  out.accentContainer = hex(a.colorContainer)
+  out.onAccentContainer = hex(a.onColorContainer)
   return out
 }
 
 const light = scheme(false)
 const dark = scheme(true)
+
+// Fixed brand colours: the logo tile and the launcher icon do not follow the theme.
+const brand = {
+  pine: tokens.seed.toLowerCase(),
+  tilleul: light.accentContainer,
+  paper: '#ffffff',
+}
 
 const vars = (s, indent) =>
   Object.entries(s).map(([k, v]) => `${indent}--um3-${kebab(k)}: ${v};`).join('\n')
@@ -175,6 +194,11 @@ ${Object.entries(tokens.spacing).map(([k, v]) => `  --space-${k}: ${v};`).join('
   --state-hover: 8%;
   --state-pressed: 12%;
   --motion-fast: 150ms;
+
+  /* Brand layer: design/prototypes/brand/brand.html. Fixed colours do not follow the theme. */
+${Object.entries(brand).map(([k, v]) => `  --brand-${k}: ${v};`).join('\n')}
+  --brand-weight: 640;
+  --motion-calm: 320ms cubic-bezier(0.2, 0, 0, 1);
 
   /* Web expression, "calm console" (report 3.4, point 4). Default density = admin. */
   --body: var(--type-body-md);
@@ -283,6 +307,8 @@ const pairs = [
     const on = `on${key[0].toUpperCase()}${key.slice(1)}`
     return [[on, key], [`${on}Container`, `${key}Container`], [key, 'surface']]
   }),
+  ['onAccent', 'accent'],
+  ['onAccentContainer', 'accentContainer'],
 ]
 for (const [fg, bg] of pairs)
   console.log(`| ${kebab(fg)} | ${kebab(bg)} | ${ratio(light[fg], light[bg])} | ${ratio(dark[fg], dark[bg])} |`)

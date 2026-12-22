@@ -14,6 +14,7 @@
  * EventRow · ListItem (JournalRow, RuleRow) · SettingsSection · Tabs ·
  * DataTable · EmptyState · PageHeader · NavItem + admin shell · Banner ·
  * Dialog · Toast / snackbar · Menu · Bottom sheet · Bar · Column chart · Skeleton ·
+ * Brand (lockup, illustration, protection light) ·
  * Public site (frame, hero, steps, footer) ·
  * Android device frame (app bar, navigation bar, FAB) · prototype scaffolding.
  */
@@ -1080,6 +1081,10 @@ label.list-item:hover {
 }
 
 .shell__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
   padding: var(--space-sm) var(--space-12) var(--space-md);
   font: var(--type-title-md);
 }
@@ -1399,6 +1404,97 @@ label.list-item:hover {
 
 @keyframes kit-pulse {
   to { opacity: 0.5; }
+}
+
+/* ---- Brand (design/prototypes/brand/brand.html) -------------------------- */
+/*
+ * Symbols come from brand/icons.svg (brand/sync-symbols.mjs copies them into a page).
+ * Lockup, sized by --brand-size (height of the mark):
+ * <span class="brand" role="img" aria-label="nomorecallcenter">
+ *   <svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg>
+ *   <svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg>
+ * </span>
+ */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--brand-size, 28px) * 0.3);
+  color: var(--um3-on-surface);
+  vertical-align: middle;
+}
+
+.brand__mark {
+  flex: none;
+  width: var(--brand-size, 28px);
+  height: var(--brand-size, 28px);
+}
+
+.brand__wordmark {
+  flex: none;
+  height: calc(var(--brand-size, 28px) * 0.7);
+  aspect-ratio: 324.31 / 34;
+}
+
+/* Brand emphasis: one phrase of a headline in the heavy weight, like "nomore" in the wordmark. */
+.text-brand {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.text-brand strong {
+  font-weight: var(--brand-weight);
+}
+
+/* <svg class="illustration" aria-hidden="true"><use href="#ill-calm"/></svg> */
+.illustration {
+  flex: none;
+  width: var(--illustration-w, 200px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+}
+
+.empty-state .illustration {
+  --illustration-w: 184px;
+}
+
+/*
+ * Protection light: the mark behind the card, its dot lit (brand-light-on) or hollow
+ * (brand-light-off). First child of a .protection-card:
+ * <svg class="protection-card__art" aria-hidden="true"><use href="#brand-light-on"/></svg>
+ */
+.protection-card__art {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 0;
+  width: 112px;
+  height: 112px;
+  translate: 0 -50%;
+  pointer-events: none;
+  animation: brand-settle var(--motion-calm) both;
+}
+
+.protection-card:has(.protection-card__art) {
+  position: relative;
+  isolation: isolate;
+  min-height: 112px;
+  /* Clears the dot; text may run over the watermark, which stays under 16 % opacity. */
+  padding-right: 72px;
+  overflow: hidden;
+}
+
+.protection-card:has(.protection-card__art) .protection-card__title {
+  font-weight: var(--brand-weight);
+}
+
+/* The dot settles once when the card appears; nothing loops. */
+@keyframes brand-settle {
+  from {
+    opacity: 0;
+    translate: 0 calc(-50% - 8px);
+  }
 }
 
 /* ---- Public site (.site): page frame, hero, steps, footer ---------------- */

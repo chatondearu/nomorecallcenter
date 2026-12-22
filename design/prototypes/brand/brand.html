@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marque · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+  <style>
+    /* Brand sheet layout only. Product classes live in kit.css, section "Brand". */
+    .bs { max-width: 1120px; margin: 0 auto; padding: var(--space-lg) var(--space-md) calc(2 * var(--space-xl)); --gap: calc(2 * var(--space-xl)); }
+    .bs section { --gap: var(--space-md); scroll-margin-top: var(--space-xl); }
+    .bs .grid { grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 220px), 100%), 1fr)); }
+    .bs h2 { font: var(--type-headline-sm); }
+    .bs h3 { font: var(--type-title-md); }
+    .bs-kicker { font: var(--type-label-lg); color: var(--um3-primary); }
+    .bs-hero { display: grid; gap: var(--space-lg); padding: var(--space-xl) var(--space-lg); border-radius: var(--radius-xl); background: var(--um3-surface-container-low); }
+    .bs-hero .brand { --brand-size: clamp(34px, 7vw, 64px); }
+    .bs-plate { display: grid; place-items: center; gap: var(--space-sm); min-height: 136px; padding: var(--space-lg) var(--space-md); border-radius: var(--radius-md); background: var(--plate, var(--um3-surface-container-low)); color: var(--ink, var(--um3-on-surface)); text-align: center; min-width: 0; }
+    .bs-plate figcaption, .bs-caption { font: var(--type-label-md); color: var(--um3-on-surface-variant); }
+    .bs-plate--light { --plate: #f5fbf7; --ink: #171d1b; }
+    .bs-plate--dark { --plate: #0f1512; --ink: #dee4e0; }
+    .bs-plate--pine { --plate: var(--brand-pine); --ink: #ffffff; }
+    .bs-plate--light figcaption { color: #3f4945; }
+    .bs-plate--dark figcaption, .bs-plate--pine figcaption { color: #dee4e0; }
+    .bs-plate .brand { color: inherit; max-width: 100%; }
+    .bs-plate .brand__wordmark { min-width: 0; flex: 0 1 auto; height: auto; width: calc(var(--brand-size, 28px) * 0.7 * 9.54); }
+    .bs-glyph { width: var(--s, 48px); height: var(--s, 48px); }
+    .bs-clear { width: 100%; max-width: 560px; height: auto; color: var(--um3-on-surface); }
+    .bs-sizes { align-items: flex-end; --gap: var(--space-lg); }
+    .bs-sizes > * { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
+    .bs-dont { position: relative; }
+    .bs-dont::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--um3-error) calc(50% - 1px), var(--um3-error) calc(50% + 1px), transparent calc(50% + 1px)); opacity: 0.5; pointer-events: none; }
+    .bs-launcher { display: grid; place-items: center; width: var(--s, 72px); height: var(--s, 72px); border-radius: var(--mask, 50%); background: var(--brand-pine); overflow: hidden; }
+    .bs-launcher svg { width: 86%; height: 86%; }
+    .bs-launcher--themed { background: var(--um3-primary-container); color: var(--um3-on-primary-container); }
+    .bs-launcher--layer { position: relative; border-radius: 0; }
+    .bs-launcher--layer svg { width: 57.4%; height: 57.4%; }
+    .bs-launcher--layer::after { content: ""; position: absolute; inset: 0; margin: auto; width: 61.1%; height: 61.1%; border: 1px dashed #ffffff; border-radius: 50%; }
+    .bs-stat { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--um3-primary); color: var(--um3-on-primary); }
+    .bs-stat svg { width: 20px; height: 20px; }
+    .bs-swatch { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md); min-height: 96px; padding: var(--space-12); border: 1px solid var(--um3-outline-variant); border-radius: var(--radius-md); background: var(--bg); color: var(--fg); font: var(--type-label-md); }
+    .bs-swatch .mono { font-size: 0.75rem; }
+    .bs-ratio { display: flex; height: 40px; border-radius: var(--radius-full); overflow: hidden; }
+    .bs-ratio > * { display: grid; place-items: center; font: var(--type-label-md); }
+    .bs-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-sm); }
+    .bs-icons > * { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); padding: var(--space-md) var(--space-sm); border-radius: var(--radius-md); background: var(--um3-surface-container-low); font: var(--type-label-md); color: var(--um3-on-surface-variant); text-align: center; }
+    .bs-icons .icon { width: 32px; height: 32px; color: var(--um3-on-surface); }
+    .bs-grid24 { width: 144px; height: 144px; color: var(--um3-on-surface); background-image: linear-gradient(var(--um3-outline-variant) 1px, transparent 1px), linear-gradient(90deg, var(--um3-outline-variant) 1px, transparent 1px); background-size: 6px 6px; border: 1px solid var(--um3-outline-variant); }
+    .bs-arch { display: grid; place-items: center; width: 96px; height: 112px; border-radius: 48px 48px var(--radius-md) var(--radius-md); background: var(--um3-secondary-container); color: var(--um3-on-secondary-container); font: var(--type-label-md); }
+    .bs-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--brand-tilleul); }
+    .bs-ring { width: 20px; height: 20px; border: 2px solid var(--um3-outline); border-radius: 50%; }
+    .bs-voice { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-sm); }
+    .bs-voice > * { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-md); background: var(--um3-surface-container-low); }
+    .bs-voice q { quotes: "« " " »"; }
+    .bs-yes { font: var(--type-body-lg); color: var(--um3-on-surface); }
+    .bs-no { color: var(--um3-on-surface-variant); text-decoration: line-through; text-decoration-color: var(--um3-error); }
+    .bs ul.bs-rules { padding-left: 1.25rem; list-style: disc; }
+    .bs code { font-family: var(--font-mono); font-size: 0.92em; }
+    /* These tables hold sentences, not short values: stacked cells read as label, then text. */
+    @media (max-width: 37.49em) {
+      .bs .table--stack td { display: block; text-align: left; }
+      .bs .table--stack td[data-label]::before { display: block; margin-bottom: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Brand sheet: one direction for the visual identity of nomorecallcenter (NMCC).
+    Scope of the pass: logo, launcher and notification icons, accent, type emphasis, shape
+    language, icon set, illustrations, motion, voice. Applied to android/ and admin/ pages.
+    Files and Android export: README.md next to this page.
+    Symbols: brand/icons.svg, copied here by brand/sync-symbols.mjs.
+  -->
+  <svg hidden style="position: absolute; width: 0; height: 0">
+    <symbol id="brand-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" style="fill: var(--brand-pine, #1a6352)"/><path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand-paper, #fff)"/><circle cx="34.5" cy="13.7" r="3.6" style="fill: var(--brand-tilleul, #daec7a)"/></symbol>
+    <symbol id="brand-glyph" viewBox="0 0 48 48"><path d="M10.63 37V15.12M10.63 27.63a10.63 10.63 0 0 1 21.25 0V37" fill="none" stroke="currentColor" stroke-width="8.13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37.13" cy="11.13" r="4.5" fill="currentColor"/></symbol>
+    <symbol id="brand-foreground" viewBox="0 0 48 48"><path d="M10.63 37V15.12M10.63 27.63a10.63 10.63 0 0 1 21.25 0V37" fill="none" stroke-width="8.13" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand-paper, #fff)"/><circle cx="37.13" cy="11.13" r="4.5" style="fill: var(--brand-tilleul, #daec7a)"/></symbol>
+    <symbol id="brand-light-on" viewBox="0 0 48 48"><path d="M10.63 37V15.12M10.63 27.63a10.63 10.63 0 0 1 21.25 0V37" fill="none" stroke="currentColor" stroke-width="8.13" stroke-linecap="round" stroke-linejoin="round" opacity=".16"/><circle cx="37.13" cy="11.13" r="4.5" stroke-width="1.3" style="fill: var(--brand-tilleul); stroke: var(--um3-on-primary)"/></symbol>
+    <symbol id="brand-light-off" viewBox="0 0 48 48"><path d="M10.63 37V15.12M10.63 27.63a10.63 10.63 0 0 1 21.25 0V37" fill="none" stroke="currentColor" stroke-width="8.13" stroke-linecap="round" stroke-linejoin="round" opacity=".12"/><circle cx="37.13" cy="11.13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".6"/></symbol>
+    <symbol id="brand-wordmark" viewBox="0 3 324.31 34"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.3" d="M2.15 32.5V15.5M2.15 22.75a7.25 7.25 0 0 1 14.5 0V32.5M25.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M50.65 32.5V15.5M50.65 21.75a6.25 6.25 0 0 1 12.5 0V32.5M63.15 21.75a6.25 6.25 0 0 1 12.5 0V32.5M84.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M109.65 32.5V15.5M109.65 22.5a7 7 0 0 1 9.39 -6.58M125.94 24H142.94A8.5 8.5 0 1 0 140.96 29.46"/><path stroke-width="2.7" d="M164.86 18.54A8.5 8.5 0 1 0 164.86 29.46M170.16 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M187.16 15.5V32.5M195.06 7V32.5M202.96 7V32.5M224.87 18.54A8.5 8.5 0 1 0 224.87 29.46M230.17 24H247.17A8.5 8.5 0 1 0 245.18 29.46M254.07 32.5V15.5M254.07 22.75a7.25 7.25 0 0 1 14.5 0V32.5M278.37 10V27.5a5 5 0 0 0 5 5h.5M273.87 15.5H284.37M289.67 24H306.67A8.5 8.5 0 1 0 304.68 29.46M313.57 32.5V15.5M313.57 22.5a7 7 0 0 1 9.39 -6.58"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.8 12 4l8 6.8V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.75 20v-4.25a2.25 2.25 0 0 1 4.5 0V20"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/></g><circle cx="4.75" cy="6.5" r="1.5" fill="currentColor"/><circle cx="4.75" cy="12" r="1.5" fill="currentColor"/><circle cx="4.75" cy="17.5" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/></g></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.75"/><circle cx="9" cy="16.5" r="2.75"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.25 5 6v5.25c0 4.4 2.9 7.9 7 9.5 4.1-1.6 7-5.1 7-9.5V6z"/><path d="m8.75 12 2.25 2.25 4.25-4.5"/></g></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m6.1 6.1 11.8 11.8"/></g></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8 12.25 2.75 2.75 5.25-5.5"/></g></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h3l1.5 4-2 1.75a11 11 0 0 0 6.25 6.25l1.75-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 4 5.6 1.5 1.5 0 0 1 5.5 4z"/></g></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.25" r="3.25"/><path d="M3 19.5c0-3 2.6-5 6-5s6 2 6 5M15.75 5.25a3.25 3.25 0 0 1 0 6M17.5 14.8c2.1.6 3.5 2.3 3.5 4.7"/></g></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5 6.3 6a1.5 1.5 0 0 1 1.4-1h8.6a1.5 1.5 0 0 1 1.4 1L20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13.5h4.5a3.5 3.5 0 0 0 7 0H20"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 12C4.75 8 8 5.5 12 5.5S19.25 8 21.25 12C19.25 16 16 18.5 12 18.5S4.75 16 2.75 12z"/><circle cx="12" cy="12" r="2.75"/></g></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="9" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="5" rx="1.5"/><rect x="13.5" y="12" width="6.5" height="8" rx="1.5"/><rect x="4" y="16" width="6.5" height="4" rx="1.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.75 4.75L19 7.25"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></g></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.75" fill="currentColor"/><circle cx="12" cy="12" r="1.75" fill="currentColor"/><circle cx="12" cy="18.5" r="1.75" fill="currentColor"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5.5A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></g></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></g></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h3.5"/></g></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5"/></g><circle cx="12" cy="16.25" r="1.25" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11.5v5"/></g><circle cx="12" cy="7.75" r="1.25" fill="currentColor"/></symbol>
+    <symbol id="ill-calm" viewBox="0 0 200 160"><path d="M52 148V78a48 48 0 0 1 96 0v70z" style="fill: var(--um3-secondary-container)"/><g fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--um3-outline)"><path d="M26 92a14 14 0 0 1 0 20M35 85a24 24 0 0 1 0 34M174 92a14 14 0 0 0 0 20M165 85a24 24 0 0 0 0 34"/></g><circle cx="15" cy="102" r="3.5" style="fill: var(--um3-outline)"/><circle cx="185" cy="102" r="3.5" style="fill: var(--um3-outline)"/><rect x="78" y="62" width="44" height="80" rx="10" style="fill: var(--um3-primary)"/><path d="M92 71h16" fill="none" stroke-width="2.5" stroke-linecap="round" opacity=".5" style="stroke: var(--um3-on-primary)"/><g transform="translate(100 106) scale(.72) translate(-24.2 -23.6)"><path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--um3-on-primary)"/><circle cx="34.5" cy="13.7" r="3.9" stroke-width="1.3" style="fill: var(--brand-tilleul); stroke: var(--um3-on-primary)"/></g><path d="M20 148h160" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--um3-outline-variant)"/></symbol>
+    <symbol id="ill-repos" viewBox="0 0 200 160"><path d="M52 148V78a48 48 0 0 1 96 0v70z" style="fill: var(--um3-secondary-container)"/><path d="M52 148v-20c16-9 31-9 47-2s32 7 49-3v25z" style="fill: var(--um3-primary-container)"/><circle cx="124" cy="68" r="9" style="fill: var(--brand-tilleul)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--um3-primary)"><path d="M80 124a20 20 0 0 1 40 0" stroke-width="8"/><path d="M75 126h11M114 126h11" stroke-width="10"/></g><path d="M20 148h160" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--um3-outline-variant)"/></symbol>
+    <symbol id="ill-regles" viewBox="0 0 200 160"><path d="M52 148V78a48 48 0 0 1 96 0v70z" style="fill: var(--um3-secondary-container)"/><rect x="66" y="62" width="68" height="22" rx="8" style="fill: var(--um3-surface-container-lowest)"/><circle cx="78" cy="73" r="3.5" style="fill: var(--um3-primary)"/><path d="M88 73h34" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--um3-primary)"/><g fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6" style="stroke: var(--um3-outline)"><rect x="66" y="90" width="68" height="22" rx="8"/><rect x="66" y="118" width="68" height="22" rx="8"/></g><circle cx="136" cy="60" r="11" style="fill: var(--brand-tilleul)"/><path d="M136 55v10M131 60h10" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--brand-pine)"/><path d="M20 148h160" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--um3-outline-variant)"/></symbol>
+    <symbol id="ill-membres" viewBox="0 0 200 160"><path d="M52 148V78a48 48 0 0 1 96 0v70z" style="fill: var(--um3-secondary-container)"/><path d="M38 118h124" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 7" style="stroke: var(--um3-outline)"/><circle cx="38" cy="118" r="11" style="fill: var(--um3-primary-container)"/><circle cx="162" cy="118" r="11" style="fill: var(--um3-primary-container)"/><circle cx="38" cy="118" r="3.5" style="fill: var(--um3-on-primary-container)"/><circle cx="162" cy="118" r="3.5" style="fill: var(--um3-on-primary-container)"/><rect x="78" y="88" width="44" height="44" rx="12" style="fill: var(--um3-primary)"/><g transform="translate(100 110) scale(.72) translate(-24.2 -23.6)"><path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--um3-on-primary)"/><circle cx="34.5" cy="13.7" r="3.9" stroke-width="1.3" style="fill: var(--brand-tilleul); stroke: var(--um3-on-primary)"/></g><path d="M20 148h160" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--um3-outline-variant)"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Marque · feuille d'identité</strong>
+    <nav class="cluster" aria-label="Sections">
+      <a class="btn btn--text btn--sm" href="#logo">Logo</a>
+      <a class="btn btn--text btn--sm" href="#icone">Icône</a>
+      <a class="btn btn--text btn--sm" href="#couleurs">Couleurs</a>
+      <a class="btn btn--text btn--sm" href="#typo">Typo</a>
+      <a class="btn btn--text btn--sm" href="#pictos">Pictos</a>
+      <a class="btn btn--text btn--sm" href="#illustrations">Illustrations</a>
+      <a class="btn btn--text btn--sm" href="#voix">Voix</a>
+    </nav>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <main class="bs stack">
+    <!-- ================================================================ -->
+    <header class="bs-hero">
+      <span class="brand" role="img" aria-label="nomorecallcenter">
+        <svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg>
+        <svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg>
+      </span>
+      <div class="stack measure" style="--gap: var(--space-sm)">
+        <h1 class="text-headline-md text-brand"><strong>Le numéro reste dehors.</strong> Le téléphone reste calme.</h1>
+        <p class="text-body-lg muted">
+          Le signe est un « n » et son point : l'initiale de nomorecallcenter, l'abréviation « n° » d'un numéro, et une arche avec un appelant tenu à l'extérieur.
+          Le point tilleul est la seule touche vive : c'est le voyant de la protection, allumé ou éteint.
+          Tout le reste garde le socle Material 3 et la palette pin issue de la graine <span class="mono">#1A6352</span>.
+        </p>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="avant">
+      <p class="bs-kicker">Point de départ</p>
+      <h2>Ce qui existait, ce qui est gardé</h2>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th>Élément</th><th>Avant</th><th>Décision</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Élément">Icône du lanceur</td><td data-label="Avant">Vecteur simple <span class="mono">ic_launcher.xml</span> : carré pin <span class="mono">#1A6352</span>, disque blanc, aiguilles. Lu comme une horloge (rapport d'audit).</td><td data-label="Décision">Gardé : le fond pin de la graine et le signe blanc. Remplacé : le signe, devenu icône adaptative avec calque monochrome.</td></tr>
+            <tr><td data-label="Élément">Barre d'application Stitch</td><td data-label="Avant">Bouclier au trait + « nomorecallcenter » en gras, pastille d'état de l'instance.</td><td data-label="Décision">Gardé : le nom en un mot, en minuscules, visible sur l'Accueil. Le bouclier quitte le logo.</td></tr>
+            <tr><td data-label="Élément">Carte de protection Stitch</td><td data-label="Avant">Bloc pin, grand bouclier en filigrane.</td><td data-label="Décision">Gardé : le filigrane. C'est maintenant le « n », et son point sert de voyant.</td></tr>
+            <tr><td data-label="Élément">Prototypes MD3</td><td data-label="Avant">Glyphes Material Symbols pleins, bouclier partout, nom en texte courant, états vides avec une icône de 40 px.</td><td data-label="Décision">Gardé : rôles, composants, glossaire, densités. Ajouté : logo, jeu de pictos au trait, illustrations, accent tilleul.</td></tr>
+            <tr><td data-label="Élément">Bouclier</td><td data-label="Avant">Servait à la fois de logo, d'icône d'état et d'icône de notification.</td><td data-label="Décision">Gardé comme picto d'état « protection » seulement.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="logo">
+      <p class="bs-kicker">1</p>
+      <h2>Logo</h2>
+      <p class="muted measure">Deux pièces dessinées à la main en traits à bouts ronds : le signe (la tuile pin, le « n », le point) et le nom. « nomore » est tracé en gras, « callcenter » en maigre : le nom se lit en deux temps sans espace ni majuscule.</p>
+
+      <div class="grid" style="--min: 300px">
+        <figure class="bs-plate bs-plate--light">
+          <span class="brand" style="--brand-size: 40px" role="img" aria-label="Logo sur fond clair">
+            <svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg>
+            <svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg>
+          </span>
+          <figcaption>Clair · <span class="mono">logo.svg</span></figcaption>
+        </figure>
+        <figure class="bs-plate bs-plate--dark">
+          <span class="brand" style="--brand-size: 40px" role="img" aria-label="Logo sur fond sombre">
+            <svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg>
+            <svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg>
+          </span>
+          <figcaption>Sombre · <span class="mono">logo-dark.svg</span></figcaption>
+        </figure>
+        <figure class="bs-plate bs-plate--light">
+          <span class="brand" style="--brand-size: 40px; color: #1a6352" role="img" aria-label="Logo monochrome pin">
+            <svg class="brand__mark" aria-hidden="true"><use href="#brand-glyph"/></svg>
+            <svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg>
+          </span>
+          <figcaption>Une couleur · <span class="mono">logo-mono.svg</span></figcaption>
+        </figure>
+        <figure class="bs-plate bs-plate--pine">
+          <span class="brand" style="--brand-size: 40px" role="img" aria-label="Logo monochrome blanc sur pin">
+            <svg class="brand__mark" aria-hidden="true"><use href="#brand-glyph"/></svg>
+            <svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg>
+          </span>
+          <figcaption>Une couleur, en réserve sur pin</figcaption>
+        </figure>
+      </div>
+
+      <div class="grid" style="--min: 320px">
+        <div class="card card--outlined stack">
+          <h3>Construction et zone de protection</h3>
+          <svg class="bs-clear" viewBox="-13 -13 412.3 74" role="img" aria-label="Le logo entouré d'une marge égale au quart de la hauteur de la tuile">
+            <rect x="-12" y="-12" width="410.3" height="72" fill="none" stroke-width="1" stroke-dasharray="3 3" style="stroke: var(--um3-outline)"/>
+            <rect x="0" y="0" width="386.3" height="48" fill="none" stroke-width="0.5" style="stroke: var(--um3-outline-variant)"/>
+            <use href="#brand-mark" width="48" height="48"/>
+            <use href="#brand-wordmark" x="61" y="3.5" width="324.31" height="34"/>
+            <path d="M-12 24h12M386.3 24h12M24 -12v12M24 48v12" stroke-width="1" style="stroke: var(--um3-primary)"/>
+          </svg>
+          <ul class="bs-rules stack muted" style="--gap: var(--space-xs)">
+            <li>Marge libre : un quart de la hauteur de la tuile, sur les quatre côtés.</li>
+            <li>Tuile : carré de 48, rayon 13. « n » : trait de 6,5, bouts ronds. Point : rayon 3,6, en haut à droite.</li>
+            <li>Nom : hauteur d'x de 17, traits de 4,3 (nomore) et 2,7 (callcenter).</li>
+          </ul>
+        </div>
+        <div class="card card--outlined stack">
+          <h3>Petites tailles</h3>
+          <div class="cluster bs-sizes">
+            <div><svg class="bs-glyph" style="--s: 48px" aria-hidden="true"><use href="#brand-mark"/></svg><span class="bs-caption">48</span></div>
+            <div><svg class="bs-glyph" style="--s: 32px" aria-hidden="true"><use href="#brand-mark"/></svg><span class="bs-caption">32</span></div>
+            <div><img src="mark-small.svg" width="24" height="24" alt=""><span class="bs-caption">24</span></div>
+            <div><img src="mark-small.svg" width="16" height="16" alt=""><span class="bs-caption">16</span></div>
+            <div><svg class="bs-glyph" style="--s: 24px; color: var(--um3-primary)" aria-hidden="true"><use href="#brand-glyph"/></svg><span class="bs-caption">24, une couleur</span></div>
+          </div>
+          <ul class="bs-rules stack muted" style="--gap: var(--space-xs)">
+            <li>À 24 px et moins : <span class="mono">mark-small.svg</span>, signe agrandi et trait épaissi.</li>
+            <li>Logo complet : 20 px de haut au minimum. En dessous, le signe seul.</li>
+            <li>Dans une interface étroite, le signe seul suffit si le nom est écrit ailleurs sur l'écran.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>À éviter</h3>
+      <div class="grid" style="--min: 200px; --gap: var(--space-sm)">
+        <figure class="bs-plate bs-dont"><svg class="bs-glyph" style="--s: 48px; transform: scaleX(1.5)" aria-hidden="true"><use href="#brand-mark"/></svg><figcaption>Étirer le signe</figcaption></figure>
+        <figure class="bs-plate bs-dont"><svg class="bs-glyph" style="--s: 48px; --brand-pine: var(--um3-error)" aria-hidden="true"><use href="#brand-mark"/></svg><figcaption>Changer la couleur de la tuile</figcaption></figure>
+        <figure class="bs-plate bs-dont"><svg class="bs-glyph" style="--s: 48px; --brand-tilleul: transparent" aria-hidden="true"><use href="#brand-mark"/></svg><figcaption>Retirer le point</figcaption></figure>
+        <figure class="bs-plate bs-dont" style="--plate: var(--um3-status-watch-container)"><svg class="bs-glyph" style="--s: 48px; color: var(--brand-tilleul)" aria-hidden="true"><use href="#brand-glyph"/></svg><figcaption style="color: var(--um3-on-status-watch-container)">Signe tilleul sur un fond clair</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="icone">
+      <p class="bs-kicker">2</p>
+      <h2>Icône Android</h2>
+      <p class="muted measure">Icône adaptative : fond pin uni, signe au premier plan dans la zone sûre de 66 dp, calque monochrome pour les icônes à thème d'Android 13 et plus. La notification « Appel bloqué » utilise le même signe en silhouette. Export vers <span class="mono">android/</span> : <a class="link" href="README.md">README.md</a>.</p>
+      <div class="grid" style="--min: 300px">
+        <div class="card card--outlined stack">
+          <h3>Calques (108 × 108 dp)</h3>
+          <div class="cluster" style="--gap: var(--space-lg); align-items: flex-start">
+            <div class="stack" style="--gap: var(--space-xs)">
+              <span class="bs-launcher bs-launcher--layer" style="--s: 108px" role="img" aria-label="Fond pin et signe au premier plan, dans la zone sûre"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span>
+              <span class="bs-caption">Fond + premier plan</span>
+            </div>
+            <div class="stack" style="--gap: var(--space-xs)">
+              <span class="bs-launcher bs-launcher--layer" style="--s: 108px; background: var(--um3-surface-container-highest); color: var(--um3-on-surface)" role="img" aria-label="Calque monochrome"><svg aria-hidden="true"><use href="#brand-glyph"/></svg></span>
+              <span class="bs-caption">Monochrome</span>
+            </div>
+          </div>
+        </div>
+        <div class="card card--outlined stack">
+          <h3>Masques des lanceurs, version à thème, notification</h3>
+          <div class="cluster" style="--gap: var(--space-lg); align-items: flex-end">
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-launcher"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span><span class="bs-caption">Cercle</span></div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-launcher" style="--mask: 32%"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span><span class="bs-caption">Squircle</span></div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-launcher" style="--mask: var(--radius-lg)"><svg aria-hidden="true"><use href="#brand-foreground"/></svg></span><span class="bs-caption">Carré arrondi</span></div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-launcher bs-launcher--themed"><svg aria-hidden="true"><use href="#brand-glyph"/></svg></span><span class="bs-caption">À thème</span></div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-stat"><svg aria-hidden="true"><use href="#brand-glyph"/></svg></span><span class="bs-caption">Notification</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="couleurs">
+      <p class="bs-kicker">3</p>
+      <h2>Couleurs</h2>
+      <p class="muted measure">La palette reste le schéma tonal-spot de la graine. La marque y ajoute deux couleurs fixes pour le logo et un seul accent, le tilleul, décliné en quatre rôles comme les statuts. Les pastilles suivent le thème affiché.</p>
+      <div class="bs-ratio" role="img" aria-label="Proportions : surfaces neutres 88 %, pin 10 %, tilleul 2 %">
+        <span style="flex: 88; background: var(--um3-surface-container-high); color: var(--um3-on-surface)">Surfaces 88 %</span>
+        <span style="flex: 10; background: var(--um3-primary); color: var(--um3-on-primary)">Pin</span>
+        <span style="flex: 2; background: var(--brand-tilleul)"></span>
+      </div>
+      <h3>Couleurs fixes du logo</h3>
+      <div class="grid" style="--min: 170px; --gap: var(--space-sm)">
+        <div class="bs-swatch" style="--bg: var(--brand-pine); --fg: #ffffff">Pin<span class="mono">--brand-pine #1a6352</span></div>
+        <div class="bs-swatch" style="--bg: var(--brand-tilleul); --fg: #191e00">Tilleul<span class="mono">--brand-tilleul #daec7a</span></div>
+        <div class="bs-swatch" style="--bg: var(--brand-paper); --fg: #171d1b">Papier<span class="mono">--brand-paper #ffffff</span></div>
+      </div>
+      <h3>Pin : rôles de l'interface</h3>
+      <div class="grid" style="--min: 170px; --gap: var(--space-sm)">
+        <div class="bs-swatch" style="--bg: var(--um3-primary); --fg: var(--um3-on-primary)">primary<span class="mono">voyant actif, bouton plein</span></div>
+        <div class="bs-swatch" style="--bg: var(--um3-primary-container); --fg: var(--um3-on-primary-container)">primary-container<span class="mono">FAB, aplats d'illustration</span></div>
+        <div class="bs-swatch" style="--bg: var(--um3-secondary-container); --fg: var(--um3-on-secondary-container)">secondary-container<span class="mono">arche, sélection</span></div>
+        <div class="bs-swatch" style="--bg: var(--um3-surface-container-low); --fg: var(--um3-on-surface)">surface-container-low<span class="mono">fonds calmes</span></div>
+      </div>
+      <h3>Accent tilleul</h3>
+      <div class="grid" style="--min: 170px; --gap: var(--space-sm)">
+        <div class="bs-swatch" style="--bg: var(--um3-accent); --fg: var(--um3-on-accent)">accent<span class="mono">--um3-accent</span></div>
+        <div class="bs-swatch" style="--bg: var(--um3-accent-container); --fg: var(--um3-on-accent-container)">accent-container<span class="mono">--um3-accent-container</span></div>
+        <div class="bs-swatch" style="--bg: var(--um3-primary); --fg: var(--um3-on-primary)">Le voyant sur la carte de protection<span class="mono">tilleul cerclé de on-primary</span></div>
+      </div>
+      <ul class="bs-rules stack muted measure" style="--gap: var(--space-xs)">
+        <li>Le tilleul marque un seul point par écran : le voyant, le point du logo, la touche d'une illustration.</li>
+        <li>Il ne porte jamais un statut. Bloqué, Autorisé et En attente gardent leurs rôles.</li>
+        <li>Pas de texte tilleul sur fond clair : le contraste est insuffisant. Sur un aplat tilleul, le texte est <span class="mono">on-accent-container</span>.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="typo">
+      <p class="bs-kicker">4</p>
+      <h2>Typographie et formes</h2>
+      <div class="grid" style="--min: 320px">
+        <div class="card card--outlined stack">
+          <h3>Trois voix, une famille</h3>
+          <p class="text-headline-md text-brand"><strong>Aucun appel bloqué</strong> depuis lundi.</p>
+          <p class="muted">Titres : Roboto Flex 400, avec une seule expression en graisse 640, comme « nomore » dans le nom. Classe <span class="mono">.text-brand</span> et <span class="mono">&lt;strong&gt;</span>.</p>
+          <p class="text-body-lg">Votre téléphone ne sonne pas. L'appel apparaît dans l'historique.</p>
+          <p class="muted">Texte : Roboto Flex 400, 16 / 24 sur Android et le site, 14 / 20 dans l'administration.</p>
+          <p class="mono text-title-lg">+33 1 99 00 01 42</p>
+          <p class="muted">Numéros, préfixes, empreintes : Roboto Mono, chiffres tabulaires. Un numéro ne change jamais de largeur d'une ligne à l'autre.</p>
+        </div>
+        <div class="card card--outlined stack">
+          <h3>L'arche et le point</h3>
+          <div class="cluster" style="--gap: var(--space-lg); align-items: flex-end">
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-arch">Arche</span><span class="bs-caption">Cadre des illustrations</span></div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-dot"></span><span class="bs-caption">Point plein : actif</span></div>
+            <div class="stack" style="--gap: var(--space-xs); align-items: center"><span class="bs-ring"></span><span class="bs-caption">Anneau : inactif</span></div>
+          </div>
+          <ul class="bs-rules stack muted" style="--gap: var(--space-xs)">
+            <li>L'arche vient du « n ». Elle encadre les illustrations, jamais un composant interactif.</li>
+            <li>Le point est le voyant. Plein, la protection est active. En anneau, elle ne l'est pas. Le mot l'accompagne toujours.</li>
+            <li>Les composants gardent les rayons Material 3 : 4, 8, 12, 16, 24, pilule.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid" style="--min: 320px">
+        <div class="stack" style="--gap: var(--space-sm)">
+          <h3>Voyant allumé</h3>
+          <div class="protection-card protection-card--active" id="demo-card">
+            <svg class="protection-card__art" aria-hidden="true"><use href="#brand-light-on"/></svg>
+            <svg class="protection-card__icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p class="protection-card__title">Protection active</p>
+            <p class="protection-card__mode">Rejet silencieux des numéros bloqués</p>
+          </div>
+        </div>
+        <div class="stack" style="--gap: var(--space-sm)">
+          <h3>Voyant éteint</h3>
+          <div class="protection-card protection-card--inactive">
+            <svg class="protection-card__art" aria-hidden="true"><use href="#brand-light-off"/></svg>
+            <svg class="protection-card__icon" aria-hidden="true"><use href="#i-error"/></svg>
+            <p class="protection-card__title">Protection inactive</p>
+            <p class="protection-card__mode">Aucun appel n'est bloqué.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card card--outlined stack" id="mouvement">
+        <h3>Mouvement</h3>
+        <ul class="bs-rules stack muted measure" style="--gap: var(--space-xs)">
+          <li>On se pose, on ne rebondit pas : courbe <span class="mono">cubic-bezier(0.2, 0, 0, 1)</span>, 150 ms pour un retour d'état, 320 ms pour un élément de marque (<span class="mono">--motion-calm</span>).</li>
+          <li>Un seul geste de marque : le voyant se pose quand la carte de protection apparaît ou change d'état.</li>
+          <li>Rien ne tourne en boucle, sauf l'anneau d'un bouton occupé et le squelette de chargement.</li>
+          <li>Avec « réduire les animations » (<span class="mono">prefers-reduced-motion</span>), tout est immédiat : la règle globale du kit s'applique aussi au voyant.</li>
+        </ul>
+        <div><button type="button" class="btn btn--tonal" id="replay">Rejouer le voyant</button></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="pictos">
+      <p class="bs-kicker">5</p>
+      <h2>Pictogrammes</h2>
+      <p class="muted measure">Un jeu au trait remplace les glyphes pleins. Les douze pictos qui portent le sens de l'application, puis les utilitaires dessinés selon la même règle. Source : <span class="mono">brand/icons.svg</span>.</p>
+      <div class="bs-icons">
+        <div><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Protection</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Autorisé</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg>Appel</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>Membres</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Modération</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Durée</div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Révéler</div>
+      </div>
+      <div class="grid" style="--min: 320px">
+        <div class="card card--outlined cluster" style="--gap: var(--space-lg); align-items: flex-start">
+          <svg class="bs-grid24" aria-hidden="true"><use href="#i-home"/></svg>
+          <ul class="bs-rules stack muted" style="--gap: var(--space-xs); flex: 1; min-width: 12rem">
+            <li>Grille de 24, zone utile de 20.</li>
+            <li>Trait de 2, bouts et angles ronds.</li>
+            <li>Seule forme pleine : le point, rappel du logo.</li>
+            <li>L'arche revient quand elle a un sens : la porte de l'Accueil.</li>
+            <li>Décoratif à côté d'un libellé : <span class="mono">aria-hidden</span>.</li>
+          </ul>
+        </div>
+        <div class="card card--outlined stack">
+          <h3>Utilitaires</h3>
+          <div class="cluster" style="--gap: var(--space-md); color: var(--um3-on-surface)">
+            <svg class="icon" role="img" aria-label="Vue d'ensemble"><use href="#i-dashboard"/></svg>
+            <svg class="icon" role="img" aria-label="Valider"><use href="#i-check"/></svg>
+            <svg class="icon" role="img" aria-label="Fermer"><use href="#i-close"/></svg>
+            <svg class="icon" role="img" aria-label="Ajouter"><use href="#i-add"/></svg>
+            <svg class="icon" role="img" aria-label="Plus d'actions"><use href="#i-more"/></svg>
+            <svg class="icon" role="img" aria-label="Copier"><use href="#i-copy"/></svg>
+            <svg class="icon" role="img" aria-label="Retour"><use href="#i-back"/></svg>
+            <svg class="icon" role="img" aria-label="Suivant"><use href="#i-chevron"/></svg>
+            <svg class="icon" role="img" aria-label="Ouvrir ailleurs"><use href="#i-open"/></svg>
+            <svg class="icon" role="img" aria-label="Erreur"><use href="#i-error"/></svg>
+            <svg class="icon" role="img" aria-label="Information"><use href="#i-info"/></svg>
+          </div>
+          <p class="muted">En contexte, à 24 et 18 px :</p>
+          <div class="cluster">
+            <span class="pill pill--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Bloqué</span>
+            <span class="pill pill--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Autorisé</span>
+            <button type="button" class="btn btn--tonal"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg>Copier le lien</button>
+            <span class="list-item__leading list-item__leading--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg></span>
+            <span class="list-item__leading list-item__leading--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="illustrations">
+      <p class="bs-kicker">6</p>
+      <h2>Illustrations</h2>
+      <p class="muted measure">Des scènes plates dans une arche, pour le premier lancement et les états vides. Elles utilisent les rôles du thème, donc elles passent du clair au sombre sans second dessin.</p>
+      <div class="grid" style="--min: 230px">
+        <figure class="bs-plate"><svg class="illustration" aria-hidden="true"><use href="#ill-calm"/></svg><figcaption>Le calme · premier lancement</figcaption></figure>
+        <figure class="bs-plate"><svg class="illustration" aria-hidden="true"><use href="#ill-repos"/></svg><figcaption>Le combiné au repos · historique et statistiques vides</figcaption></figure>
+        <figure class="bs-plate"><svg class="illustration" aria-hidden="true"><use href="#ill-regles"/></svg><figcaption>La première règle · listes vides</figcaption></figure>
+        <figure class="bs-plate"><svg class="illustration" aria-hidden="true"><use href="#ill-membres"/></svg><figcaption>L'instance et ses membres · administration</figcaption></figure>
+      </div>
+      <ul class="bs-rules stack muted measure" style="--gap: var(--space-xs)">
+        <li>Une arche <span class="mono">secondary-container</span>, une ligne de sol, des objets en aplats <span class="mono">primary</span> et <span class="mono">primary-container</span>.</li>
+        <li>Un seul point tilleul par scène.</li>
+        <li>Ce qui vient de l'extérieur (sonneries, appelants) est gris <span class="mono">outline</span> et reste hors de l'arche.</li>
+        <li>Pas de personnage, pas de visage, pas de cadenas ni de bouclier menaçant.</li>
+        <li>Toujours décoratives : le titre et la phrase de l'état vide portent le sens.</li>
+      </ul>
+      <div class="grid" style="--min: 300px">
+        <div class="card card--outlined">
+          <div class="empty-state">
+            <svg class="illustration" aria-hidden="true"><use href="#ill-repos"/></svg>
+            <p class="empty-state__title">Aucun appel filtré pour l'instant</p>
+            <p>Les appels bloqués et autorisés apparaîtront ici.</p>
+          </div>
+        </div>
+        <div class="card card--outlined">
+          <div class="empty-state">
+            <svg class="illustration" aria-hidden="true"><use href="#ill-regles"/></svg>
+            <p class="empty-state__title">Aucune règle personnelle</p>
+            <p>Bloquez ou autorisez un numéro, ou tous les numéros qui commencent de la même façon.</p>
+            <button type="button" class="btn btn--tonal">Ajouter une règle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="voix">
+      <p class="bs-kicker">7</p>
+      <h2>Voix</h2>
+      <div class="grid" style="--min: 230px">
+        <div class="card stack" style="--gap: var(--space-xs)"><h3>Calme</h3><p class="muted">On constate, on n'alarme pas. Ni point d'exclamation, ni « menace », ni « danger ».</p></div>
+        <div class="card stack" style="--gap: var(--space-xs)"><h3>Nette</h3><p class="muted">Une phrase, un fait. Le sujet est l'appel ou le téléphone, pas l'application.</p></div>
+        <div class="card stack" style="--gap: var(--space-xs)"><h3>Franche</h3><p class="muted">On dit ce qui quitte le téléphone et ce qu'un administrateur peut voir.</p></div>
+        <div class="card stack" style="--gap: var(--space-xs)"><h3>Discrète</h3><p class="muted">Une pointe d'esprit dans un état vide, jamais dans une erreur. On vouvoie.</p></div>
+      </div>
+      <h3>On écrit, on n'écrit pas</h3>
+      <div class="bs-voice">
+        <div><span class="bs-caption">Notification</span><p class="bs-yes"><q>Appel bloqué · +33 1 99 00 01 42 · Liste ARCEP</q></p><p class="bs-no"><q>Spam neutralisé !</q></p></div>
+        <div><span class="bs-caption">Premier lancement</span><p class="bs-yes"><q>Les démarcheurs n'atteignent plus votre téléphone.</q></p><p class="bs-no"><q>Reprenez le contrôle de votre vie numérique !</q></p></div>
+        <div><span class="bs-caption">Historique vide</span><p class="bs-yes"><q>Aucun appel filtré pour l'instant. Les appels bloqués et autorisés apparaîtront ici.</q></p><p class="bs-no"><q>Oups, c'est bien vide par ici…</q></p></div>
+        <div><span class="bs-caption">Protection inactive</span><p class="bs-yes"><q>Le filtrage d'appels n'est pas activé sur ce téléphone : aucun appel n'est bloqué.</q></p><p class="bs-no"><q>Attention ! Vous êtes exposé aux arnaques.</q></p></div>
+        <div><span class="bs-caption">Erreur de connexion</span><p class="bs-yes"><q>L'instance ne répond pas. Vérifiez l'adresse, puis réessayez.</q></p><p class="bs-no"><q>Erreur réseau : ECONNREFUSED.</q></p></div>
+        <div><span class="bs-caption">Après une action</span><p class="bs-yes"><q>Règle +33 1 99 supprimée</q> · Annuler</p><p class="bs-no"><q>Opération effectuée avec succès.</q></p></div>
+        <div><span class="bs-caption">Révélation d'un numéro</span><p class="bs-yes"><q>La révélation est consignée et visible des autres administrateurs.</q></p><p class="bs-no"><q>Action sensible. Êtes-vous sûr ?</q></p></div>
+        <div><span class="bs-caption">Une semaine sans appel bloqué</span><p class="bs-yes"><q>Rien à signaler cette semaine.</q></p><p class="bs-no"><q>Bravo, zéro menace détectée !</q></p></div>
+      </div>
+      <p class="muted measure">Les termes restent ceux du glossaire des prototypes : Filtrage d'appels, Bloqué, Autorisé, Analysés, Rejet silencieux, Adresse de l'instance, Liste partagée. Signature, à utiliser avec le logo seulement : <strong>« Le numéro reste dehors. »</strong></p>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="stack" id="fichiers">
+      <p class="bs-kicker">8</p>
+      <h2>Fichiers</h2>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th>Fichier</th><th>Usage</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Fichier"><a class="link mono" href="logo.svg">logo.svg</a> · <a class="link mono" href="logo-dark.svg">logo-dark.svg</a> · <a class="link mono" href="logo-mono.svg">logo-mono.svg</a></td><td data-label="Usage">Logo complet : fond clair, fond sombre, une couleur (<span class="mono">currentColor</span>).</td></tr>
+            <tr><td data-label="Fichier"><a class="link mono" href="mark.svg">mark.svg</a> · <a class="link mono" href="mark-small.svg">mark-small.svg</a> · <a class="link mono" href="mark-mono.svg">mark-mono.svg</a></td><td data-label="Usage">Signe seul : tuile, tuile pour 24 px et moins (favicon), une couleur.</td></tr>
+            <tr><td data-label="Fichier"><a class="link mono" href="wordmark.svg">wordmark.svg</a></td><td data-label="Usage">Nom seul, une couleur.</td></tr>
+            <tr><td data-label="Fichier"><span class="mono">android/ic_launcher_*.svg</span> · <span class="mono">android/ic_stat_nmcc.svg</span></td><td data-label="Usage">Calques de l'icône adaptative et petite icône de notification. Export : <a class="link" href="README.md">README.md</a>.</td></tr>
+            <tr><td data-label="Fichier"><a class="link mono" href="icons.svg">icons.svg</a> · <span class="mono">sync-symbols.mjs</span></td><td data-label="Usage">Pictos, illustrations et symboles du logo ; copie vers les pages.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle, same behaviour as the hub: "" follows the system.
+    const group = document.getElementById('theme')
+    const root = document.documentElement
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of group.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    // Replays the one brand motion: the light settling on the protection card.
+    document.getElementById('replay').addEventListener('click', () => {
+      const art = document.querySelector('#demo-card .protection-card__art')
+      art.style.animation = 'none'
+      void art.getBoundingClientRect()
+      art.style.animation = ''
+      document.getElementById('demo-card').scrollIntoView({ block: 'nearest' })
+    })
+  </script>
+</body>
+</html>

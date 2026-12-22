@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 386.31 48" width="386.31" height="48" role="img" aria-label="nomorecallcenter">
+  <title>nomorecallcenter</title>
+  <rect width="48" height="48" rx="13" fill="#1a6352"/>
+  <path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="6.5"/>
+  <circle cx="34.5" cy="13.7" r="3.6" fill="#daec7a"/>
+  <g transform="translate(0 0.5)">
+  <path d="M63.15 32.5V15.5M63.15 22.75a7.25 7.25 0 0 1 14.5 0V32.5M86.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M111.65 32.5V15.5M111.65 21.75a6.25 6.25 0 0 1 12.5 0V32.5M124.15 21.75a6.25 6.25 0 0 1 12.5 0V32.5M145.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M170.65 32.5V15.5M170.65 22.5a7 7 0 0 1 9.39 -6.58M186.94 24H203.94A8.5 8.5 0 1 0 201.96 29.46" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#171d1b" stroke-width="4.3"/>
+  <path d="M225.86 18.54A8.5 8.5 0 1 0 225.86 29.46M231.16 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M248.16 15.5V32.5M256.06 7V32.5M263.96 7V32.5M285.87 18.54A8.5 8.5 0 1 0 285.87 29.46M291.17 24H308.17A8.5 8.5 0 1 0 306.18 29.46M315.07 32.5V15.5M315.07 22.75a7.25 7.25 0 0 1 14.5 0V32.5M339.37 10V27.5a5 5 0 0 0 5 5h.5M334.87 15.5H345.37M350.67 24H367.67A8.5 8.5 0 1 0 365.68 29.46M374.57 32.5V15.5M374.57 22.5a7 7 0 0 1 9.39 -6.58" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#171d1b" stroke-width="2.7"/>
+  </g>
+</svg>
