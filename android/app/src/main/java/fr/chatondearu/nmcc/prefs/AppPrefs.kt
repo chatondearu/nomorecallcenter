@@ -1,6 +1,9 @@
 package fr.chatondearu.nmcc.prefs
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -10,8 +13,23 @@ import fr.chatondearu.nmcc.store.JournalEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.File
 
 private val Context.dataStore by preferencesDataStore(name = "nmcc_prefs")
+
+private val keyJournal = stringPreferencesKey("blocked_journal_json")
+private var journalStore: DataStore<Preferences>? = null
+
+/**
+ * The journal holds callers, contacts included: it lives in `noBackupFilesDir`, which Android
+ * leaves out of cloud backups and device transfers. One instance per process.
+ */
+@Synchronized
+private fun journalStoreOf(context: Context): DataStore<Preferences> =
+    journalStore ?: PreferenceDataStoreFactory.create(
+        migrations = listOf(JournalMigration(context.dataStore, keyJournal)),
+        produceFile = { File(context.noBackupFilesDir, "journal.preferences_pb") },
+    ).also { journalStore = it }
 
 class AppPrefs(private val context: Context) {
     private val keyBaseUrl = stringPreferencesKey("base_url")
@@ -24,7 +42,7 @@ class AppPrefs(private val context: Context) {
     private val keyContactsOnly = booleanPreferencesKey("contacts_only")
     private val keyBlockHidden = booleanPreferencesKey("block_hidden_numbers")
     private val keyNotifyBlocked = booleanPreferencesKey("notify_blocked")
-    private val keyJournal = stringPreferencesKey("blocked_journal_json")
+    private val journal get() = journalStoreOf(context.applicationContext)
     private val keySmsFilter = booleanPreferencesKey("sms_filter")
     private val keyFirstRunDone = booleanPreferencesKey("first_run_done")
 
@@ -34,7 +52,7 @@ class AppPrefs(private val context: Context) {
     val contactsOnly: Flow<Boolean> = context.dataStore.data.map { it[keyContactsOnly] ?: false }
     val blockHiddenNumbers: Flow<Boolean> = context.dataStore.data.map { it[keyBlockHidden] ?: false }
     val notifyBlocked: Flow<Boolean> = context.dataStore.data.map { it[keyNotifyBlocked] ?: false }
-    val blockedJournalJson: Flow<String> = context.dataStore.data.map { it[keyJournal] ?: "[]" }
+    val blockedJournalJson: Flow<String> get() = journal.data.map { it[keyJournal] ?: "[]" }
     /** On by default: before the switch existed, granting the permission was enough. */
     val smsFilter: Flow<Boolean> = context.dataStore.data.map { it[keySmsFilter] ?: true }
     val firstRunDone: Flow<Boolean> = context.dataStore.data.map { it[keyFirstRunDone] ?: false }
@@ -66,7 +84,7 @@ class AppPrefs(private val context: Context) {
         context.dataStore.data.first()[keyNotifyBlocked] ?: false
 
     suspend fun getBlockedJournalJson(): String =
-        context.dataStore.data.first()[keyJournal] ?: "[]"
+        blockedJournalJson.first()
 
     suspend fun setBaseUrl(url: String) {
         context.dataStore.edit { it[keyBaseUrl] = url.trim().trimEnd('/') }
@@ -112,7 +130,7 @@ class AppPrefs(private val context: Context) {
      * The stored key keeps its old name ("blocked") so earlier entries are still read.
      */
     suspend fun appendJournal(entry: JournalEntry) {
-        context.dataStore.edit {
+        journal.edit {
             val arr = org.json.JSONArray(it[keyJournal] ?: "[]")
             arr.put(
                 org.json.JSONObject()

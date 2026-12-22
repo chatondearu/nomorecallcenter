@@ -28,27 +28,30 @@ class SyncCoordinator(
 
     /**
      * @param countryCallingCode dial code without '+' (e.g. `33`); expands FR to national + intl forms.
+     * Null when [pattern] is already a full international number: it is kept as is.
+     * @return the ids of the rules this call created, and only those (what an undo may delete).
      */
     suspend fun createPersonalRule(
         pattern: String,
         matchType: String,
         ttlPreset: String,
-        countryCallingCode: String = "33",
+        countryCallingCode: String? = "33",
         effect: String = "block",
-    ): Result<Unit> =
+    ): Result<List<String>> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val patterns = expandCountryPrefixPatterns(countryCallingCode, pattern)
+                val patterns = if (countryCallingCode == null) {
+                    listOf(pattern.filter { it.isDigit() })
+                } else {
+                    expandCountryPrefixPatterns(countryCallingCode, pattern)
+                }
                 val base = prefs.getBaseUrl()
                 if (base.isBlank() || !api.hasSessionCookie(base)) {
-                    store.addLocalRules(patterns, matchType, ttlPreset, effect)
-                    return@runCatching
+                    return@runCatching store.addLocalRules(patterns, matchType, ttlPreset, effect)
                 }
-                for (p in patterns) {
-                    api.createRule(base, p, matchType, ttlPreset, effect)
-                }
-                val rules = api.syncRules(base)
-                store.saveRules(rules)
+                val created = patterns.map { api.createRule(base, it, matchType, ttlPreset, effect).id }
+                store.saveRules(api.syncRules(base))
+                created
             }
         }
 
