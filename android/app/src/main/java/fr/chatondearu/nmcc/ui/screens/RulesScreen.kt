@@ -87,20 +87,9 @@ fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars:
         } else {
             deleted.filter { rule -> rule.expiresAt?.let { Instant.parse(it) > Instant.now() } ?: true }
         }
-        val restored = wanted.map { rule ->
-            // An expired rule comes back with a fresh duration, so on.
-            val switchedOff = !expired && !rule.active
-            app.sync.createPersonalRule(
-                pattern = rule.pattern,
-                matchType = rule.matchType.name.lowercase(),
-                ttlPreset = rule.ttlPreset,
-                countryCallingCode = null,
-                effect = rule.effect.name.lowercase(),
-            ).onSuccess { ids ->
-                if (switchedOff) ids.forEach { app.store.setPersonalRuleActive(it, false) }
-            }
-        }
-        snackbars.show(if (restored.all { it.isSuccess }) "Règle rétablie" else "Échec du rétablissement de la règle")
+        // An expired rule comes back with a fresh duration, so on.
+        val restored = app.sync.restorePersonalRules(wanted, if (expired) emptyList() else wanted.filterNot { it.active })
+        snackbars.show(if (restored.isSuccess) "Règle rétablie" else "Échec du rétablissement de la règle")
     }
 
     fun delete(row: RuleRowModel, already: List<SyncRule> = emptyList()) {

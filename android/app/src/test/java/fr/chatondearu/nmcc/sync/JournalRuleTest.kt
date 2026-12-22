@@ -4,6 +4,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import fr.chatondearu.nmcc.NmccApp
+import fr.chatondearu.nmcc.matcher.MatchType
+import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.prefs.JournalMigration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -23,8 +25,12 @@ class JournalRuleTest {
     private fun rule(id: String, pattern: String) =
         """{"id":"$id","pattern":"$pattern","matchType":"exact","ttlPreset":"permanent","expiresAt":null}"""
 
+    /** Request line and body of each call to the fake instance. */
+    private val received = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String>>()
+
     /** An instance that already holds a rule added on another device. */
     private fun fakeInstance(): ServerSocket {
+        var created = 0
         val server = ServerSocket(0)
         thread(isDaemon = true) {
             runCatching {
@@ -38,11 +44,17 @@ class JournalRuleTest {
                             if (line.isEmpty()) break
                             if (line.startsWith("Content-Length:", true)) length = line.substringAfter(':').trim().toInt()
                         }
-                        repeat(length) { input.read() }
+                        received += request to String(CharArray(length) { input.read().toChar() })
                         val body = when {
-                            request.startsWith("POST /api/rules") -> """{"rule":${rule("new", "905321234567")}}"""
+                            request.startsWith("POST /api/rules ") -> {
+                                // The first creation is "new", a second one "new2".
+                                created++
+                                val id = if (created == 1) "new" else "new$created"
+                                """{"rule":${rule(id, "905321234567")}}"""
+                            }
+                            // Every rule comes back without "active": the server says on.
                             request.startsWith("GET /api/rules/sync") ->
-                                """{"rules":[${rule("elsewhere", "33612000000")},${rule("new", "905321234567")}]}"""
+                                """{"rules":[${rule("elsewhere", "33612000000")},${rule("new", "905321234567")},${rule("new2", "905321234568")}]}"""
                             else -> "{}"
                         }
                         socket.getOutputStream().write(
@@ -70,6 +82,28 @@ class JournalRuleTest {
             val created = app.sync.createPersonalRule("905321234567", "exact", "permanent", null).getOrThrow()
 
             assertEquals(listOf("new"), created)
+            app.prefs.setBaseUrl("")
+        }
+    }
+
+    @Test
+    fun renewSendsAJsonObjectAndAnUndoKeepsBothCopiesOff() = runBlocking {
+        val app = NmccApp.instance
+        fakeInstance().use { server ->
+            val base = "http://127.0.0.1:${server.localPort}"
+            app.prefs.setBaseUrl(base)
+            app.api.signIn(base, "a@example.com", "password")
+
+            app.sync.renewRule("new").getOrThrow()
+            assertEquals("{}", received.single { it.first.startsWith("POST /api/rules/new/renew") }.second)
+
+            val off = listOf("905321234567", "905321234568").map {
+                SyncRule("old-$it", it, MatchType.EXACT, "permanent", null, active = false)
+            }
+            app.sync.restorePersonalRules(off, off).getOrThrow()
+
+            val restored = app.store.loadSyncRules().filter { it.id == "new" || it.id == "new2" }
+            assertEquals(listOf(false, false), restored.map { it.active })
             app.prefs.setBaseUrl("")
         }
     }
