@@ -60,7 +60,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-70-web-kit\|PLAN-70]] Web kit on Reka UI | draft |
 | [[prd/PRD-71-brand-identity\|PRD-71]] Brand identity | approved |
 | [[plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | draft |
-| [[prd/PRD-72-shared-list-proposal-and-recorded-reveal\|PRD-72]] Propose to the shared list, recorded reveal | review |
+| [[prd/PRD-72-shared-list-proposal-and-recorded-reveal\|PRD-72]] Propose to the shared list, recorded reveal | approved |
 | [[plans/PLAN-72-recorded-reveal\|PLAN-72]] Recorded reveal (server) | draft |
 | [[plans/PLAN-78-android-propose-to-shared-list\|PLAN-78]] Android: propose to the shared list | draft |
 | [[prd/PRD-73-public-site-and-invitation\|PRD-73]] Public site and invitation redemption | approved |
@@ -75,8 +75,13 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-80-admin-moderation-and-shared-list\|PLAN-80]] Admin: moderation, shared list | draft |
 | [[plans/PLAN-81-admin-members-and-invitations\|PLAN-81]] Admin: members and invitations | draft |
 | [[plans/PLAN-82-admin-events-and-reveal\|PLAN-82]] Admin: events and reveal | draft |
+| [[prd/PRD-84-ui-parity-check\|PRD-84]] UI parity check between Android and web | approved |
+| [[plans/PLAN-84-ui-parity-check\|PLAN-84]] UI parity check (tokens, components, captures, CI) | draft |
+| [[prd/PRD-85-first-run-admin-setup\|PRD-85]] First-run admin setup and account screens | approved |
+| [[plans/PLAN-85-first-run-setup-prototype\|PLAN-85]] Prototype: first-run admin setup | draft |
+| [[plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | draft |
 
-Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…`.
+Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
 
 - PRD template: `foam/prd/template.md`
 - Plan template: `foam/plans/template.md`

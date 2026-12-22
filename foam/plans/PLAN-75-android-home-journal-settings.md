@@ -82,4 +82,5 @@ Reference: `design/prototypes/android/01-onboarding.html`, `02-home.html`, `03-j
 ## Verification
 
 - [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [ ] `pnpm ui:parity` (#84) passes; the screens of this slice are registered in `design/parity.json`
 - [ ] `pnpm android:emulator:daemon` → `pnpm android:design:capture` when available, else stated in the PR

@@ -30,6 +30,7 @@ First admin slice. Rebuild the frame (sidebar, mobile menu, titles, error page),
 
 - `pages/proposals.vue` (#80), `pages/invites.vue` (#81), `pages/events.vue` (#82) beyond what the new layout forces to compile
 - Any file under `modules/app/server/`
+- First-run setup: the `/setup` page and the redirect from `/login` on an instance without an account belong to #86, which extends the auth layout and `middleware/admin.ts` left by this issue
 
 ## Technical approach
 
@@ -68,3 +69,4 @@ Reference: `design/prototypes/admin/01-login.html`, `02-overview.html`, and the 
 ## Verification
 
 - [ ] `pnpm install`, `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm admin:acceptance`
+- [ ] `pnpm ui:parity` (#84) passes; `/` is registered in `design/parity.json` (`/login` is registered by #84)

@@ -9,7 +9,7 @@
 
 The reveal endpoint writes one record per reveal, in the same transaction as the read, and fails closed. The admin feed exposes the latest reveal of each event. Records are purged after 12 months.
 
-**Before starting**: PRD-72 is in `review` until the maintainer confirms the five answers of its "Decisions settled here" table. If an answer changed, follow the PRD, not this plan.
+The five answers of PRD-72's "Decisions settled here" table were confirmed by the maintainer on 2026-12-22; this plan implements them.
 
 ## Constraints (from ADRs)
 
@@ -68,4 +68,4 @@ Do not violate accepted ADRs without superseding them.
 ## Verification
 
 - [ ] `pnpm install`, `pnpm smoke`, `pnpm stats:acceptance`, `pnpm test`, `pnpm typecheck`
-- [ ] ADR-011 amended; PRD-72 status updated if confirmed
+- [ ] ADR-011 amended with the five confirmed answers

@@ -63,7 +63,7 @@ ADM-01 is an admin finding by id, but the defect is one line of the shared kit (
 ### Functional — web kit (#70)
 
 - [ ] `reka-ui` added to the pnpm catalog and to `@nmcc/shared`.
-- [ ] Components (names are the kit names of report 3.4 point 5): Button (filled, tonal, outlined, text, danger; busy, disabled; hover and pressed state layers), Field (label, supporting text, error, `aria-describedby`, `aria-invalid`), CopyField, StatusPill (blocked, allowed, watch, info; always with the word), StatTile, EventRow, ProtectionCard (active, inactive, mode), Dialog, Toast with undo, Tabs, DataTable (stacks below `md`), EmptyState, PageHeader, NavItem.
+- [ ] Components (names are the kit names of report 3.4 point 5): Button (filled, tonal, outlined, text, danger; busy, disabled; hover and pressed state layers), Field (label, supporting text, error, `aria-describedby`, `aria-invalid`), CopyField, StatusPill (blocked, allowed, watch, info; always with the word), StatTile, EventRow, ProtectionCard (active, inactive, mode), Dialog, Toast with undo, Tabs, DataTable (stacks below `md`), EmptyState, PageHeader, NavItem, and (added 2026-12-22) Banner (watch, error) and Chip (selected, unselected): both are in the validated hub, the admin pages use banners, and the parity contract of [[PRD-84-ui-parity-check|PRD-84]] needs them on both platforms.
 - [ ] Web density profile: controls 40 px high, 8 px radius; cards 12 px; pills only for chips and status; 44 px minimum target on touch widths; body 14/20 in admin, 16/24 under the site expression.
 - [ ] MD3 type roles as Uno shortcuts; tabular figures for numbers, prefixes and hashes.
 - [ ] Roboto Flex and Roboto Mono self-hosted (files in the shared layer, licence noted in `NOTICE`); `presetWebFonts` Google provider and `preconnect` links removed; `theme-color` comes from a role, not a literal.
@@ -88,6 +88,8 @@ ADM-01 is an admin finding by id, but the defect is one line of the shared kit (
 ## Open questions
 
 None. Decisions 1 and 4 were taken on 2026-12-21 and the prototypes were validated.
+
+Follow-up decided by the maintainer on 2026-12-22: an automated parity check keeps the three token consumers and the key components equal after this PRD ships ([[PRD-84-ui-parity-check|PRD-84]], #84, blocked by #69 and #70). The stale-file check of #69 stays; #84 adds what the preset and the Android theme resolve to.
 
 ## Success metrics
 

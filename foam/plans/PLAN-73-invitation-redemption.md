@@ -52,7 +52,7 @@ Do not violate accepted ADRs without superseding them.
 - [ ] `pages/` host; landing moved unchanged
 - [ ] Read endpoint with its single refusal
 - [ ] `url` fix in `POST /api/invites`
-- [ ] `/rejoindre`: three states, French error mapping, no-referrer, noindex
+- [ ] `/rejoindre`: three states, French error mapping, no-referrer, noindex; keep the three account fields in one block of the template: #86 moves them to a shared component for the first-run setup page (PRD-85)
 - [ ] `auth-acceptance.sh` extended
 - [ ] `doc/api.md`: read endpoint, `url`
 

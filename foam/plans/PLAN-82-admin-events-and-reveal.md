@@ -56,7 +56,7 @@ Reference: `design/prototypes/admin/05-events.html`.
 
 | Risk | Mitigation |
 | ---- | ---------- |
-| #72's five answers change after maintainer review (for example who can read the record) | The "Déjà révélé … par …" line is the only UI that depends on them; follow PRD-72 as merged |
+| The feed field of #72 differs from what this page expects | The "Déjà révélé … par …" line is the only UI that depends on it; follow PRD-72 (answers confirmed on 2026-12-22) and the merged #72 |
 | A revealed number stays on screen | "Masquer" per row; revealed numbers are held in page memory only and are gone on reload |
 | Filter by member leaks e-mails to the admin | Admins already see members in #81; no new exposure |
 
@@ -70,3 +70,4 @@ Reference: `design/prototypes/admin/05-events.html`.
 ## Verification
 
 - [ ] `pnpm install`, `pnpm smoke`, `pnpm stats:acceptance`, `pnpm admin:acceptance`, `pnpm test`, `pnpm typecheck`, `pnpm build`
+- [ ] `pnpm ui:parity` (#84) passes; `/events` is registered in `design/parity.json`

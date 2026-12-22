@@ -21,7 +21,7 @@ Blocked by: #69
 
 ## Acceptance
 
-- [ ] The fourteen kit components exist with the states of the hub specimens; Dialog, Toast and Tabs are on `reka-ui`
+- [ ] The kit components of the issue, plus Banner and Chip (needed by the parity contract of #84), exist with the states of the hub specimens; Dialog, Toast and Tabs are on `reka-ui`
 - [ ] Controls 40 px / 8 px radius, 44 px minimum touch target, type-role shortcuts
 - [ ] No request to a font CDN
 - [ ] Existing pages still compile; `pnpm test`, `pnpm typecheck`, `pnpm build`

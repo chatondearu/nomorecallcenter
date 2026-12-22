@@ -20,7 +20,7 @@ The maintainer decided that an invitation is redeemed on a web page of the insta
 
 ## Non-goals
 
-- A sign-up UI for the first admin account. The audit notes the same gap (X-01, last sentence); it stays the documented request in `doc/`. Assumption, asked 2026-12-22.
+- The first admin account (X-01, last sentence). The maintainer put it in scope on 2026-12-22; it is [[PRD-85-first-run-admin-setup|PRD-85]] (#85 prototype, #86 implementation), not this PRD. #86 reuses the account fields of `/rejoindre`.
 - Sending the invitation by e-mail.
 - Web sign-in for members, a member area, password reset.
 - Documentation pages, a blog, analytics.
@@ -92,7 +92,7 @@ The server gives one refusal for an unknown, used or expired token, so the page 
 
 ## Open questions
 
-1. First admin account: confirmed out of scope? (asked 2026-12-22; this PRD assumes yes.)
+1. Closed: the maintainer answered on 2026-12-22 that the first admin account is in scope; see PRD-85.
 2. The landing prototype left one sentence out on purpose: whether events analysed before sign-in should be uploaded (offline queue of `EventReporter.kt`) is a product question the landing does not answer. Not needed to ship.
 
 ## Success metrics

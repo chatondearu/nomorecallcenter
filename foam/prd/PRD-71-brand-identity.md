@@ -30,7 +30,7 @@ The audit recommended "the same Material Symbols glyphs as Android, inlined as S
 
 **Decision**: the stroke set of [`icons.svg`](../../design/prototypes/brand/icons.svg) (23 icons on a 24 grid, 2 px round strokes, the dot as only filled shape) is the icon set of all three surfaces, the site included. A Material Symbols outlined glyph is used only when the set lacks one, and is then drawn to the same rule before the next release.
 
-This amends report 3.4 point 5. It is recorded as ADR-012 by issue #71. **Assumption**: it follows from the validation of the prototypes; the maintainer was asked to confirm on 2026-12-22. If the answer is no, the fallback is Material Symbols outlined everywhere and the 23 drawings are dropped.
+This amends report 3.4 point 5. It is recorded as ADR-012 by issue #71. Confirmed by the maintainer on 2026-12-22 ("as recommended, no objection", relayed by the orchestrator).
 
 ## Users & scenarios
 
@@ -77,7 +77,7 @@ This amends report 3.4 point 5. It is recorded as ADR-012 by issue #71. **Assump
 ## Open questions
 
 1. Launcher label: `nomorecallcenter` is 16 characters and a launcher cell may cut it ([`09-system.html`](../../design/prototypes/android/09-system.html)). Issue #71 checks it on a device or emulator and reports. If the cut is unacceptable, the short label is a maintainer decision; the worker does not pick one.
-2. Icon-set confirmation (see above).
+2. Closed: the icon set was confirmed on 2026-12-22.
 
 ## Success metrics
 
