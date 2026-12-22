@@ -18,12 +18,19 @@ import androidx.compose.ui.Modifier
 import fr.chatondearu.nmcc.ui.brand.BrandLogo
 import fr.chatondearu.nmcc.ui.brand.NmccIcons
 
-private data class Screen(val title: String, val tab: String, val back: Boolean = false)
+private data class Screen(
+    val title: String,
+    val tab: String,
+    val back: Boolean = false,
+    /** A full-screen form: a close button and no bottom bar. */
+    val form: Boolean = false,
+)
 
 private val screens = mapOf(
     "home" to Screen("Accueil", "home"),
     "journal" to Screen("Historique", "home", back = true),
     "rules" to Screen("Règles", "rules"),
+    "rule-form" to Screen("Ajouter une règle", "rules", form = true),
     "stats" to Screen("Statistiques", "stats"),
     "settings" to Screen("Paramètres", "settings"),
     "about" to Screen("À propos", "settings", back = true),
@@ -38,6 +45,7 @@ fun NmccFrame(
     snackbar: SnackbarHostState,
     onTab: (String) -> Unit,
     onBack: () -> Unit,
+    fab: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val screen = screens[route] ?: screens.getValue("home")
@@ -55,12 +63,19 @@ fun NmccFrame(
                     if (screen.back) {
                         IconButton(onClick = onBack) { Icon(NmccIcons.Back, contentDescription = "Retour") }
                     }
+                    if (screen.form) {
+                        IconButton(onClick = onBack) {
+                            Icon(NmccIcons.Close, contentDescription = "Fermer sans enregistrer")
+                        }
+                    }
                 },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        // The scaffold lifts it above the snackbar.
+        floatingActionButton = fab,
         bottomBar = {
-            if (route != "login") {
+            if (route != "login" && !screen.form) {
                 NavigationBar {
                     tabs.forEach { (id, label, icon) ->
                         NavigationBarItem(

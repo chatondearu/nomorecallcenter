@@ -64,7 +64,7 @@ fun formatRelative(iso: String, now: Instant = Instant.now(), zone: ZoneId = Zon
     }
 }
 
-/** "expire dans 5 heures", "permanente". */
+/** "expire dans 5 heures", "expire demain", "permanente". Days are rounded up: a new 7 day rule says 7. */
 fun formatExpiry(expiresAt: String?, now: Instant = Instant.now()): String {
     val until = expiresAt?.let(::parse) ?: return "permanente"
     val minutes = ChronoUnit.MINUTES.between(now, until)
@@ -72,7 +72,8 @@ fun formatExpiry(expiresAt: String?, now: Instant = Instant.now()): String {
     return when {
         minutes <= 0 -> "expirée"
         minutes < 60 -> plural(minutes, "minute")
-        minutes < 48 * 60 -> plural(minutes / 60, "heure")
-        else -> plural(minutes / (24 * 60), "jour")
+        minutes < 24 * 60 -> plural(minutes / 60, "heure")
+        minutes < 48 * 60 -> "expire demain"
+        else -> plural((minutes + 24 * 60 - 1) / (24 * 60), "jour")
     }
 }

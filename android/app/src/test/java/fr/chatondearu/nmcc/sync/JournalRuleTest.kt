@@ -87,6 +87,18 @@ class JournalRuleTest {
     }
 
     @Test
+    fun anOfflineRuleIsMadePermanentOnThePhone() = runBlocking {
+        val app = NmccApp.instance
+        app.prefs.setBaseUrl("")
+        val id = app.sync.createPersonalRule("905551112233", "exact", "1h", null).getOrThrow().single()
+
+        app.sync.makeRulePermanent(id).getOrThrow()
+
+        val rule = app.store.loadSyncRules().single { it.id == id }
+        assertEquals("permanent" to null, rule.ttlPreset to rule.expiresAt)
+    }
+
+    @Test
     fun theJournalLeavesTheBackedUpPreferences() = runBlocking {
         val dir = File(NmccApp.instance.cacheDir, "migration").apply { deleteRecursively() }
         val key = stringPreferencesKey("journal")

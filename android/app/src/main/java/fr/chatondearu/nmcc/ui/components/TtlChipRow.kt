@@ -1,33 +1,26 @@
 package fr.chatondearu.nmcc.ui.components
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Preset id to the shared chip label (PRD-41). */
-val ttlChipOptions = listOf(
-    "1h" to "1h",
-    "24h" to "24h",
-    "7d" to "7j",
-    "30d" to "30j",
-    "permanent" to "Permanent",
+/** Preset id (ADR-007) to chip label. */
+private val ttlChipOptions = listOf(
+    "1h" to "1 h",
+    "24h" to "24 h",
+    "7d" to "7 j",
+    "30d" to "30 j",
+    "permanent" to "Permanente",
 )
 
-fun ttlChipLabel(preset: String): String =
-    ttlChipOptions.firstOrNull { it.first == preset }?.second ?: preset
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TtlChipRow(selected: String, onSelect: (String) -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-    ) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ttlChipOptions.forEach { (value, label) ->
             FilterChip(
                 selected = selected == value,

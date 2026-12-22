@@ -44,6 +44,18 @@
   },
   {
     "surface": "android",
+    "screen": "rules",
+    "prototype": "android/04-rules.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "rule-form",
+    "prototype": "android/05-rule-form.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
     "screen": "settings",
     "prototype": "android/07-settings.html",
     "selector": "figure.state >> nth=0"
