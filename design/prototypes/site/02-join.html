@@ -23,14 +23,20 @@
   <script>
     try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
   </script>
+  <link rel="icon" type="image/svg+xml" href="../brand/mark-small.svg">
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/kit.css">
   <!-- Brand and footer shared with the landing (v2). -->
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="site">
-  <!-- Icons: Material Symbols glyphs (Apache-2.0), copied from the hub. -->
+  <!--
+    Icons: Material Symbols glyphs (Apache-2.0), copied from the hub.
+    brand-mark and brand-wordmark: copied by hand from ../brand/icons.svg (sync-symbols.mjs skips site/).
+  -->
   <svg hidden style="position: absolute; width: 0; height: 0">
+    <symbol id="brand-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" style="fill: var(--brand-pine, #1a6352)"/><path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand-paper, #fff)"/><circle cx="34.5" cy="13.7" r="3.6" style="fill: var(--brand-tilleul, #daec7a)"/></symbol>
+    <symbol id="brand-wordmark" viewBox="0 3 324.31 34"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.3" d="M2.15 32.5V15.5M2.15 22.75a7.25 7.25 0 0 1 14.5 0V32.5M25.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M50.65 32.5V15.5M50.65 21.75a6.25 6.25 0 0 1 12.5 0V32.5M63.15 21.75a6.25 6.25 0 0 1 12.5 0V32.5M84.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M109.65 32.5V15.5M109.65 22.5a7 7 0 0 1 9.39 -6.58M125.94 24H142.94A8.5 8.5 0 1 0 140.96 29.46"/><path stroke-width="2.7" d="M164.86 18.54A8.5 8.5 0 1 0 164.86 29.46M170.16 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M187.16 15.5V32.5M195.06 7V32.5M202.96 7V32.5M224.87 18.54A8.5 8.5 0 1 0 224.87 29.46M230.17 24H247.17A8.5 8.5 0 1 0 245.18 29.46M254.07 32.5V15.5M254.07 22.75a7.25 7.25 0 0 1 14.5 0V32.5M278.37 10V27.5a5 5 0 0 0 5 5h.5M273.87 15.5H284.37M289.67 24H306.67A8.5 8.5 0 1 0 304.68 29.46M313.57 32.5V15.5M313.57 22.5a7 7 0 0 1 9.39 -6.58"/></g></symbol>
     <symbol id="i-error" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
@@ -61,7 +67,7 @@
 
   <header class="site-wrap site-wrap--narrow site-header">
     <a class="site-brand" href="01-landing.html" translate="no">
-      <img class="site-brand__mark" src="assets/logo.svg" width="32" height="32" alt="">nomorecallcenter
+      <span class="brand" role="img" aria-label="nomorecallcenter"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span>
     </a>
     <span class="mono muted text-body-md">appels.example.org</span>
   </header>

@@ -22,6 +22,8 @@
       X-05     light and dark from the generated roles
     Images: assets/screens/*.png are the Android prototype screens, shot by capture.mjs (--screens).
     Illustrations are inline SVG painted with roles. No external asset.
+    Logo: the kit lockup (.brand, ../assets/kit.css) in the header and the footer, the mark in step 3,
+    ../brand/mark-small.svg as the favicon; the hero screen carries the logo of the app itself.
     Copy sources: README.md, android/README.md, doc/api.md, doc/configuration.md, doc/deployment.md,
     NOTICE, DESIGN.md (essence), PRD-1, PRD-28, ADR-005, ADR-008, ADR-010, ADR-011.
     To confirm before this copy ships:
@@ -37,14 +39,19 @@
   <script>
     try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
   </script>
+  <link rel="icon" type="image/svg+xml" href="../brand/mark-small.svg">
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/kit.css">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="site">
-  <!-- Icons: Material Symbols glyphs (Apache-2.0), copied from the hub. -->
+  <!--
+    Icons: Material Symbols glyphs (Apache-2.0), copied from the hub.
+    brand-mark and brand-wordmark: copied by hand from ../brand/icons.svg (sync-symbols.mjs skips site/).
+  -->
   <svg hidden style="position: absolute; width: 0; height: 0">
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+    <symbol id="brand-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" style="fill: var(--brand-pine, #1a6352)"/><path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand-paper, #fff)"/><circle cx="34.5" cy="13.7" r="3.6" style="fill: var(--brand-tilleul, #daec7a)"/></symbol>
+    <symbol id="brand-wordmark" viewBox="0 3 324.31 34"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.3" d="M2.15 32.5V15.5M2.15 22.75a7.25 7.25 0 0 1 14.5 0V32.5M25.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M50.65 32.5V15.5M50.65 21.75a6.25 6.25 0 0 1 12.5 0V32.5M63.15 21.75a6.25 6.25 0 0 1 12.5 0V32.5M84.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M109.65 32.5V15.5M109.65 22.5a7 7 0 0 1 9.39 -6.58M125.94 24H142.94A8.5 8.5 0 1 0 140.96 29.46"/><path stroke-width="2.7" d="M164.86 18.54A8.5 8.5 0 1 0 164.86 29.46M170.16 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M187.16 15.5V32.5M195.06 7V32.5M202.96 7V32.5M224.87 18.54A8.5 8.5 0 1 0 224.87 29.46M230.17 24H247.17A8.5 8.5 0 1 0 245.18 29.46M254.07 32.5V15.5M254.07 22.75a7.25 7.25 0 0 1 14.5 0V32.5M278.37 10V27.5a5 5 0 0 0 5 5h.5M273.87 15.5H284.37M289.67 24H306.67A8.5 8.5 0 1 0 304.68 29.46M313.57 32.5V15.5M313.57 22.5a7 7 0 0 1 9.39 -6.58"/></g></symbol>
     <symbol id="i-block" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
@@ -77,7 +84,7 @@
 
   <header class="site-wrap site-top">
     <p class="site-brand" translate="no">
-      <img class="site-brand__mark" src="assets/logo.svg" width="32" height="32" alt="">nomorecallcenter
+      <span class="brand" role="img" aria-label="nomorecallcenter"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span>
     </p>
     <nav class="site-nav" aria-label="Projet">
       <a class="btn btn--text" data-wide href="#fonctionnement">Fonctionnement</a>
@@ -208,7 +215,7 @@
               <path class="s-quiet" d="M40 110 H 84 M52 92 H 84 M52 128 H 84 M236 110 H 280 M236 92 H 268 M236 128 H 268" opacity="0.45"/>
               <rect class="f-bezel" x="110" y="22" width="100" height="176" rx="20"/>
               <rect class="f-lift" x="116" y="28" width="88" height="164" rx="15"/>
-              <use class="f-primary" href="#i-shield" x="132" y="76" width="56" height="56"/>
+              <use href="#brand-mark" x="136" y="80" width="48" height="48"/>
               <circle class="f-primary" cx="210" cy="34" r="20"/>
               <use class="f-on-primary" href="#i-bell-off" x="198" y="22" width="24" height="24"/>
             </svg>
@@ -458,7 +465,7 @@ pnpm lists:seed</code></pre>
     <div class="site-wrap site-foot__inner">
       <div class="stack" style="--gap: var(--space-sm)">
         <p class="site-brand" translate="no">
-          <img class="site-brand__mark" src="assets/logo.svg" width="32" height="32" alt="">nomorecallcenter
+          <span class="brand" role="img" aria-label="nomorecallcenter"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span>
         </p>
         <p>Logiciel libre sous licence AGPL-3.0. © 2026 les contributeurs de <span translate="no">nomorecallcenter</span>.</p>
       </div>
