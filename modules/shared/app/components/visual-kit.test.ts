@@ -10,10 +10,21 @@ import Button from './Button.vue'
 import CopyField from './CopyField.vue'
 import Dialog from './Dialog.vue'
 import Field from './Field.vue'
+import ProtectionCard from './ProtectionCard.vue'
 import Toast from './Toast.vue'
 
 const dir = dirname(fileURLToPath(import.meta.url))
 const vueFiles = readdirSync(dir).filter(name => name.endsWith('.vue'))
+
+// Brand marks, icons and illustrations paint no text role: brand.test.ts covers them.
+const BRAND_FILES = [
+  'BrandLogo.vue',
+  'BrandMark.vue',
+  'NmccIcon.vue',
+  'NmccIconSprite.vue',
+  'NmccIllustration.vue',
+  'ProtectionLight.vue',
+]
 
 function source(name: string) {
   return readFileSync(join(dir, name), 'utf8')
@@ -129,6 +140,9 @@ const TEXT_PAIRS: Record<string, Pair[]> = {
   'ProtectionCard.vue': [
     ['text-system-on-primary', 'bg-system-primary'],
     ['text-system-on-error-container', 'bg-system-error-container'],
+    // The action button, repainted by the card: active, then inactive.
+    ['text-system-primary', 'bg-system-on-primary'],
+    ['text-system-on-error', 'bg-system-error'],
   ],
   'StatTile.vue': [
     ['text-system-on-surface', 'bg-system-surface-container'],
@@ -174,7 +188,12 @@ function expectPairs(file: string, pairs: Pair[], threshold: number) {
 
 describe('shared visual kit: roles', () => {
   it('every component declares its role pairs', () => {
-    expect(Object.keys(TEXT_PAIRS).sort()).toEqual([...vueFiles].sort())
+    expect([...Object.keys(TEXT_PAIRS), ...BRAND_FILES].sort()).toEqual([...vueFiles].sort())
+  })
+
+  it('controls reach the 44 px touch target below md', () => {
+    for (const file of ['Button.vue', 'Chip.vue', 'Field.vue', 'NavItem.vue'])
+      expect(source(file), file).toContain('max-md:min-h-target')
   })
 
   for (const [file, pairs] of Object.entries(TEXT_PAIRS)) {
@@ -222,6 +241,25 @@ describe('shared visual kit: behaviour', () => {
         expect(button.classes()).toContain(background)
     })
   }
+
+  it('Button carries one border colour: the outline when outlined, transparent otherwise', () => {
+    // Both classes have the same specificity, so the stylesheet order would pick the winner.
+    for (const variant of Object.keys(BUTTON_VARIANTS) as (keyof typeof BUTTON_VARIANTS)[]) {
+      const classes = mount(Button, { props: { variant } }).classes()
+      expect(classes.includes('border-system-outline'), variant).toBe(variant === 'outlined')
+      expect(classes.includes('border-transparent'), variant).toBe(variant !== 'outlined')
+    }
+  })
+
+  it('ProtectionCard repaints its action: on-primary when active, error when inactive', async () => {
+    const card = mount(ProtectionCard, { slots: { action: '<button>Activer le filtrage</button>' } })
+    const wrapper = () => card.get('button').element.parentElement!.className
+    expect(wrapper()).toContain('!bg-system-on-primary')
+    expect(wrapper()).not.toContain('!bg-system-error')
+    await card.setProps({ active: false })
+    expect(wrapper()).toContain('!bg-system-error')
+    expect(wrapper()).not.toContain('!bg-system-on-primary')
+  })
 
   it('Button is a link with href, and ignores activation while busy', async () => {
     const link = mount(Button, { props: { href: 'https://example.org' } })

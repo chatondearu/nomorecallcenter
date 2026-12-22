@@ -69,7 +69,7 @@ const stateClass = computed(() => {
         :disabled="disabled"
         :aria-describedby="message ? supportId : undefined"
         :aria-invalid="error ? 'true' : undefined"
-        class="min-h-control w-full border rounded-control px-3 placeholder:text-system-on-surface-variant"
+        class="min-h-control w-full border rounded-control px-3 placeholder:text-system-on-surface-variant max-md:min-h-target"
         :class="[stateClass, $slots.trailing ? 'pr-12' : '']"
         @input="onInput"
       >

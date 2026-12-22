@@ -9,7 +9,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   /** An action runs: the label stays readable and activation is ignored. */
   busy?: boolean
-  /** Internal route: renders a NuxtLink. */
+  /** Internal route: renders a NuxtLink, which ignores `disabled` and still navigates while `busy`. */
   to?: string
   /** External address: renders a plain link. */
   href?: string
@@ -19,13 +19,15 @@ const props = withDefaults(defineProps<{
   type: 'button',
 })
 
+// Each variant names its border colour: two border classes on one element would let the
+// stylesheet order pick the winner.
 const variants = {
-  'filled': 'bg-system-primary text-system-on-primary disabled:bg-disabled',
-  'tonal': 'bg-system-secondary-container text-system-on-secondary-container disabled:bg-disabled',
+  'filled': 'border-transparent bg-system-primary text-system-on-primary disabled:bg-disabled',
+  'tonal': 'border-transparent bg-system-secondary-container text-system-on-secondary-container disabled:bg-disabled',
   'outlined': 'border-system-outline text-system-primary',
-  'text': 'text-system-primary',
-  'danger': 'bg-system-error text-system-on-error disabled:bg-disabled',
-  'danger-text': 'text-system-error',
+  'text': 'border-transparent text-system-primary',
+  'danger': 'border-transparent bg-system-error text-system-on-error disabled:bg-disabled',
+  'danger-text': 'border-transparent text-system-error',
 } as const
 
 // Resolved once: a button does not turn into a link during its life.
@@ -49,7 +51,7 @@ function onClick(event: MouseEvent) {
     :type="isButton ? type : undefined"
     :disabled="isButton ? disabled : undefined"
     :aria-busy="busy || undefined"
-    class="inline-flex cursor-pointer items-center justify-center gap-sm whitespace-nowrap border border-transparent rounded-control text-label-lg no-underline transition-colors state-layer aria-busy:pointer-events-none disabled:cursor-not-allowed disabled:border-transparent disabled:text-disabled disabled:[background-image:none] max-md:min-h-target"
+    class="inline-flex cursor-pointer items-center justify-center gap-sm whitespace-nowrap border rounded-control text-label-lg no-underline transition-colors state-layer aria-busy:pointer-events-none disabled:cursor-not-allowed disabled:border-transparent disabled:text-disabled disabled:[background-image:none] max-md:min-h-target"
     :class="[
       variants[variant],
       size === 'sm' ? 'min-h-9' : 'min-h-control',
