@@ -81,7 +81,7 @@ ADM-01 is an admin finding by id, but the defect is one line of the shared kit (
 
 - ADRs: [[../decisions/ADR-009-design-system|ADR-009]] (decision 4 and the 2026-12-21 amendment), [[../decisions/ADR-003-android-client-stack|ADR-003]], [[../decisions/ADR-004-backend-stack|ADR-004]]
 - Audit: [`REPORT.md`](../design-audit/REPORT.md) X-02, X-05, ADM-01, ADM-05, ADM-09, parts 3.1 to 3.4; [`STEP0.md`](../design-audit/STEP0.md)
-- Prototypes: [`design/prototypes/index.html`](../../design/prototypes/index.html), [`assets/tokens.css`](../../design/prototypes/assets/tokens.css), [`assets/kit.css`](../../design/prototypes/assets/kit.css), [`generate-tokens.mjs`](../../design/prototypes/generate-tokens.mjs)
+- Prototypes: [`design/prototypes/index.html`](../../design/prototypes/index.html), [`assets/tokens.css`](../../design/prototypes/assets/tokens.css), [`assets/kit.css`](../../design/prototypes/assets/kit.css), [`generate.mjs`](../../design/tokens/generate.mjs) (was `design/prototypes/generate-tokens.mjs`)
 - Brief: [`DESIGN.md`](../../DESIGN.md)
 - Earlier passes: [[PRD-31-md3-ui-pass|PRD-31]] (its "primary `#004a3c`" metric is superseded), [[PRD-41-rich-visual-pass|PRD-41]]
 

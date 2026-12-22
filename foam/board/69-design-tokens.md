@@ -1,6 +1,6 @@
 ---
 title: "feat(ui): generate the MD3 tokens once for web and Android"
-status: in-progress
+status: in-review
 priority: P0
 updated: 2026-12-22
 github_issue: 69
@@ -18,7 +18,7 @@ Closes: ADM-01, X-02, X-05 (token part). Epic #68.
 
 ## Acceptance
 
-- [ ] `FilledButton` is `on-primary` on `primary`; a kit test asserts role pairs by contrast
-- [ ] One command regenerates `design/tokens/md3-colors.json` and Android `Color.kt`; a check fails on stale output
-- [ ] Web and Android light `primary` are `#0f6b57`; dark scheme applies on both
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm build`, `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [x] `FilledButton` is `on-primary` on `primary`; a kit test asserts role pairs by contrast
+- [x] One command regenerates `design/tokens/md3-colors.json` and Android `Color.kt`; a check fails on stale output
+- [x] Web and Android light `primary` are `#0f6b57`; dark scheme applies on both
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm build`, `cd android && ./gradlew :matcher:test :app:assembleDebug`

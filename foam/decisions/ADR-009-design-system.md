@@ -26,10 +26,21 @@ Decision 2 gains: the **`SchemeTonalSpot` output generated from the seed `#1A635
 
 - Why: web and Android rendered different colours under the same role names (audit finding X-02). The web already generated its roles from the seed; Android used the snapshot, whose `primary` and `primaryContainer` are not tonal-spot tones.
 - What changes for a reader: `primary` is `#0f6b57` (was `#004a3c` on Android), `primaryContainer` is a light container in the light theme. The brand's deep-pine moment (active protection card, filled buttons) uses **`primary`**, not `primaryContainer`. PRD-31's success metric "primary `#004a3c`" now reads "primary generated from seed `#1A6352`".
-- Current generated values: [`design/prototypes/assets/tokens.css`](../../design/prototypes/assets/tokens.css), written by `design/prototypes/generate-tokens.mjs`.
-- Still to build: decision 4 (one generator writing the JSON, the web variables and `Color.kt`). Until then the JSON `light` block and `Color.kt` keep the retired values.
+- Current generated values: [`design/prototypes/assets/tokens.css`](../../design/prototypes/assets/tokens.css).
+- Decision 4 was still to build at that date; see the next amendment.
 
 Source: [`foam/design-audit/REPORT.md`](../design-audit/REPORT.md) part 3.4 point 1 and part 4 decision 1; figures in [`foam/design-audit/STEP0.md`](../design-audit/STEP0.md).
+
+### 2026-12-22 — Decision 4 is built (#69)
+
+One generator, [`design/tokens/generate.mjs`](../../design/tokens/generate.mjs), is the only producer of colour roles. It reads the hand-edited [`design/tokens/source.json`](../../design/tokens/source.json) and writes `design/tokens/md3-colors.json` (read by the web preset), Android `ui/theme/Color.kt` and the prototype `tokens.css`.
+
+- The export is a checked-in file, not a Gradle build step: the Android build needs no Node. `pnpm tokens:check` fails on a stale file and runs with the `@nmcc/shared` tests.
+- The JSON no longer holds the Stitch `light` snapshot or the `semantic` block. Status (`blocked`, `allowed`, `watch`) and accent are MD3 custom colours with four roles each, light and dark.
+- Dark theme follows the OS on both platforms. The static web aliases `bg-primary`, `text-error` and the like now resolve to the role variable, so they follow the dark scheme too.
+- The generator replaces `design/prototypes/generate-tokens.mjs`, which earlier documents name.
+
+Plan: [[../plans/PLAN-69-design-tokens|PLAN-69]].
 
 ## Alternatives considered
 
