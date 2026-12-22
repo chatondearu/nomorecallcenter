@@ -18,6 +18,16 @@ Base URL defaults to `http://localhost:3000`. Session cookies come from Better A
 - `POST /api/invites` — admin only; create invite `{ email?, expiresInDays? }` → `{ invite, token, url }`. `url` is `<BETTER_AUTH_URL>/rejoindre?invitation=<token>`, the page where the invited person creates the account.
 - `GET /api/invites/by-token/:token` — public (the token is the right to read). Valid invite → `{ email, expiresAt }`, `email` being `null` when the invite is not bound. Unknown, used and expired tokens all answer the same `404`.
 
+## Members and invitations (admin)
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| `GET` | `/api/admin/members` | `{ members: [{ id, email, role, createdAt }] }`, oldest first |
+| `GET` | `/api/invites` | `{ invites: [{ id, email, expiresAt, createdAt, state, usedByEmail, url }] }`, pending first, then latest expiry first. `state`: `pending` \| `used` \| `expired`. `url` is `null` unless `pending`; the token is not a separate field |
+| `DELETE` | `/api/invites/:id` | revoke: deletes an unused invitation, expired or not → `{ ok }`; `400` invalid id, `404` unknown, `409` already used |
+
+Admin only (`403` for members).
+
 ## Lists sync
 
 `GET /api/lists/sync?since=<n>` — **authenticated** (member or admin).

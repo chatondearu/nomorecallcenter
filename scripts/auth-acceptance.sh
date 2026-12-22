@@ -175,4 +175,43 @@ if [[ "$HTTP_REUSE" != "403" && "$HTTP_REUSE" != "400" ]]; then
 fi
 echo "[auth] reused invite rejected (HTTP ${HTTP_REUSE})"
 
+# expect_status <status> <cookie jar> <method> <path>
+expect_status() {
+  local status
+  status="$(curl -sS -o "$BODY" -w '%{http_code}' -b "$2" -X "$3" "${BASE_URL}$4")"
+  [[ "$status" == "$1" ]] || { echo "[auth] $3 $4: expected HTTP $1, got ${status}"; cat "$BODY"; exit 1; }
+}
+
+# invite_field <email> <field>: from the last listed invitations in $BODY
+invite_field() {
+  node -e 'const { invites } = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); const found = invites.find(i => i.email === process.argv[2]); if (!found) process.exit(2); process.stdout.write(String(found[process.argv[3]]))' "$BODY" "$1" "$2"
+}
+
+echo "[auth] members list"
+expect_status 200 "$COOKIE_JAR" GET /api/admin/members
+grep -qF "\"email\":\"${USER_EMAIL}\",\"role\":\"user\"" "$BODY"
+
+echo "[auth] a created invitation is listed as pending with its url"
+PENDING_JSON="$(curl -fsS -b "$COOKIE_JAR" -H 'content-type: application/json' -X POST "${BASE_URL}/api/invites" -d '{"email":"revoke@example.com"}')"
+PENDING_TOKEN="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).token)' "$PENDING_JSON")"
+expect_status 200 "$COOKIE_JAR" GET /api/invites
+[[ "$(invite_field revoke@example.com state)" == "pending" ]]
+[[ "$(invite_field revoke@example.com url)" == *"/rejoindre?invitation=${PENDING_TOKEN}" ]]
+[[ "$(invite_field "$USER_EMAIL" state)" == "used" ]]
+[[ "$(invite_field "$USER_EMAIL" url)" == "null" ]]
+PENDING_ID="$(invite_field revoke@example.com id)"
+USED_ID="$(invite_field "$USER_EMAIL" id)"
+
+echo "[auth] a member cannot list or revoke"
+expect_status 403 "$COOKIE_USER" GET /api/admin/members
+expect_status 403 "$COOKIE_USER" GET /api/invites
+expect_status 403 "$COOKIE_USER" DELETE "/api/invites/${PENDING_ID}"
+
+echo "[auth] revoke"
+expect_read "$PENDING_TOKEN" 200
+expect_status 200 "$COOKIE_JAR" DELETE "/api/invites/${PENDING_ID}"
+expect_read "$PENDING_TOKEN" 404
+expect_status 404 "$COOKIE_JAR" DELETE "/api/invites/${PENDING_ID}"
+expect_status 409 "$COOKIE_JAR" DELETE "/api/invites/${USED_ID}"
+
 echo "[auth] done"

@@ -4,128 +4,349 @@ definePageMeta({
 })
 useHead({ title: 'Membres et invitations' })
 
-const { apiFetch } = useApi()
-const email = ref('')
-const expiresInDays = ref('7')
-const pending = ref(false)
-const error = ref<string | null>(null)
-const created = ref<{ token: string, url: string, email: string | null } | null>(null)
-const errorEl = ref<HTMLElement | null>(null)
-
-watch(error, async (value) => {
-  if (!value)
-    return
-  await nextTick()
-  errorEl.value?.focus()
-})
-
-function parseDays(raw: string) {
-  const days = Number(raw)
-  if (!Number.isInteger(days) || days < 1 || days > 365)
-    return null
-  return days
+interface Member extends Record<string, unknown> {
+  id: string
+  email: string
+  role: string
+  createdAt: string
 }
 
+interface Invite extends Record<string, unknown> {
+  id: string
+  email: string | null
+  expiresAt: string
+  state: 'pending' | 'used' | 'expired'
+  usedByEmail: string | null
+  url: string | null
+}
+
+const DAYS_ERROR = 'La durée doit être un nombre entier entre 1 et 365.'
+const STATES = {
+  pending: { label: 'En attente', tone: 'watch' },
+  used: { label: 'Utilisée', tone: 'info' },
+  expired: { label: 'Expirée', tone: 'neutral' },
+} as const
+
+const { apiFetch, errorMessage } = useApi()
+const { user } = useAdminSession()
+const toast = useToast()
+
+const tab = ref('members')
+const dialogOpen = ref(false)
+const candidate = ref<Invite | null>(null)
+const revoking = ref(false)
+const actionFailure = ref('')
+
+const members = usePolledApi<{ members: Member[] }>('/api/admin/members', () => dialogOpen.value)
+const invitations = usePolledApi<{ invites: Invite[] }>('/api/invites', () => dialogOpen.value)
+const memberRows = computed(() => members.data.value?.members ?? [])
+const inviteRows = computed(() => invitations.data.value?.invites ?? [])
+const pendingCount = computed(() => inviteRows.value.filter(i => i.state === 'pending').length)
+const failure = computed(() => members.failure.value || invitations.failure.value)
+const loaded = computed(() => !!members.data.value && !!invitations.data.value)
+
+function reload() {
+  return Promise.all([members.load(), invitations.load()])
+}
+
+const tabs = [
+  { value: 'members', label: 'Membres' },
+  { value: 'invitations', label: 'Invitations' },
+]
+const memberColumns = [
+  { key: 'email', label: 'Adresse e-mail', rowHeading: true },
+  { key: 'role', label: 'Rôle' },
+  { key: 'joined', label: 'Inscrit le' },
+]
+const inviteColumns = [
+  { key: 'recipient', label: 'Destinataire', rowHeading: true },
+  { key: 'expires', label: 'Expire le' },
+  { key: 'state', label: 'État' },
+  { key: 'actions', label: 'Actions', hideLabel: true, align: 'end' as const },
+]
+
+const recipient = (invite: Invite) => invite.email ?? 'Sans destinataire'
+/** Ends a sentence or a hidden label: "… de lea@example.com". */
+const whose = (invite: Invite | null) => invite?.email ? `de ${invite.email}` : 'sans destinataire'
+
+// Creation form
+const email = ref('')
+const expiresInDays = ref('7')
+const creating = ref(false)
+const createFailure = ref('')
+const daysError = ref('')
+const created = ref<{ id: string, url: string, email: string | null, expiresAt: string } | null>(null)
+const createdTitle = ref<HTMLElement | null>(null)
+
 async function onSubmit() {
-  pending.value = true
-  error.value = null
-  created.value = null
-  const days = parseDays(expiresInDays.value.trim())
-  if (days === null) {
-    error.value = 'La durée doit être un entier entre 1 et 365.'
-    pending.value = false
+  if (creating.value)
+    return
+  createFailure.value = ''
+  daysError.value = ''
+  const days = Number(expiresInDays.value.trim())
+  if (!Number.isInteger(days) || days < 1 || days > 365) {
+    daysError.value = DAYS_ERROR
     return
   }
+  creating.value = true
   try {
-    const body: { email?: string, expiresInDays: number } = {
-      expiresInDays: days,
-    }
-    const trimmed = email.value.trim()
-    if (trimmed)
-      body.email = trimmed
-
-    const res = await apiFetch<{
-      token: string
-      url: string
-      invite: { email: string | null }
-    }>('/api/invites', {
+    const res = await apiFetch<{ url: string, invite: { id: string, email: string | null, expiresAt: string } }>('/api/invites', {
       method: 'POST',
-      body,
+      body: { email: email.value.trim() || undefined, expiresInDays: days },
     })
-    created.value = {
-      token: res.token,
-      url: res.url,
-      email: res.invite.email,
-    }
+    created.value = { ...res.invite, url: res.url }
     email.value = ''
+    await invitations.load()
+    // The form is replaced by the panel: focus would otherwise be lost.
+    await nextTick()
+    createdTitle.value?.focus()
   }
   catch (e: unknown) {
-    const err = e as { statusMessage?: string, data?: { message?: string } }
-    error.value = err?.data?.message || err?.statusMessage || 'Échec de création. Vérifiez les champs, puis réessayez.'
+    createFailure.value = errorMessage(e)
   }
   finally {
-    pending.value = false
+    creating.value = false
+  }
+}
+
+// Copy a pending link from its row
+const copiedId = ref('')
+const manualCopy = ref<Invite | null>(null)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+onUnmounted(() => clearTimeout(copiedTimer))
+
+async function copyLink(invite: Invite) {
+  clearTimeout(copiedTimer)
+  copiedId.value = ''
+  manualCopy.value = null
+  try {
+    await navigator.clipboard.writeText(invite.url ?? '')
+    copiedId.value = invite.id
+    copiedTimer = setTimeout(() => (copiedId.value = ''), 2000)
+  }
+  catch {
+    // The clipboard is refused on a plain-HTTP instance: show the link to select.
+    manualCopy.value = invite
+  }
+}
+
+// Revoke
+function askRevoke(invite: Invite) {
+  candidate.value = invite
+  dialogOpen.value = true
+}
+
+async function revoke() {
+  const invite = candidate.value
+  if (!invite || revoking.value)
+    return
+  revoking.value = true
+  actionFailure.value = ''
+  try {
+    await apiFetch(`/api/invites/${invite.id}`, { method: 'DELETE' })
+    if (created.value?.id === invite.id)
+      created.value = null
+    if (manualCopy.value?.id === invite.id)
+      manualCopy.value = null
+    toast.show({ text: `Invitation ${whose(invite)} révoquée` })
+  }
+  catch (e: unknown) {
+    actionFailure.value = errorMessage(e)
+  }
+  finally {
+    // Closed first: the reload below is ignored while the dialog is open.
+    dialogOpen.value = false
+    await invitations.load()
+    revoking.value = false
   }
 }
 </script>
 
 <template>
-  <div class="flex flex-col gap-lg max-w-lg">
-    <header>
-      <h1 class="text-2xl font-bold text-system-on-surface">
-        Membres
-      </h1>
-      <p class="text-system-on-surface-variant text-sm mt-xs">
-        Créer un jeton d’invitation (inscription réservée aux invités).
-      </p>
-    </header>
-
-    <form
-      class="rounded-lg border border-system-outline-variant bg-system-surface-container p-md flex flex-col gap-md"
-      @submit.prevent="onSubmit"
+  <div class="flex flex-col gap-lg max-w-5xl">
+    <PageHeader
+      title="Membres et invitations"
+      description="Les comptes de l’instance et les invitations en cours. On ne rejoint l’instance que sur invitation."
     >
-      <Field
-        v-model="email"
-        label="E-mail (optionnel)"
-        type="email"
-        name="email"
-        autocomplete="email"
-        :spellcheck="false"
-      />
-      <Field
-        v-model="expiresInDays"
-        label="Expire dans (jours)"
-        type="number"
-        name="expiresInDays"
-        inputmode="numeric"
-        autocomplete="off"
-      />
+      <template v-if="tab === 'members'" #action>
+        <Button @click="tab = 'invitations'">
+          Inviter un membre
+        </Button>
+      </template>
+    </PageHeader>
 
-      <p v-if="error" ref="errorEl" tabindex="-1" class="text-error text-sm" role="alert">
-        {{ error }}
-      </p>
+    <Banner v-if="actionFailure" tone="error">
+      {{ actionFailure }}
+    </Banner>
+    <Banner v-if="failure" :tone="loaded ? 'watch' : 'error'">
+      {{ loaded ? `Données non actualisées. ${failure}` : failure }}
+      <template #action>
+        <Button variant="text" size="sm" @click="reload">
+          Réessayer
+        </Button>
+      </template>
+    </Banner>
 
-      <Button type="submit" :disabled="pending">
-        {{ pending ? 'Création…' : 'Créer une invitation' }}
-      </Button>
-    </form>
+    <Tabs v-model="tab" :tabs="tabs" label="Membres et invitations">
+      <template #tab="{ tab: item }">
+        {{ item.label }}
+        <StatusPill v-if="item.value === 'members' && memberRows.length">
+          <span class="num">{{ memberRows.length }}</span>
+        </StatusPill>
+        <StatusPill v-else-if="item.value === 'invitations' && pendingCount" tone="watch">
+          <span class="num">{{ pendingCount }}</span> en attente
+        </StatusPill>
+      </template>
 
-    <div
-      v-if="created"
-      class="rounded-lg bg-system-primary-container p-md text-sm flex flex-col gap-sm"
-      role="status"
-      aria-live="polite"
+      <template #panel-members>
+        <DataTable v-if="members.data.value" caption="Membres de l’instance" :columns="memberColumns" :rows="memberRows" row-key="id">
+          <template #cell-email="{ row }">
+            <span class="break-all">
+              {{ row.email }}
+              <span v-if="row.email === user?.email" class="text-system-on-surface-variant">(vous)</span>
+            </span>
+          </template>
+          <template #cell-role="{ row }">
+            <StatusPill v-if="row.role === 'admin'" tone="info">
+              Administrateur
+            </StatusPill>
+            <span v-else>Membre</span>
+          </template>
+          <template #cell-joined="{ row }">
+            <span class="num">{{ formatDay(row.createdAt) }}</span>
+          </template>
+        </DataTable>
+        <p v-else-if="!failure" class="text-system-on-surface-variant">
+          Chargement…
+        </p>
+      </template>
+
+      <template #panel-invitations>
+        <div class="flex flex-col gap-lg">
+          <section
+            v-if="created"
+            class="flex flex-col gap-md border border-system-outline-variant rounded-card p-md"
+            aria-labelledby="created-title"
+          >
+            <h2 id="created-title" ref="createdTitle" tabindex="-1" class="break-words text-title-md text-system-on-surface">
+              Invitation créée{{ created.email ? ` pour ${created.email}` : '' }}
+            </h2>
+            <CopyField label="Lien d’invitation" :value="created.url" action-label="Copier le lien" copied-text="Lien copié." />
+            <p class="text-body-sm text-system-on-surface-variant">
+              Transmettez ce lien{{ created.email ? ` à ${created.email}` : '' }} : aucun e-mail n’est envoyé.
+              Il sert une seule fois et expire le {{ formatDay(created.expiresAt) }}.
+              Il reste disponible dans le tableau ci-dessous.
+            </p>
+            <div>
+              <Button variant="text" @click="created = null">
+                Créer une autre invitation
+              </Button>
+            </div>
+          </section>
+
+          <form
+            v-else
+            class="flex flex-col gap-md border border-system-outline-variant rounded-card p-md"
+            aria-labelledby="invite-title"
+            novalidate
+            @submit.prevent="onSubmit"
+          >
+            <h2 id="invite-title" class="text-title-md text-system-on-surface">
+              Inviter un membre
+            </h2>
+            <div class="grid gap-md md:grid-cols-2">
+              <Field
+                v-model="email"
+                label="E-mail (optionnel)"
+                type="email"
+                name="email"
+                autocomplete="off"
+                :spellcheck="false"
+                supporting-text="Aucun e-mail n’est envoyé : transmettez le lien vous-même."
+              />
+              <Field
+                v-model="expiresInDays"
+                label="Expire dans (jours)"
+                type="number"
+                name="expiresInDays"
+                inputmode="numeric"
+                autocomplete="off"
+                supporting-text="Entre 1 et 365 jours."
+                :error="daysError"
+              />
+            </div>
+            <Banner v-if="createFailure" tone="error">
+              {{ createFailure }}
+            </Banner>
+            <div>
+              <Button type="submit" :busy="creating">
+                Créer une invitation
+              </Button>
+            </div>
+          </form>
+
+          <CopyField
+            v-if="manualCopy?.url"
+            :label="`Lien d’invitation ${whose(manualCopy)}`"
+            :value="manualCopy.url"
+            action-label="Copier le lien"
+            copied-text="Lien copié."
+          />
+
+          <template v-if="invitations.data.value">
+            <DataTable v-if="inviteRows.length" caption="Invitations" :columns="inviteColumns" :rows="inviteRows" row-key="id">
+              <template #cell-recipient="{ row }">
+                <div class="break-all">
+                  <span :class="row.email ? '' : 'text-system-on-surface-variant'">{{ recipient(row) }}</span>
+                  <span v-if="row.usedByEmail && row.usedByEmail !== row.email" class="block text-system-on-surface-variant">
+                    compte créé : {{ row.usedByEmail }}
+                  </span>
+                </div>
+              </template>
+              <template #cell-expires="{ row }">
+                <span class="num">{{ formatDay(row.expiresAt) }}</span>
+              </template>
+              <template #cell-state="{ row }">
+                <StatusPill :tone="STATES[row.state].tone">
+                  {{ STATES[row.state].label }}
+                </StatusPill>
+              </template>
+              <template #cell-actions="{ row }">
+                <div v-if="row.state !== 'used'" class="flex flex-wrap justify-end gap-sm">
+                  <Button v-if="row.url" variant="text" size="sm" @click="copyLink(row)">
+                    {{ copiedId === row.id ? 'Lien copié' : 'Copier le lien' }}<span class="sr-only"> {{ whose(row) }}</span>
+                  </Button>
+                  <Button variant="danger-text" size="sm" @click="askRevoke(row)">
+                    Révoquer<span class="sr-only"> l’invitation {{ whose(row) }}</span>
+                  </Button>
+                </div>
+              </template>
+            </DataTable>
+            <EmptyState v-else title="Aucune invitation">
+              Les invitations créées apparaîtront ici.
+            </EmptyState>
+          </template>
+          <p v-else-if="!failure" class="text-system-on-surface-variant">
+            Chargement…
+          </p>
+        </div>
+      </template>
+    </Tabs>
+
+    <!-- Always rendered: a live region must exist before its text changes. -->
+    <p role="status" class="sr-only">
+      {{ copiedId ? 'Lien d’invitation copié.' : '' }}
+    </p>
+
+    <Dialog
+      v-model:open="dialogOpen"
+      :title="`Révoquer l’invitation ${whose(candidate)} ?`"
+      confirm-label="Révoquer"
+      danger
+      :busy="revoking"
+      @confirm="revoke"
     >
-      <p class="font-medium text-system-on-primary-container">
-        Invitation créée
-      </p>
-      <p v-if="created.email" class="text-system-on-primary-container">
-        Destinée à {{ created.email }}
-      </p>
-      <label class="flex flex-col gap-xs">
-        <span class="text-system-on-primary-container">Jeton</span>
-        <code class="font-mono break-all bg-system-surface text-system-on-surface px-sm py-xs rounded-md">{{ created.token }}</code>
-      </label>
-    </div>
+      <p>Le lien cessera de fonctionner tout de suite. Cette action est définitive : pour inviter à nouveau, créez une autre invitation.</p>
+    </Dialog>
   </div>
 </template>

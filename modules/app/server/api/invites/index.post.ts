@@ -1,6 +1,6 @@
-import process from 'node:process'
 import { db, invites } from '@nmcc/db'
 import { requireAdminSession } from '../../utils/auth-session'
+import { inviteUrl } from '../../utils/invite-view'
 import { createInviteToken } from '../../utils/invites'
 
 interface CreateInviteBody {
@@ -34,8 +34,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: 'Failed to create invite' })
   }
 
-  const baseUrl = (process.env.BETTER_AUTH_URL || 'http://localhost:3000').replace(/\/$/, '')
-
   return {
     invite: {
       id: invite.id,
@@ -43,6 +41,6 @@ export default defineEventHandler(async (event) => {
       expiresAt: invite.expiresAt,
     },
     token,
-    url: `${baseUrl}/rejoindre?invitation=${encodeURIComponent(token)}`,
+    url: inviteUrl(token),
   }
 })
