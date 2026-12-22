@@ -1,10 +1,19 @@
+// @vitest-environment happy-dom
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { md3Theme } from '../../unocss/m3'
+import { useToast } from '../composables/useToast'
+import Button from './Button.vue'
+import CopyField from './CopyField.vue'
+import Dialog from './Dialog.vue'
+import Field from './Field.vue'
+import Toast from './Toast.vue'
 
 const dir = dirname(fileURLToPath(import.meta.url))
+const vueFiles = readdirSync(dir).filter(name => name.endsWith('.vue'))
 
 function source(name: string) {
   return readFileSync(join(dir, name), 'utf8')
@@ -37,51 +46,123 @@ function contrast(a: string, b: string) {
   return (hi! + 0.05) / (lo! + 0.05)
 }
 
-type Pair = [foreground: string, background: string]
+// The component paints no background there: the pair is checked against the surface it sits on.
+const PAGE = 'page'
+
+type Pair = [foreground: string, background: string, where?: typeof PAGE]
+
+const BUTTON_VARIANTS = {
+  'filled': ['text-system-on-primary', 'bg-system-primary'],
+  'tonal': ['text-system-on-secondary-container', 'bg-system-secondary-container'],
+  'outlined': ['text-system-primary', 'bg-system-surface', PAGE],
+  'text': ['text-system-primary', 'bg-system-surface', PAGE],
+  'danger': ['text-system-on-error', 'bg-system-error'],
+  'danger-text': ['text-system-error', 'bg-system-surface', PAGE],
+} as const satisfies Record<string, Pair>
+
+const STATUS_TONES: Pair[] = [
+  ['text-system-on-surface-variant', 'bg-system-surface-container-highest'],
+  ['text-system-on-status-blocked-container', 'bg-system-status-blocked-container'],
+  ['text-system-on-status-allowed-container', 'bg-system-status-allowed-container'],
+  ['text-system-on-status-watch-container', 'bg-system-status-watch-container'],
+  ['text-system-on-tertiary-container', 'bg-system-tertiary-container'],
+]
 
 // Text painted by each component, as (text class, background class). 4.5:1.
 const TEXT_PAIRS: Record<string, Pair[]> = {
-  'FilledButton.vue': [['text-system-on-primary', 'bg-system-primary']],
-  'ProtectionCard.vue': [
-    ['text-system-on-primary-container', 'bg-system-primary-container'],
-    ['text-system-on-primary', 'bg-system-primary'],
+  'Banner.vue': [
+    ['text-system-on-secondary-container', 'bg-system-secondary-container'],
+    ['text-system-on-status-watch-container', 'bg-system-status-watch-container'],
+    ['text-system-on-error-container', 'bg-system-error-container'],
   ],
-  'TtlChips.vue': [
-    ['text-system-on-primary-container', 'bg-system-primary-container'],
-    ['text-system-on-surface-variant', 'bg-system-surface-container-lowest'],
+  'Button.vue': [
+    ...Object.values(BUTTON_VARIANTS),
+    // The cancel action of a dialog.
+    ['text-system-primary', 'bg-system-surface-container-high', PAGE],
+  ],
+  'Chip.vue': [
+    ['text-system-on-secondary-container', 'bg-system-secondary-container'],
+    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
+  ],
+  'CopyField.vue': [
+    ['text-system-on-surface', 'bg-system-surface-container'],
+    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
+    ['text-system-error', 'bg-system-surface', PAGE],
+  ],
+  'DataTable.vue': [
+    ['text-system-on-surface', 'bg-system-surface'],
+    ['text-system-on-surface-variant', 'bg-system-surface'],
+  ],
+  'Dialog.vue': [
+    ['text-system-on-surface', 'bg-system-surface-container-high'],
+    ['text-system-on-surface-variant', 'bg-system-surface-container-high'],
+  ],
+  'EmptyState.vue': [
+    ['text-system-on-surface', 'bg-system-surface', PAGE],
+    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
   ],
   'EventRow.vue': [
-    ['text-system-primary', 'bg-system-surface-container-high'],
+    ['text-system-on-surface', 'bg-system-surface'],
+    ['text-system-on-surface-variant', 'bg-system-surface'],
+    ...STATUS_TONES,
+  ],
+  'Field.vue': [
+    ['text-system-on-surface', 'bg-system-surface-container-lowest'],
+    // Placeholder.
+    ['text-system-on-surface-variant', 'bg-system-surface-container-lowest'],
+    // Read-only value.
     ['text-system-on-surface', 'bg-system-surface-container'],
-    ['text-system-on-surface-variant', 'bg-system-surface-container'],
+    // Label, supporting text and error text.
+    ['text-system-on-surface', 'bg-system-surface', PAGE],
+    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
+    ['text-system-error', 'bg-system-surface', PAGE],
+  ],
+  'NavItem.vue': [
     ['text-system-on-secondary-container', 'bg-system-secondary-container'],
+    // On the navigation rail of the admin shell.
+    ['text-system-on-surface-variant', 'bg-system-surface-container-low', PAGE],
+  ],
+  'PageHeader.vue': [
+    ['text-system-on-surface', 'bg-system-surface', PAGE],
+    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
+  ],
+  'ProtectionCard.vue': [
+    ['text-system-on-primary', 'bg-system-primary'],
+    ['text-system-on-error-container', 'bg-system-error-container'],
   ],
   'StatTile.vue': [
     ['text-system-on-surface', 'bg-system-surface-container'],
     ['text-system-on-surface-variant', 'bg-system-surface-container'],
   ],
-  'OutlinedField.vue': [['text-system-on-surface', 'bg-system-surface-container-low']],
-  'EffectChips.vue': [
-    ['text-status-blocked', 'bg-system-surface'],
-    ['text-status-blocked', 'bg-system-surface-container'],
-    ['text-status-allowed', 'bg-system-surface'],
-    ['text-status-allowed', 'bg-system-surface-container'],
+  'StatusPill.vue': STATUS_TONES,
+  'Tabs.vue': [
+    ['text-system-on-surface-variant', 'bg-system-surface', PAGE],
+    ['text-system-primary', 'bg-system-surface', PAGE],
+  ],
+  'Toast.vue': [
+    ['text-system-inverse-on-surface', 'bg-system-inverse-surface'],
+    // Undo action.
+    ['text-system-inverse-primary', 'bg-system-inverse-surface'],
   ],
 }
 
-// Borders that are the only boundary of a control. 3:1 (WCAG 1.4.11).
-// Not listed: the `outline-variant` borders of OutlinedField and TtlChips (ADM-05,
-// about 1.5:1). Both components are replaced by the web kit of #70.
+// Borders that are the only boundary of a control. 3:1 (WCAG 1.4.11, ADM-05).
 const BORDER_PAIRS: Record<string, Pair[]> = {
-  'EffectChips.vue': [['border-system-outline', 'bg-system-surface']],
+  'Button.vue': [['border-system-outline', 'bg-system-surface', PAGE]],
+  'Chip.vue': [['border-system-outline', 'bg-system-surface', PAGE]],
+  'Field.vue': [
+    ['border-system-outline', 'bg-system-surface-container-lowest'],
+    ['border-system-outline', 'bg-system-surface', PAGE],
+    ['border-system-error', 'bg-system-surface-container-lowest'],
+  ],
 }
 
 function expectPairs(file: string, pairs: Pair[], threshold: number) {
   const code = source(file)
-  for (const [foreground, background] of pairs) {
-    // The table cannot drift from the template: both classes must be in it.
+  for (const [foreground, background, where] of pairs) {
+    // The table cannot drift from the template: the classes it paints must be in it.
     // Not followed by "-": `bg-system-primary` must not match `bg-system-primary-container`.
-    for (const className of [foreground, background])
+    for (const className of where === PAGE ? [foreground] : [foreground, background])
       expect(code, `${file} uses ${className}`).toMatch(new RegExp(`${className}(?![\\w-])`))
     for (const scheme of ['light', 'dark'] as const) {
       const [fg, bg] = [hexOf(scheme, foreground), hexOf(scheme, background)]
@@ -91,18 +172,9 @@ function expectPairs(file: string, pairs: Pair[], threshold: number) {
   }
 }
 
-describe('shared visual kit', () => {
-  it('protection card owns the French shield copy', () => {
-    const card = source('ProtectionCard.vue')
-    expect(card).toContain('Protection active')
-    expect(card).toContain('Rejet silencieux')
-    expect(card).not.toMatch(/SQLite|hors ligne|offline/i)
-  })
-
-  it('ttl chips offer the five French durations', () => {
-    const chips = source('TtlChips.vue')
-    for (const label of ['1h', '24h', '7j', '30j', 'Permanent'])
-      expect(chips).toContain(label)
+describe('shared visual kit: roles', () => {
+  it('every component declares its role pairs', () => {
+    expect(Object.keys(TEXT_PAIRS).sort()).toEqual([...vueFiles].sort())
   })
 
   for (const [file, pairs] of Object.entries(TEXT_PAIRS)) {
@@ -117,8 +189,131 @@ describe('shared visual kit', () => {
     })
   }
 
-  it('vue templates stay on token classes', () => {
-    for (const file of readdirSync(dir).filter(name => name.endsWith('.vue')))
-      expect(source(file), file).not.toMatch(/#[0-9a-fA-F]{3,8}/)
+  it('templates use role classes only: no hex, no static palette class', () => {
+    for (const file of vueFiles) {
+      expect(source(file), file).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+      // `text-primary`, `bg-error`, `border-primary-40`: only `*-system-*` follows the theme.
+      expect(source(file), file)
+        .not.toMatch(/\b(?:text|bg|border|outline|ring|fill|stroke|decoration)-(?:primary|secondary|tertiary|error|neutral)(?![a-z])/)
+    }
+  })
+
+  it('protection card owns the French shield copy', () => {
+    const card = source('ProtectionCard.vue')
+    expect(card).toContain('Protection active')
+    expect(card).toContain('Protection inactive')
+    expect(card).toContain('Rejet silencieux')
+    expect(card).not.toMatch(/SQLite|hors ligne|offline/i)
+  })
+})
+
+describe('shared visual kit: behaviour', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  for (const [variant, [foreground, background, where]] of Object.entries(BUTTON_VARIANTS)) {
+    it(`Button ${variant} renders its role pair`, () => {
+      const button = mount(Button, { props: { variant: variant as keyof typeof BUTTON_VARIANTS } })
+      expect(button.classes()).toContain(foreground)
+      if (where !== PAGE)
+        expect(button.classes()).toContain(background)
+    })
+  }
+
+  it('Button is a link with href, and ignores activation while busy', async () => {
+    const link = mount(Button, { props: { href: 'https://example.org' } })
+    expect(link.element.tagName).toBe('A')
+    expect(link.attributes('type')).toBeUndefined()
+
+    const onClick = vi.fn()
+    const busy = mount(Button, { props: { busy: true }, attrs: { onClick } })
+    expect(busy.attributes('aria-busy')).toBe('true')
+    await busy.trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('Field ties supporting text, then the error, to the input', async () => {
+    const field = mount(Field, {
+      props: { label: 'Mot de passe', modelValue: '', supportingText: 'Huit caractères au moins.' },
+    })
+    const input = field.get('input')
+    expect(field.get('label').attributes('for')).toBe(input.attributes('id'))
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    const described = () => field.get(`[id="${input.attributes('aria-describedby')}"]`).text()
+    expect(described()).toBe('Huit caractères au moins.')
+
+    await field.setProps({ error: 'Adresse e-mail ou mot de passe incorrect.' })
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(described()).toBe('Adresse e-mail ou mot de passe incorrect.')
+  })
+
+  it('Field keeps a string model for a number input', async () => {
+    // The invitation form calls `.trim()` on it; a native v-model would cast to a number.
+    const field = mount(Field, { props: { label: 'Expire dans (jours)', type: 'number', modelValue: '7' } })
+    await field.get('input').setValue('14')
+    expect(field.emitted('update:modelValue')).toEqual([['14']])
+  })
+
+  it('CopyField announces success, and the manual fallback on failure', async () => {
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'))
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const field = mount(CopyField, {
+      props: { label: 'Adresse de l’instance', value: 'https://appels.example.org', copiedText: 'Adresse copiée.' },
+    })
+    const status = field.get('[role="status"]')
+    expect(status.text()).toBe('')
+
+    await field.get('button').trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledWith('https://appels.example.org')
+    expect(status.text()).toBe('Adresse copiée.')
+
+    await field.get('button').trigger('click')
+    await flushPromises()
+    expect(status.text()).toContain('copiez-le à la main')
+  })
+
+  it('Dialog is labelled by its title and its confirm button is the verb passed in', async () => {
+    const dialog = mount(Dialog, {
+      props: { open: true, title: 'Bloquer +33 1 99… pour tous les membres ?', confirmLabel: 'Approuver et bloquer' },
+      slots: { default: 'Les numéros qui commencent par +33 1 99 seront rejetés en silence.' },
+      attachTo: document.body,
+    })
+    await flushPromises()
+
+    const content = document.body.querySelector('[role="dialog"]')!
+    expect(document.getElementById(content.getAttribute('aria-labelledby')!)!.textContent)
+      .toContain('Bloquer +33 1 99…')
+    expect(document.getElementById(content.getAttribute('aria-describedby')!)!.textContent)
+      .toContain('rejetés en silence')
+
+    const buttons = Array.from(content.querySelectorAll('button'))
+    expect(buttons.map(button => button.textContent!.trim())).toEqual(['Annuler', 'Approuver et bloquer'])
+    buttons[1]!.click()
+    expect(dialog.emitted('confirm')).toHaveLength(1)
+    // Confirming leaves the dialog open for the caller; cancelling closes it.
+    expect(dialog.emitted('update:open')).toBeUndefined()
+    buttons[0]!.click()
+    expect(dialog.emitted('update:open')).toEqual([[false]])
+    dialog.unmount()
+  })
+
+  it('Toast shows the text and runs undo once', async () => {
+    const toast = mount(Toast, { attachTo: document.body })
+    const undo = vi.fn()
+    useToast().show({ text: '+33 1 99 ajouté à la liste partagée', undo })
+    await flushPromises()
+    expect(document.body.textContent).toContain('+33 1 99 ajouté à la liste partagée')
+
+    const action = Array.from(document.body.querySelectorAll('button'))
+      .find(button => button.textContent!.trim() === 'Annuler')!
+    action.click()
+    await flushPromises()
+    expect(undo).toHaveBeenCalledTimes(1)
+    expect(useToast().toasts.value).toHaveLength(0)
+    toast.unmount()
   })
 })

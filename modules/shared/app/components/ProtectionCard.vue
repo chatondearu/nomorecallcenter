@@ -1,24 +1,37 @@
 <script setup lang="ts">
-// Fixed French labels owned by this card. Callers do not pass copy.
+// The card owns its French copy. A caller only names the screening mode.
+withDefaults(defineProps<{
+  active?: boolean
+  /** Mode line: "Contacts uniquement : les numéros inconnus sont rejetés". */
+  mode?: string
+}>(), {
+  active: true,
+})
 </script>
 
 <template>
-  <article class="flex items-center gap-sm rounded-lg bg-system-primary-container p-md text-system-on-primary-container">
-    <span
-      class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-system-primary text-system-on-primary"
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor">
-        <path d="M12 2 4 5v6c0 5.25 3.4 10.15 8 11.35C16.6 21.15 20 16.25 20 11V5l-8-3z" />
-      </svg>
+  <!-- The brand moment: primary, not primary-container (ADR-009, amendment 2026-12-21). -->
+  <article
+    class="flex flex-wrap items-center gap-x-md gap-y-xs rounded-lg px-md py-lg"
+    :class="active
+      ? 'bg-system-primary text-system-on-primary'
+      : 'bg-system-error-container text-system-on-error-container'"
+  >
+    <span v-if="$slots.icon" class="h-10 w-10 flex shrink-0 items-center justify-center" aria-hidden="true">
+      <slot name="icon" />
     </span>
-    <div class="flex min-w-0 flex-col items-start gap-xs">
-      <h2 class="text-balance text-base font-bold tracking-wide">
-        Protection active
-      </h2>
-      <p class="rounded-full bg-system-primary px-sm py-xs text-xs font-semibold text-system-on-primary">
-        Rejet silencieux
+    <div class="min-w-0 flex-1">
+      <p class="text-title-lg">
+        {{ active ? 'Protection active' : 'Protection inactive' }}
       </p>
+      <p class="text-body-md">
+        {{ mode ?? (active
+          ? 'Rejet silencieux des numéros bloqués'
+          : 'Le filtrage d’appels n’est pas activé sur ce téléphone.') }}
+      </p>
+    </div>
+    <div v-if="$slots.action" class="mt-sm w-full">
+      <slot name="action" />
     </div>
   </article>
 </template>

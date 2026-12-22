@@ -57,7 +57,8 @@ async function copyInstanceUrl() {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-system-background text-system-on-background">
+  <!-- `site`: the public expression, body 16 / 24 (the default is the admin's 14 / 20). -->
+  <div class="site min-h-dvh bg-system-background text-system-on-background">
     <a
       href="#contenu"
       class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-system-surface focus:p-sm focus:text-primary"
@@ -159,7 +160,7 @@ async function copyInstanceUrl() {
         </h2>
         <div class="grid grid-cols-1 items-start gap-lg md:grid-cols-2">
           <form class="flex flex-col gap-sm" @submit.prevent="copyInstanceUrl">
-            <OutlinedField
+            <Field
               v-model="instanceUrl"
               label="URL de l’API"
               type="url"
@@ -171,9 +172,9 @@ async function copyInstanceUrl() {
               Collez-la dans l’application Android. Aucun compte n’est créé ici.
             </p>
             <div>
-              <FilledButton type="submit" :disabled="instanceUrl.trim().length === 0">
+              <Button type="submit" :disabled="instanceUrl.trim().length === 0">
                 {{ copyState === 'copied' ? 'Copié' : 'Copier' }}
-              </FilledButton>
+              </Button>
               <p class="sr-only" aria-live="polite">
                 {{ copyState === 'copied' ? 'Adresse copiée.' : '' }}
               </p>

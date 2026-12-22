@@ -67,7 +67,7 @@ async function onSubmit() {
       </p>
     </div>
 
-    <OutlinedField
+    <Field
       v-model="email"
       label="E-mail"
       type="email"
@@ -76,7 +76,7 @@ async function onSubmit() {
       :spellcheck="false"
     />
 
-    <OutlinedField
+    <Field
       v-model="password"
       label="Mot de passe"
       type="password"
@@ -89,8 +89,8 @@ async function onSubmit() {
       {{ error }}
     </p>
 
-    <FilledButton type="submit" :disabled="pending">
+    <Button type="submit" :disabled="pending">
       {{ pending ? 'Connexion…' : 'Se connecter' }}
-    </FilledButton>
+    </Button>
   </form>
 </template>
