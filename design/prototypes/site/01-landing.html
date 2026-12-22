@@ -5,48 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Présentation · Site · prototypes nomorecallcenter</title>
   <!--
-    Design audit phase 2, step 1: project presentation website (foam/design-audit/REPORT.md, part 4).
-    Sections, in page order: hero · how it works · privacy · get the app · self-host · footer.
-    Findings addressed:
-      SITE-01  hero says what the product does; primary CTA gets the app, secondary hosts an instance
-      SITE-02  header carries the wordmark, "Documentation" and "Code source" only; CTAs are verb + object
-      SITE-03  the instance address is a read-only CopyField named "Adresse de l'instance"
-      SITE-04  member steps under "Comment ça marche", operator steps under "Héberger une instance"
-      SITE-05  no decorative stat tiles; the privacy section carries the trust message
-      SITE-06  footer: source, licence, ARCEP attribution, privacy
-      X-03     glossary terms (Bloqué, Liste ARCEP, Liste partagée, Adresse de l'instance)
-      X-05     light and dark from the generated roles
-    Copy sources: README.md, android/README.md, doc/api.md, doc/configuration.md, doc/deployment.md,
-    NOTICE, PRD-1, PRD-28, ADR-005, ADR-008, ADR-010, ADR-011.
+    Project presentation website, v2 (design audit phase 2). v1 answered SITE-01 to SITE-06 but read
+    as a specification sheet; v2 is a showcase: what the product does in one glance, real app screens,
+    then how it works, privacy, the shared list, self-hosting, and the download.
+    Sections, in page order: hero · facts · how it works · app screens · privacy · shared list ·
+    self-host · download · footer.
+    Still addressed: SITE-01 (hero says what the product does, primary CTA gets the app),
+    SITE-02 (verb + object CTAs), SITE-03 (read-only "Adresse de l'instance" CopyField),
+    SITE-04 (member content and operator content in separate sections), SITE-05 (no decorative
+    stat tiles), SITE-06 (footer: source, licence, ARCEP attribution, privacy), X-03, X-05.
+    Layers: ../assets/tokens.css + ../assets/kit.css, then assets/site.css (site-only expressive layer).
+    App screens: assets/screens/*.png, element captures of ../android/*.html made by capture.mjs
+    with its "screens" flag (usage at the top of that script). Phone numbers are the
+    fictitious reserved ranges of the hub conventions (01 99 00, 02 61 91, 06 39 98).
+    Copy sources: README.md, android/README.md, doc/deployment.md, doc/configuration.md, NOTICE,
+    DESIGN.md, PRD-1, PRD-28, ADR-005, ADR-008, ADR-010.
     To confirm before this copy ships:
-      - "chaque révélation est consignée" states ADR-011, which is accepted and not built yet.
-      - "Télécharger depuis GitHub" targets GitHub Releases (ADR-008); no release is checked here.
-      - "Sans instance, l'application filtre déjà…" follows android/README.md (bundled list, no login required).
-      - "y compris ceux analysés juste avant la connexion" describes the offline queue of EventReporter.kt
-        (up to 200 events, sent at the first sign-in). Whether that upload is wanted is a product question.
+      - "Télécharger l'APK" targets GitHub Releases (ADR-008); no published release was checked.
+      - "Sans compte" / "Sans instance, l'application filtre déjà…" follows android/README.md
+        (bundled list, local rules, no login required).
+      - The app screens are the phase-2 Android prototypes, not captures of the shipped app.
+      - "Proposez-le depuis l'historique" is maintainer decision 3 (prototype android/03-journal),
+        not the shipped UI.
+      - "chaque appel analysé est envoyé à l'instance" describes EventReporter.kt (as in v1).
+      - "aucun service Google" restates android/README.md (no Play Services, Firebase, GMS SDK).
+      - "Sans instance, tout reste local" reads android/README.md ("offline bundled FR list + local rules")
+        as "nothing leaves the phone"; the app's network calls without an instance were not audited.
+      - "Pour vous, votre famille ou votre association" suggests an audience; no document names it.
+      - "images publiées sur GHCR": the workflow exists; public visibility of the packages was not checked.
+    Dropped from v1 on purpose: "chaque révélation est consignée" (ADR-011, accepted, not built).
   -->
   <script>
     try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
   </script>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/kit.css">
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="site">
-  <!-- Icons: Material Symbols glyphs (Apache-2.0), copied from the hub. -->
+  <!-- Icons: Material Symbols glyphs (Apache-2.0), same set as the hub plus download, code, lock, dns, person, arrow. -->
   <svg hidden>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
-    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
     <symbol id="i-block" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
     <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+    <symbol id="i-dns" viewBox="0 0 24 24"><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></symbol>
+    <!-- Status bar glyphs of the phone mockup: signal and battery, plain shapes. -->
+    <symbol id="i-status" viewBox="0 0 44 14"><path d="M0 14 14 0v14zM24 1h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z"/></symbol>
   </svg>
 
   <!-- Prototype scaffolding, not part of the page. -->
   <aside class="proto-bar" aria-label="Barre du prototype">
     <a class="link" href="../index.html">Prototypes</a>
-    <strong>Site · Présentation</strong>
+    <strong>Site · Présentation (v2)</strong>
     <span class="muted">SITE-01 à SITE-06</span>
     <a class="link" href="02-join.html">Page suivante&nbsp;: Rejoindre une instance</a>
     <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
@@ -58,226 +77,422 @@
 
   <a class="site-skip" href="#contenu">Aller au contenu</a>
 
-  <header class="site-wrap site-header">
-    <p class="site-header__brand" translate="no">nomorecallcenter</p>
-    <nav class="cluster" style="--gap: var(--space-xs); margin-inline: calc(-1 * var(--space-12))" aria-label="Projet">
-      <a class="btn btn--text" href="https://github.com/chatondearu/nomorecallcenter/blob/main/doc/README.md">Documentation</a>
-      <a class="btn btn--text" href="https://github.com/chatondearu/nomorecallcenter">Code source</a>
+  <header class="site-wrap masthead">
+    <a class="wordmark" href="01-landing.html" translate="no">
+      <span class="wordmark__mark"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
+      nomorecallcenter
+    </a>
+    <nav class="masthead__nav" aria-label="Sections">
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#vie-privee">Vie privée</a>
+      <a href="#liste-partagee">Liste partagée</a>
+      <a href="#heberger">Héberger</a>
+      <a class="btn btn--tonal" href="https://github.com/chatondearu/nomorecallcenter/releases">Télécharger l’APK</a>
     </nav>
   </header>
 
-  <main class="site-wrap site-main" id="contenu">
+  <main id="contenu">
 
-    <!-- ============================ Hero (SITE-01, SITE-02) ============================ -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="stack" style="--gap: var(--space-md)">
-        <h1 class="hero__title" id="hero-title">Les démarcheurs n’atteignent plus votre téléphone.</h1>
-        <p class="muted measure">
-          Une application Android libre qui rejette en silence les appels des plateformes de démarchage, par tranches entières de numéros.
-          La liste est partagée par une instance que vous hébergez, ou qu’un proche héberge pour vous.
-        </p>
-        <div class="cluster" style="--gap: var(--space-sm)">
-          <a class="btn btn--filled" href="#application">Obtenir l’application</a>
-          <a class="btn btn--outlined" href="#heberger">Héberger une instance</a>
+    <!-- ============================ Hero ============================ -->
+    <section class="lede" aria-labelledby="hero-title">
+      <div class="site-wrap lede__grid">
+        <div class="lede__copy">
+          <h1 class="display display--split" id="hero-title">
+            <span>Le démarchage appelle.</span>
+            <span><em>Votre téléphone se tait.</em></span>
+          </h1>
+          <p class="lede-text">
+            Une application Android libre qui rejette en silence les appels de démarchage.
+            Une liste commune, vos propres règles, un serveur que vous choisissez.
+          </p>
+          <div class="lede__actions">
+            <a class="btn btn--filled btn--lg" href="https://github.com/chatondearu/nomorecallcenter/releases"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-download"/></svg>Télécharger l’APK</a>
+            <a class="btn btn--outlined btn--lg" href="#heberger">Héberger une instance</a>
+          </div>
         </div>
-        <p class="text-body-md muted">Android 10 ou plus récent · logiciel libre, AGPL-3.0</p>
+
+        <figure class="lede__visual">
+          <svg class="rings" viewBox="0 0 1000 1000" aria-hidden="true">
+            <circle class="rings__disc" cx="500" cy="500" r="300"/>
+            <circle cx="500" cy="500" r="350" opacity=".4"/>
+            <circle cx="500" cy="500" r="405" opacity=".26"/>
+            <circle cx="500" cy="500" r="460" opacity=".14"/>
+          </svg>
+          <!-- Decorative: the story the caption tells. -->
+          <ul class="calls" role="list" aria-hidden="true">
+            <li class="call">
+              <span class="call__icon"><svg><use href="#i-block"/></svg></span>
+              <span><span class="call__number">01 99 00 01 42</span><span class="call__state">Bloqué · Liste ARCEP</span></span>
+            </li>
+            <li class="call">
+              <span class="call__icon"><svg><use href="#i-block"/></svg></span>
+              <span><span class="call__number">02 61 91 00 77</span><span class="call__state">Bloqué · Liste partagée</span></span>
+            </li>
+            <li class="call call--allowed">
+              <span class="call__icon"><svg><use href="#i-check"/></svg></span>
+              <span><span class="call__number">06 39 98 01 17</span><span class="call__state">Autorisé · il sonne</span></span>
+            </li>
+          </ul>
+          <div class="phone">
+            <div class="phone__body">
+              <div class="phone__screen">
+                <div class="phone__status" aria-hidden="true"><span>14:02</span><svg viewBox="0 0 44 14"><use href="#i-status"/></svg></div>
+                <img class="shot shot--light" src="assets/screens/home-light.png" width="824" height="1830" alt="Écran d’accueil de l’application : « Protection active, rejet silencieux des numéros bloqués », puis les derniers appels, deux bloqués et un autorisé.">
+                <img class="shot shot--dark" src="assets/screens/home-dark.png" width="824" height="1830" alt="Écran d’accueil de l’application : « Protection active, rejet silencieux des numéros bloqués », puis les derniers appels, deux bloqués et un autorisé.">
+              </div>
+            </div>
+          </div>
+          <figcaption class="visually-hidden">Autour du téléphone, deux appels de démarchage sont bloqués avant de sonner ; un appel autorisé passe.</figcaption>
+        </figure>
       </div>
-
-      <!-- Phone mock: the kit ProtectionCard and three journal rows. Numbers are masked on a public page. -->
-      <figure class="hero__mock">
-        <div class="protection-card protection-card--active">
-          <svg class="protection-card__icon" aria-hidden="true"><use href="#i-shield"/></svg>
-          <p class="protection-card__title">Protection active</p>
-          <p class="protection-card__mode">Rejet silencieux des numéros bloqués</p>
-        </div>
-        <p class="day-header" style="padding-bottom: 0">Aujourd’hui</p>
-        <ul class="list">
-          <li class="list-item">
-            <span class="list-item__leading list-item__leading--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg></span>
-            <span class="list-item__body"><span class="list-item__headline">+33&nbsp;1&nbsp;62&nbsp;••&nbsp;••&nbsp;••</span><br><span class="list-item__support">Bloqué · Liste ARCEP</span></span>
-            <span class="list-item__trailing">14:02</span>
-          </li>
-          <li class="list-item">
-            <span class="list-item__leading list-item__leading--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
-            <span class="list-item__body"><span class="list-item__headline">+33&nbsp;6&nbsp;39&nbsp;••&nbsp;••&nbsp;••</span><br><span class="list-item__support">Autorisé · règle personnelle</span></span>
-            <span class="list-item__trailing">11:47</span>
-          </li>
-          <li class="list-item">
-            <span class="list-item__leading list-item__leading--blocked"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg></span>
-            <span class="list-item__body"><span class="list-item__headline">+33&nbsp;2&nbsp;61&nbsp;••&nbsp;••&nbsp;••</span><br><span class="list-item__support">Bloqué · Liste partagée</span></span>
-            <span class="list-item__trailing">09:15</span>
-          </li>
-        </ul>
-        <figcaption class="visually-hidden">Exemple de journal dans l’application : deux appels bloqués en silence, un appel autorisé.</figcaption>
-      </figure>
     </section>
 
-    <!-- ============================ How it works (SITE-04) ============================ -->
-    <section class="stack" style="--gap: var(--space-lg)" id="fonctionnement" aria-labelledby="fonctionnement-title">
-      <header class="stack" style="--gap: var(--space-sm)">
-        <h2 class="text-headline-md" id="fonctionnement-title">Comment ça marche</h2>
-        <p class="muted measure">
+    <!-- ============================ Facts ============================ -->
+    <div class="site-wrap">
+      <ul class="facts" role="list">
+        <li><strong>Android 10 et plus</strong><span>Elle ne remplace pas votre application Téléphone.</span></li>
+        <li><strong>Logiciel libre</strong><span>Tout le code est publié, sous licence AGPL-3.0.</span></li>
+        <li><strong>Sans Google</strong><span>Elle fonctionne sans aucun service Google.</span></li>
+        <li><strong>Sans compte</strong><span>La liste fournie et vos règles suffisent pour commencer.</span></li>
+      </ul>
+    </div>
+
+    <!-- ============================ How it works ============================ -->
+    <section class="site-wrap chapter" id="fonctionnement" aria-labelledby="fonctionnement-title">
+      <header class="chapter__head reveal">
+        <h2 class="h2" id="fonctionnement-title">Ils changent de numéro. Pas de tranche.</h2>
+        <p class="lede-text">
           Les plateformes d’appels changent de numéro sans arrêt, mais restent dans les mêmes tranches.
-          L’application bloque la tranche entière, sans remplacer votre application Téléphone.
+          L’application bloque la tranche entière.
         </p>
       </header>
 
-      <!-- Member steps only; operator steps are in "Héberger une instance". -->
-      <ol class="steps steps--row" role="list">
-        <li>
-          <h3 class="steps__title">Installez l’application</h3>
-          <p class="muted">Sur un téléphone Android 10 ou plus récent. Elle fonctionne sans services Google.</p>
+      <ol class="flow" role="list">
+        <li class="flow__step reveal">
+          <div class="tile tile--low" aria-hidden="true">
+            <div class="dial">
+              <p class="dial__number"><mark>01 99</mark>00 01 42</p>
+              <p class="dial__note"><svg><use href="#i-arrow-up"/></svg>le début du numéro</p>
+            </div>
+          </div>
+          <div class="flow__text">
+            <h3 class="h3">Un numéro appelle</h3>
+            <p>L’application regarde par quoi il commence, avant que le téléphone ne sonne.</p>
+          </div>
         </li>
-        <li>
-          <h3 class="steps__title">Rejoignez votre instance</h3>
-          <p class="muted">Ouvrez le lien d’invitation transmis par l’administrateur, créez votre compte, puis saisissez l’adresse de l’instance dans l’application.</p>
+        <li class="flow__step reveal">
+          <div class="tile tile--soft" aria-hidden="true">
+            <ul class="lists" role="list">
+              <li class="lists__hit">Liste ARCEP <span class="lists__match">01 99…<svg><use href="#i-check"/></svg></span></li>
+              <li>Liste partagée</li>
+              <li>Vos règles</li>
+            </ul>
+          </div>
+          <div class="flow__text">
+            <h3 class="h3">Trois listes répondent</h3>
+            <p>La liste ARCEP fournie avec l’application, la liste partagée de votre instance et vos règles personnelles.</p>
+          </div>
         </li>
-        <li>
-          <h3 class="steps__title">Activez le filtrage d’appels</h3>
-          <p class="muted">Android vous demande de confier ce rôle à l’application. Tant qu’il n’est pas accordé, elle n’annonce aucune protection.</p>
+        <li class="flow__step reveal">
+          <div class="tile" aria-hidden="true">
+            <div class="quiet">
+              <svg viewBox="0 0 300 48" preserveAspectRatio="none">
+                <path d="M0 24h18l8-18 12 36 12-32 10 26 9-18 8 10 7-4h216"/>
+              </svg>
+              <div class="list-item">
+                <span class="list-item__leading list-item__leading--blocked"><svg class="icon"><use href="#i-block"/></svg></span>
+                <span class="list-item__body"><span class="list-item__headline">+33 1 99 00 01 42</span><br><span class="list-item__support">Bloqué · Liste ARCEP</span></span>
+                <span class="list-item__trailing">14:02</span>
+              </div>
+            </div>
+          </div>
+          <div class="flow__text">
+            <h3 class="h3">L’appel est rejeté en silence</h3>
+            <p>Le téléphone ne sonne pas. L’appel reste consultable dans l’historique de l’application.</p>
+          </div>
         </li>
       </ol>
-
-      <p class="muted measure">
-        Sans instance, l’application filtre déjà avec la liste ARCEP et vos propres règles, sur ce seul téléphone.
-        L’instance ajoute la liste partagée, la synchronisation de vos règles et les statistiques communes.
-      </p>
-
-      <h3 class="text-title-lg">Ce qui décide d’un appel</h3>
-      <div class="grid" style="--gap: var(--space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))">
-        <div class="stack" style="--gap: var(--space-sm)">
-          <span class="list-item__leading"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
-          <h4 class="text-title-md">Liste ARCEP</h4>
-          <p class="muted">Fournie avec l’application&nbsp;: les tranches du plan de numérotation de l’ARCEP utilisées pour les appels automatisés, comme 01&nbsp;62, 01&nbsp;63 ou 02&nbsp;70.</p>
-        </div>
-        <div class="stack" style="--gap: var(--space-sm)">
-          <span class="list-item__leading"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg></span>
-          <h4 class="text-title-md">Liste partagée</h4>
-          <p class="muted">Celle de votre instance. Chaque membre peut proposer un numéro ou un début de numéro à bloquer&nbsp;; un administrateur approuve ou rejette chaque proposition.</p>
-        </div>
-        <div class="stack" style="--gap: var(--space-sm)">
-          <span class="list-item__leading"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
-          <h4 class="text-title-md">Règles personnelles</h4>
-          <p class="muted">Bloquez ou autorisez un numéro ou un début de numéro, pour 1&nbsp;heure, 24&nbsp;heures, 7&nbsp;jours, 30&nbsp;jours ou sans limite. Une autorisation l’emporte toujours sur un blocage.</p>
-        </div>
-      </div>
-      <p class="muted measure">
-        Un appel bloqué est rejeté en silence&nbsp;: le téléphone ne sonne pas, et l’appel reste consultable dans le journal de l’application.
-        Deux réglages complètent les listes&nbsp;: n’accepter que vos contacts, et rejeter les numéros masqués.
-      </p>
     </section>
 
-    <!-- ============================ Privacy (SITE-01, SITE-05) ============================ -->
-    <section class="stack" style="--gap: var(--space-lg)" id="vie-privee" aria-labelledby="vie-privee-title">
-      <header class="stack" style="--gap: var(--space-sm)">
-        <h2 class="text-headline-md" id="vie-privee-title">Vie privée</h2>
-        <p class="muted measure">
+    <!-- ============================ App screens ============================ -->
+    <section class="band" id="ecrans" aria-labelledby="ecrans-title">
+      <div class="site-wrap chapter">
+        <header class="chapter__head reveal">
+          <h2 class="h2" id="ecrans-title">Vous l’installez, puis vous l’oubliez.</h2>
+          <p class="lede-text">
+            Elle travaille sans vous déranger. Quand vous l’ouvrez, tout est là&nbsp;: ce qui a été bloqué, pourquoi, et comment changer d’avis.
+          </p>
+        </header>
+
+        <ul class="reel" role="list" tabindex="0" aria-label="Écrans de l’application, liste à faire défiler">
+          <li>
+            <div class="phone">
+              <div class="phone__body">
+                <div class="phone__screen">
+                  <div class="phone__status" aria-hidden="true"><span>14:02</span><svg viewBox="0 0 44 14"><use href="#i-status"/></svg></div>
+                  <img class="shot shot--light" loading="lazy" src="assets/screens/home-light.png" width="824" height="1830" alt="Écran Accueil : la carte « Protection active » et les trois derniers appels filtrés.">
+                  <img class="shot shot--dark" loading="lazy" src="assets/screens/home-dark.png" width="824" height="1830" alt="Écran Accueil : la carte « Protection active » et les trois derniers appels filtrés.">
+                  <div class="phone__gesture" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="reel__caption">
+              <h3 class="h3">Accueil</h3>
+              <p>L’état de la protection et les derniers appels filtrés.</p>
+            </div>
+          </li>
+          <li>
+            <div class="phone">
+              <div class="phone__body">
+                <div class="phone__screen">
+                  <div class="phone__status" aria-hidden="true"><span>14:02</span><svg viewBox="0 0 44 14"><use href="#i-status"/></svg></div>
+                  <img class="shot shot--light" loading="lazy" src="assets/screens/rules-light.png" width="824" height="1830" alt="Écran Règles : cinq règles personnelles, qui bloquent ou autorisent un numéro ou un début de numéro, chacune avec son échéance et son interrupteur.">
+                  <img class="shot shot--dark" loading="lazy" src="assets/screens/rules-dark.png" width="824" height="1830" alt="Écran Règles : cinq règles personnelles, qui bloquent ou autorisent un numéro ou un début de numéro, chacune avec son échéance et son interrupteur.">
+                  <div class="phone__gesture" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="reel__caption">
+              <h3 class="h3">Règles</h3>
+              <p>Bloquez ou autorisez un numéro, ou tout un début de numéro.</p>
+            </div>
+          </li>
+          <li>
+            <div class="phone">
+              <div class="phone__body">
+                <div class="phone__screen">
+                  <div class="phone__status" aria-hidden="true"><span>14:02</span><svg viewBox="0 0 44 14"><use href="#i-status"/></svg></div>
+                  <img class="shot shot--light" loading="lazy" src="assets/screens/journal-light.png" width="824" height="1830" alt="Écran Historique : les appels filtrés regroupés par jour, chacun avec son numéro, son issue et la liste qui a décidé.">
+                  <img class="shot shot--dark" loading="lazy" src="assets/screens/journal-dark.png" width="824" height="1830" alt="Écran Historique : les appels filtrés regroupés par jour, chacun avec son numéro, son issue et la liste qui a décidé.">
+                  <div class="phone__gesture" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="reel__caption">
+              <h3 class="h3">Historique</h3>
+              <p>Chaque appel filtré, jour par jour, avec la raison.</p>
+            </div>
+          </li>
+          <li>
+            <div class="phone">
+              <div class="phone__body">
+                <div class="phone__screen">
+                  <div class="phone__status" aria-hidden="true"><span>14:02</span><svg viewBox="0 0 44 14"><use href="#i-status"/></svg></div>
+                  <img class="shot shot--light" loading="lazy" src="assets/screens/stats-light.png" width="824" height="1830" alt="Écran Statistiques : le nombre d’appels bloqués sur 7 et 30 jours, un graphique par jour et les débuts de numéro les plus bloqués.">
+                  <img class="shot shot--dark" loading="lazy" src="assets/screens/stats-dark.png" width="824" height="1830" alt="Écran Statistiques : le nombre d’appels bloqués sur 7 et 30 jours, un graphique par jour et les débuts de numéro les plus bloqués.">
+                  <div class="phone__gesture" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="reel__caption">
+              <h3 class="h3">Statistiques</h3>
+              <p>Les appels bloqués par jour et les débuts de numéro les plus fréquents.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================ Privacy ============================ -->
+    <section class="site-wrap chapter" id="vie-privee" aria-labelledby="vie-privee-title">
+      <header class="chapter__head reveal">
+        <h2 class="h2" id="vie-privee-title">Le même appel, vu par chacun.</h2>
+        <p class="lede-text">
           Aucun service central&nbsp;: l’application n’échange qu’avec l’instance dont vous saisissez l’adresse.
           Voici ce que chacun y voit.
         </p>
       </header>
-      <div class="grid" style="--gap: var(--space-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr))">
-        <div class="card card--outlined stack" style="--gap: var(--space-sm)">
-          <h3 class="text-title-md">Sur votre téléphone</h3>
-          <p class="muted">Vos contacts, vos réglages et le journal des appels bloqués, avec leur numéro. Vos contacts ne sont jamais envoyés.</p>
-        </div>
-        <div class="card card--outlined stack" style="--gap: var(--space-sm)">
-          <h3 class="text-title-md">Sur votre instance</h3>
-          <p class="muted">Votre compte et vos règles personnelles. Une fois l’application connectée, chaque appel analysé y est envoyé, y compris ceux analysés juste avant la connexion&nbsp;: numéro, préfixe, issue et heure. Ces appels sont supprimés après 90&nbsp;jours, sauf réglage différent de l’instance.</p>
-        </div>
-        <div class="card card--outlined stack" style="--gap: var(--space-sm)">
-          <h3 class="text-title-md">Les autres membres</h3>
-          <p class="muted">Ils voient des totaux, les préfixes les plus fréquents et les derniers appels de l’instance sous forme de préfixe et d’empreinte. Jamais un numéro, jamais le compte concerné.</p>
-        </div>
-        <div class="card card--outlined stack" style="--gap: var(--space-sm)">
-          <h3 class="text-title-md">L’administrateur</h3>
-          <p class="muted">Il voit le compte, l’heure, le préfixe et une empreinte du numéro. Il peut révéler un numéro à la fois&nbsp;; chaque révélation est consignée.</p>
-        </div>
-      </div>
-      <p class="muted measure">
-        Le code est libre&nbsp;: chacun peut vérifier ce qui est envoyé.
-        <a class="link" href="https://github.com/chatondearu/nomorecallcenter">Lire le code source</a>
-      </p>
-    </section>
 
-    <!-- ============================ Get the app (SITE-01, SITE-03) ============================ -->
-    <section class="grid" style="--gap: var(--space-xl); align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr))" id="application" aria-labelledby="application-title">
-      <div class="stack" style="--gap: var(--space-md)">
-        <h2 class="text-headline-md" id="application-title">Obtenir l’application</h2>
-        <p class="muted measure">
-          Pour Android 10 ou plus récent. L’application est distribuée hors de Google Play&nbsp;:
-          Android vous demandera d’autoriser l’installation.
-        </p>
-        <div class="cluster" style="--gap: var(--space-sm)">
-          <a class="btn btn--filled" href="https://github.com/chatondearu/nomorecallcenter/releases">Télécharger depuis GitHub</a>
-          <a class="btn btn--text" href="https://github.com/chatondearu/nomorecallcenter/blob/main/android/README.md#f-droid-oriented-notes">Lire les notes F-Droid</a>
-        </div>
-      </div>
-
-      <!-- This page is also the root of every instance: the address a member types into the app. -->
-      <div class="card card--outlined stack" style="--gap: var(--space-md)">
-        <h3 class="text-title-lg">Vous rejoignez cette instance&nbsp;?</h3>
-        <div class="field">
-          <span class="field__label" id="address-label">Adresse de l’instance</span>
-          <div class="copy-field" role="group" aria-labelledby="address-label">
-            <output class="copy-field__value" id="address">https://appels.example.org</output>
-            <button type="button" class="btn btn--tonal" id="copy-address"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg>Copier l’adresse</button>
-          </div>
-          <p class="field__support" id="copy-status" role="status" style="min-height: 1rem"></p>
-        </div>
-        <p class="muted">
-          Dans l’application, ouvrez Paramètres puis «&nbsp;Connecter une instance&nbsp;» et collez cette adresse.
-          Votre compte se crée depuis le lien d’invitation transmis par l’administrateur.
-        </p>
-      </div>
-    </section>
-
-    <!-- ============================ Self-host (SITE-04) ============================ -->
-    <section class="card stack" style="--gap: var(--space-lg); padding: var(--space-lg) var(--space-md)" id="heberger" aria-labelledby="heberger-title">
-      <header class="stack" style="--gap: var(--space-sm)">
-        <h2 class="text-headline-md" id="heberger-title">Héberger une instance</h2>
-        <p class="muted measure">
-          Une instance, c’est une base Postgres, l’API et une interface d’administration.
-          Les images sont publiées sur GHCR&nbsp;; le code est sous licence AGPL-3.0.
-        </p>
-      </header>
-      <ol class="steps steps--row" role="list">
-        <li>
-          <h3 class="steps__title">Lancez les services</h3>
-          <p class="muted">Postgres et l’API démarrent avec Docker Compose, depuis les images publiées ou une compilation locale.</p>
+      <ol class="seen reveal" role="list">
+        <li class="seen__row">
+          <h3 class="h3 seen__who"><svg aria-hidden="true"><use href="#i-phone"/></svg>Vous, sur votre téléphone</h3>
+          <p class="seen__number">+33 1 99 00 01 42</p>
+          <p>Le numéro complet, dans l’historique. Vos contacts et vos réglages restent sur le téléphone&nbsp;: vos contacts ne sont jamais envoyés.</p>
         </li>
-        <li>
-          <h3 class="steps__title">Créez le premier compte</h3>
-          <p class="muted">Sur une instance vide, le premier compte devient administrateur. Ensuite, on n’entre que sur invitation.</p>
+        <li class="seen__row">
+          <h3 class="h3 seen__who"><svg aria-hidden="true"><use href="#i-dns"/></svg>L’administrateur de votre instance</h3>
+          <p class="seen__number">+33 1 99 <span aria-hidden="true">•• •• ••</span><span class="visually-hidden">, la suite du numéro est masquée</span></p>
+          <p>Le compte, l’heure, le préfixe et une empreinte du numéro. Il peut révéler un numéro à la fois. Les appels sont supprimés après 90&nbsp;jours, sauf réglage différent de l’instance.</p>
         </li>
-        <li>
-          <h3 class="steps__title">Invitez et modérez</h3>
-          <p class="muted">Depuis l’administration&nbsp;: créez les invitations, approuvez ou rejetez les propositions pour la liste partagée, suivez l’activité.</p>
+        <li class="seen__row">
+          <h3 class="h3 seen__who"><svg aria-hidden="true"><use href="#i-group"/></svg>Les autres membres</h3>
+          <p class="seen__number">+33 1 99<span aria-hidden="true">…</span><span class="visually-hidden">, sans la suite du numéro</span></p>
+          <p>Des totaux, les préfixes les plus fréquents et des empreintes. Jamais un numéro, jamais votre compte.</p>
         </li>
       </ol>
-      <div class="banner banner--watch">
-        <p>Les sauvegardes de la base contiennent des numéros en clair&nbsp;: traitez-les comme des données sensibles.</p>
+
+      <div class="aside-notes reveal">
+        <p><strong>Sans instance, tout reste local.</strong>L’application filtre déjà avec la liste ARCEP et vos propres règles, sur ce seul téléphone. Une fois connectée, elle envoie chaque appel analysé à votre instance.</p>
+        <p><strong>Vous pouvez tout vérifier.</strong>Le code est libre&nbsp;: chacun peut lire ce qui est envoyé, et à qui. <a class="link" href="https://github.com/chatondearu/nomorecallcenter">Lire le code source</a></p>
       </div>
-      <div class="cluster" style="--gap: var(--space-sm)">
-        <a class="btn btn--tonal" href="https://github.com/chatondearu/nomorecallcenter/blob/main/doc/deployment.md">Lire le guide d’installation</a>
-        <a class="btn btn--text" href="https://github.com/chatondearu/nomorecallcenter">Voir le code source</a>
+    </section>
+
+    <!-- ============================ Shared list ============================ -->
+    <section class="site-wrap chapter" id="liste-partagee" aria-labelledby="liste-partagee-title">
+      <div class="duo">
+        <figure class="duo__stage reveal">
+          <div class="phone phone--sheet">
+            <div class="phone__body">
+              <div class="phone__screen">
+                <div class="phone__status" aria-hidden="true"><span>14:02</span><svg viewBox="0 0 44 14"><use href="#i-status"/></svg></div>
+                <img class="shot shot--light" loading="lazy" src="assets/screens/journal-actions-light.png" width="824" height="1830" alt="Dans l’historique, les actions pour un appel bloqué : autoriser ce numéro, le bloquer définitivement, le proposer à la liste partagée, le copier.">
+                <img class="shot shot--dark" loading="lazy" src="assets/screens/journal-actions-dark.png" width="824" height="1830" alt="Dans l’historique, les actions pour un appel bloqué : autoriser ce numéro, le bloquer définitivement, le proposer à la liste partagée, le copier.">
+                <div class="phone__gesture" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <div class="duo__copy reveal">
+          <h2 class="h2" id="liste-partagee-title">Une liste commune, des règles à vous.</h2>
+          <p class="lede-text">
+            Un démarcheur est passé&nbsp;? Proposez-le depuis l’historique. Une fois approuvé, il est bloqué chez tous les membres de votre instance.
+          </p>
+          <ol class="path" role="list">
+            <li>
+              <span class="path__dot" aria-hidden="true"><svg><use href="#i-call"/></svg></span>
+              <strong>Vous proposez</strong>
+              <span>Un numéro, ou le début d’un numéro, pour la liste partagée.</span>
+            </li>
+            <li>
+              <span class="path__dot" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+              <strong>Un administrateur décide</strong>
+              <span>Il approuve ou rejette chaque proposition. Rien n’est publié tout seul.</span>
+            </li>
+            <li>
+              <span class="path__dot" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+              <strong>Tout le monde est protégé</strong>
+              <span>Le blocage arrive sur le téléphone de chaque membre.</span>
+            </li>
+          </ol>
+          <div class="own-rules">
+            <h3 class="h3">Et vous gardez la main</h3>
+            <p>Bloquez ou autorisez un numéro pour une heure, un mois ou sans limite. Une autorisation l’emporte toujours sur un blocage.</p>
+            <ul class="cluster" role="list" aria-label="Durées possibles d’une règle">
+              <li class="chip">1 h</li>
+              <li class="chip">24 h</li>
+              <li class="chip">7 j</li>
+              <li class="chip">30 j</li>
+              <li class="chip">Permanente</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Self-host ============================ -->
+    <section class="site-wrap chapter" id="heberger" aria-labelledby="heberger-title">
+      <div class="duo duo--wide-right">
+        <div class="duo__copy reveal">
+          <h2 class="h2" id="heberger-title">Votre instance, chez vous.</h2>
+          <p class="lede-text">
+            Une base Postgres, l’API et une interface d’administration. Pour vous, votre famille ou votre association.
+          </p>
+          <ul class="checks" role="list">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Le premier compte créé devient administrateur.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Ensuite, on n’entre que sur invitation.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Vous approuvez les propositions depuis l’administration.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Les images sont publiées sur GHCR.</span></li>
+          </ul>
+          <a class="btn btn--tonal btn--lg" href="https://github.com/chatondearu/nomorecallcenter/blob/main/doc/deployment.md">Lire le guide d’installation<svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+
+        <div class="stack reveal" style="--gap: var(--space-md); min-width: 0">
+          <div class="terminal">
+            <div class="terminal__bar">
+              <span id="compose-label">Démarrage avec Docker Compose</span>
+              <button type="button" class="btn btn--text btn--sm" data-copy="#compose" data-copied="Commandes copiées." aria-describedby="compose-status"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg>Copier</button>
+            </div>
+            <pre tabindex="0" role="region" aria-labelledby="compose-label"><code id="compose"><span class="c"># Le code, puis Postgres et l'API</span>
+<span class="k">git</span> clone https://github.com/chatondearu/nomorecallcenter
+<span class="k">cd</span> nomorecallcenter
+<span class="k">pnpm</span> install
+<span class="k">docker</span> compose up -d --build
+<span class="k">curl</span> -fsS http://127.0.0.1:3000/api/health
+
+<span class="c"># Le schéma, puis la liste ARCEP</span>
+<span class="k">export</span> DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc
+<span class="k">pnpm</span> db:migrate
+<span class="k">pnpm</span> lists:seed</code></pre>
+          </div>
+          <p class="fine-print" id="compose-status" role="status" style="min-height: 1.25rem"></p>
+          <p class="fine-print">
+            Avant une vraie mise en service, changez le mot de passe Postgres et <span class="mono">BETTER_AUTH_SECRET</span>.
+            Les sauvegardes de la base contiennent des numéros en clair&nbsp;: protégez-les.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Download ============================ -->
+    <section class="site-wrap chapter" id="telecharger" aria-labelledby="telecharger-title">
+      <div class="outro reveal">
+        <svg class="outro__rings" viewBox="0 0 1000 1000" aria-hidden="true">
+          <circle cx="500" cy="500" r="180" opacity=".32"/>
+          <circle cx="500" cy="500" r="280" opacity=".24"/>
+          <circle cx="500" cy="500" r="380" opacity=".16"/>
+          <circle cx="500" cy="500" r="480" opacity=".1"/>
+        </svg>
+        <div class="outro__copy">
+          <h2 class="h2" id="telecharger-title">Rendez le silence à votre téléphone.</h2>
+          <p>
+            Pour Android 10 ou plus récent. L’application est distribuée hors de Google Play&nbsp;:
+            Android vous demandera d’autoriser l’installation, puis de lui confier le filtrage d’appels.
+          </p>
+          <div class="outro__actions">
+            <a class="btn btn--filled btn--lg" href="https://github.com/chatondearu/nomorecallcenter/releases"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-download"/></svg>Télécharger l’APK</a>
+            <a class="btn btn--outlined btn--lg" href="https://github.com/chatondearu/nomorecallcenter"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-code"/></svg>Voir le code sur GitHub</a>
+            <a class="btn btn--text btn--lg" href="https://github.com/chatondearu/nomorecallcenter/blob/main/doc/deployment.md">Héberger une instance</a>
+          </div>
+        </div>
+
+        <!-- This page is also the root of every instance: the address a member types into the app (SITE-03). -->
+        <div class="outro__join">
+          <h3 class="h3">Vous rejoignez cette instance&nbsp;?</h3>
+          <div class="field">
+            <span class="field__label" id="address-label">Adresse de l’instance</span>
+            <div class="copy-field" role="group" aria-labelledby="address-label">
+              <output class="copy-field__value" id="address">https://appels.example.org</output>
+              <button type="button" class="btn btn--tonal" data-copy="#address" data-copied="Adresse copiée." aria-describedby="copy-status"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"/></svg>Copier l’adresse</button>
+            </div>
+            <p class="field__support" id="copy-status" role="status" style="min-height: 1rem"></p>
+          </div>
+          <p class="muted text-body-md">
+            Dans l’application, ouvrez Paramètres puis «&nbsp;Connecter une instance&nbsp;» et collez cette adresse.
+            Votre compte se crée depuis le lien d’invitation transmis par l’administrateur.
+          </p>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- ============================ Footer (SITE-06) ============================ -->
   <footer class="site-wrap">
-    <div class="site-footer">
-      <nav class="cluster" style="--gap: var(--space-xs); margin-inline: calc(-1 * var(--space-12))" aria-label="Pied de page">
-        <a class="btn btn--text btn--sm" href="https://github.com/chatondearu/nomorecallcenter">Code source</a>
-        <a class="btn btn--text btn--sm" href="https://github.com/chatondearu/nomorecallcenter/blob/main/LICENSE">Licence AGPL-3.0</a>
-        <a class="btn btn--text btn--sm" href="https://github.com/chatondearu/nomorecallcenter/blob/main/NOTICE">Données ARCEP</a>
-        <a class="btn btn--text btn--sm" href="#vie-privee">Confidentialité</a>
+    <div class="colophon">
+      <div class="colophon__brand">
+        <a class="wordmark" href="01-landing.html" translate="no">
+          <span class="wordmark__mark"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
+          nomorecallcenter
+        </a>
+        <p>Un téléphone silencieux, un contrôle limpide.</p>
+      </div>
+      <nav class="colophon__links" aria-label="Pied de page">
+        <a href="https://github.com/chatondearu/nomorecallcenter">Code source</a>
+        <a href="https://github.com/chatondearu/nomorecallcenter/blob/main/doc/README.md">Documentation</a>
+        <a href="https://github.com/chatondearu/nomorecallcenter/blob/main/LICENSE">Licence AGPL-3.0</a>
+        <a href="https://github.com/chatondearu/nomorecallcenter/blob/main/NOTICE">Données ARCEP</a>
+        <a href="#vie-privee">Confidentialité</a>
       </nav>
-      <p class="measure">
-        <span translate="no">nomorecallcenter</span> est un logiciel libre. La liste ARCEP est dérivée des ressources en numérotation
-        publiées par l’ARCEP sur data.gouv.fr (MAJNUM, Licence Ouverte 2.0) et diffusée sous licence CC&nbsp;BY-SA.
-      </p>
+      <div class="colophon__legal stack" style="--gap: var(--space-sm)">
+        <p>
+          <span translate="no">nomorecallcenter</span> est un logiciel libre, sous licence AGPL-3.0.
+          © 2026 les contributeurs de <span translate="no">nomorecallcenter</span>.
+        </p>
+        <p>
+          La liste ARCEP est dérivée des ressources en numérotation téléphonique (MAJNUM) publiées par l’ARCEP
+          sur data.gouv.fr sous Licence Ouverte 2.0, et diffusée sous licence CC&nbsp;BY-SA.
+        </p>
+      </div>
     </div>
   </footer>
 
@@ -307,17 +522,19 @@
     })
     applyTheme(root.dataset.theme || '')
 
-    // CopyField: success and failure are both announced in the status line (SITE-03).
-    document.getElementById('copy-address').addEventListener('click', async () => {
-      const status = document.getElementById('copy-status')
-      try {
-        await navigator.clipboard.writeText(document.getElementById('address').textContent.trim())
-        status.textContent = 'Adresse copiée.'
-      }
-      catch {
-        status.textContent = 'La copie a échoué. Sélectionnez l’adresse à la main.'
-      }
-    })
+    // Copy buttons: success and failure are both announced in the status line (SITE-03).
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      button.addEventListener('click', async () => {
+        const status = document.getElementById(button.getAttribute('aria-describedby'))
+        try {
+          await navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent.trim())
+          status.textContent = button.dataset.copied
+        }
+        catch {
+          status.textContent = 'La copie a échoué. Sélectionnez le texte à la main.'
+        }
+      })
+    }
   </script>
 </body>
 </html>

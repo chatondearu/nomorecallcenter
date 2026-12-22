@@ -1,0 +1,1308 @@
+/*
+ * Public site, expressive layer (site prototypes v2). Loaded after tokens.css and kit.css.
+ * It extends the kit, it does not fork it: every colour is an --um3-* role (or a mix of
+ * roles), controls stay the kit's .btn / .chip / .copy-field. What the site adds: a display
+ * type scale, section rhythm, the phone mockup, illustrations and two brand bands.
+ * Markup: design/prototypes/site/01-landing.html (02-join.html uses the frame only).
+ *
+ * Contents: site roles · frame (masthead, wordmark, colophon) · type · buttons ·
+ * phone mockup · hero · facts · steps · screens band · privacy ladder · shared list ·
+ * self-host · download panel · motion.
+ */
+
+/* ---- Site roles ------------------------------------------------------------ */
+/* light-dark() follows the color-scheme that tokens.css sets, so the theme toggle works. */
+
+.site {
+  --site-band: light-dark(var(--um3-primary), var(--um3-primary-container));
+  --site-on-band: light-dark(var(--um3-on-primary), var(--um3-on-primary-container));
+  --site-soft: light-dark(var(--um3-primary-container), var(--um3-secondary-container));
+  --site-on-soft: light-dark(var(--um3-on-primary-container), var(--um3-on-secondary-container));
+  --site-bezel: light-dark(var(--um3-on-surface), var(--um3-surface-container-highest));
+  --site-code: light-dark(var(--um3-inverse-surface), var(--um3-surface-container-lowest));
+  --site-on-code: light-dark(var(--um3-inverse-on-surface), var(--um3-on-surface));
+  --site-code-accent: light-dark(var(--um3-inverse-primary), var(--um3-primary));
+
+  --site-gutter: clamp(1.25rem, 4vw, 3rem);
+  --site-section: clamp(4.5rem, 9vw, 8.5rem);
+  --site-radius: 2rem;
+  --site-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --site-display: 500 clamp(2.25rem, 0.25rem + 3.6vw, 3.5rem) / 1.06 var(--font-sans);
+  --site-h2: 500 clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem) / 1.1 var(--font-sans);
+  --site-h3: 500 1.25rem / 1.3 var(--font-sans);
+  --site-lede: 400 clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem) / 1.55 var(--font-sans);
+}
+
+/* ---- Frame ----------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site) {
+    scroll-behavior: smooth;
+  }
+}
+
+.site .site-wrap {
+  max-width: 82rem;
+  padding-inline: var(--site-gutter);
+}
+
+.site .site-wrap--narrow {
+  max-width: 36rem;
+}
+
+.site [id] {
+  scroll-margin-top: var(--space-lg);
+}
+
+/* Touch widths: the skip link and the fields reach the 44 px target too. */
+.site .site-skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+@media (max-width: 47.99em) {
+  .site {
+    --field-h: var(--target-min);
+  }
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 72px;
+}
+
+.masthead__nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.masthead__nav a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-12);
+  border-radius: var(--control-radius);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-lg);
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.masthead__nav a:not(.btn):hover {
+  color: var(--um3-on-surface);
+}
+
+.masthead__nav .btn {
+  margin-left: var(--space-sm);
+}
+
+@media (min-width: 56em) {
+  .masthead__nav {
+    display: flex;
+  }
+}
+
+/* Wordmark: the launcher icon (android/09-system) next to the product name. */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--target-min);
+  color: var(--um3-on-surface);
+  font: 500 1.125rem / 1 var(--font-sans);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.wordmark__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--um3-primary);
+  color: var(--um3-on-primary);
+}
+
+.wordmark__mark svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.colophon {
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--space-xl) calc(2 * var(--space-xl));
+  border-top: 1px solid var(--um3-outline-variant);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+.colophon__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.colophon__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.colophon__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--um3-on-surface);
+  font: var(--type-label-lg);
+  text-decoration: none;
+}
+
+.colophon__links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.colophon__legal {
+  max-width: 68ch;
+}
+
+@media (min-width: 56em) {
+  .colophon {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+
+  .colophon__legal {
+    grid-column: 2;
+  }
+}
+
+/* ---- Type ------------------------------------------------------------------ */
+
+.display {
+  font: var(--site-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.display em {
+  color: var(--um3-primary);
+  font-style: normal;
+}
+
+.h2 {
+  font: var(--site-h2);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.h3 {
+  font: var(--site-h3);
+  letter-spacing: -0.01em;
+}
+
+.lede-text {
+  max-width: 56ch;
+  color: var(--um3-on-surface-variant);
+  font: var(--site-lede);
+  text-wrap: pretty;
+}
+
+/* .chapter, not .section: the kit's .section is the Android settings group. */
+.chapter {
+  padding-block: var(--site-section);
+}
+
+/* Two plain chapters in a row share one gap. */
+.chapter + .chapter {
+  padding-top: 0;
+}
+
+.chapter__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 44rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* ---- Buttons (site size) --------------------------------------------------- */
+
+.site .btn--lg {
+  min-height: 52px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-md);
+  font: 500 1rem / 1.5rem var(--font-sans);
+}
+
+.site .btn {
+  transition: background-color var(--motion-fast), transform var(--motion-fast) var(--site-ease);
+}
+
+.site .btn:active {
+  transform: scale(0.98);
+}
+
+.btn .icon--sm {
+  margin-left: -2px;
+}
+
+/* ---- Phone mockup ---------------------------------------------------------- */
+/*
+ * <div class="phone"><div class="phone__body"><div class="phone__screen">
+ *   <div class="phone__status" aria-hidden="true">…</div>
+ *   <img class="shot shot--light" …><img class="shot shot--dark" …>
+ *   <div class="phone__gesture" aria-hidden="true"></div>
+ * </div></div></div>
+ * Screens: assets/screens/*.png, captured from the Android prototypes by ../capture.mjs --screens.
+ * Sizes are in cqw so the frame scales with the phone's width.
+ */
+
+.phone {
+  flex: none;
+  width: var(--phone-w, 18rem);
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+.phone__body {
+  position: relative;
+  padding: 2.8cqw;
+  border-radius: 13.5cqw;
+  background: var(--site-bezel);
+  box-shadow:
+    inset 0 0 0 0.5cqw color-mix(in srgb, var(--um3-outline) 60%, transparent),
+    0 5cqw 10cqw -5cqw color-mix(in srgb, var(--um3-shadow) 45%, transparent),
+    0 14cqw 22cqw -12cqw color-mix(in srgb, var(--um3-shadow) 35%, transparent);
+}
+
+/* Side keys. */
+.phone__body::before,
+.phone__body::after {
+  content: "";
+  position: absolute;
+  right: -0.9cqw;
+  width: 1.2cqw;
+  border-radius: 0 0.8cqw 0.8cqw 0;
+  background: var(--site-bezel);
+}
+
+.phone__body::before {
+  top: 22%;
+  height: 12%;
+}
+
+.phone__body::after {
+  top: 38%;
+  height: 7%;
+}
+
+.phone__screen {
+  overflow: hidden;
+  border-radius: 10.8cqw;
+  background: var(--um3-surface);
+}
+
+.phone__status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 9cqw;
+  padding: 1.6cqw 8cqw 0;
+  color: var(--um3-on-surface);
+  font: 500 3.4cqw / 1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Front camera. */
+.phone__status::after {
+  content: "";
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: var(--radius-full);
+  background: var(--site-bezel);
+  transform: translate(-50%, -50%);
+}
+
+.phone__status svg {
+  width: 10cqw;
+  height: 3.2cqw;
+  fill: currentColor;
+}
+
+.phone__gesture {
+  display: grid;
+  place-items: center;
+  height: 5.5cqw;
+  background: var(--um3-surface-container);
+}
+
+.phone__gesture::before {
+  content: "";
+  width: 30cqw;
+  height: 1.1cqw;
+  border-radius: var(--radius-full);
+  background: var(--um3-on-surface);
+  opacity: 0.7;
+}
+
+.phone--sheet .phone__gesture {
+  background: var(--um3-surface-container-low);
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* One capture per theme; the same selectors as tokens.css pick the visible one. */
+.shot--dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot--light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .shot--dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .shot--light {
+  display: none;
+}
+
+:root[data-theme="dark"] .shot--dark {
+  display: block;
+}
+
+/* ---- Hero ------------------------------------------------------------------ */
+
+.lede {
+  position: relative;
+  overflow: clip;
+  border-bottom: 1px solid var(--um3-outline-variant);
+}
+
+.lede__grid {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.lede__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+}
+
+.lede__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-sm);
+}
+
+/* Below 64em the rings pass behind the actions: the outlined one needs a ground. */
+.lede__actions .btn--outlined {
+  background-color: var(--um3-surface);
+}
+
+/* The phone rises from the bottom edge of the hero; the section clips what hangs below. */
+.lede__visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: clamp(24rem, 58vw, 27rem);
+  margin-top: var(--space-md);
+  --phone-w: clamp(15rem, 62vw, 17rem);
+}
+
+.lede__visual .phone {
+  position: relative;
+  margin-top: var(--space-md);
+}
+
+/* Rings: calls arrive as waves, the disc is the quiet zone around the phone. */
+.rings {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: max(46rem, 150%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.rings circle {
+  fill: none;
+  stroke: var(--um3-primary);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.rings .rings__disc {
+  fill: var(--um3-primary-container);
+  stroke: none;
+}
+
+/* Incoming calls around the phone: two stop at the edge, one goes through. */
+.calls {
+  display: none;
+}
+
+.call {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
+  border: 1px solid var(--um3-outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--um3-surface-container-lowest);
+  box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--um3-shadow) 40%, transparent);
+  color: var(--um3-on-surface);
+  white-space: nowrap;
+}
+
+.call__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--um3-status-blocked-container);
+  color: var(--um3-on-status-blocked-container);
+}
+
+.call--allowed .call__icon {
+  background: var(--um3-status-allowed-container);
+  color: var(--um3-on-status-allowed-container);
+}
+
+.call__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.call__number {
+  display: block;
+  font: 500 0.9375rem / 1.25 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.call__state {
+  display: block;
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-sm);
+}
+
+@media (min-width: 40em) {
+  .calls {
+    display: block;
+  }
+
+  /* Blocked calls stop at the left edge of the phone; the allowed one lands on its empty lower half. */
+  .call:nth-child(1) {
+    top: 12%;
+    right: calc(50% + var(--phone-w) / 2 - 0.75rem);
+  }
+
+  .call:nth-child(2) {
+    top: 66%;
+    right: calc(50% + var(--phone-w) / 2 - 0.5rem);
+  }
+
+  .call:nth-child(3) {
+    top: 80%;
+    left: calc(50% + var(--phone-w) / 2 - 7rem);
+  }
+}
+
+@media (min-width: 64em) {
+  .lede__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--space-lg);
+  }
+
+  .lede__copy .lede-text {
+    max-width: 30rem;
+  }
+
+  .lede__copy {
+    justify-content: center;
+    padding-block: var(--space-xl) calc(2 * var(--space-xl));
+  }
+
+  /* One sentence per line. */
+  .display--split > span {
+    display: block;
+  }
+
+  .lede__visual {
+    height: clamp(34rem, 78vh, 41rem);
+    margin-top: 0;
+    --phone-w: clamp(17.5rem, 23vw, 20.5rem);
+  }
+
+  .lede__visual .phone {
+    margin-top: var(--space-xl);
+  }
+
+  /* Beside the copy, the rings fade out before they reach it. */
+  .rings {
+    width: 62rem;
+    mask-image: linear-gradient(to right, transparent 6%, #000 36%);
+  }
+
+  .call:nth-child(1) {
+    top: 13%;
+  }
+
+  .call:nth-child(2) {
+    top: 70%;
+  }
+
+  .call:nth-child(3) {
+    top: 60%;
+    right: 0;
+    left: auto;
+  }
+}
+
+/* ---- Facts (under the hero) ------------------------------------------------ */
+
+/* .site prefix: the kit resets padding on ul[class]. */
+.site .facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--space-md);
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+.facts > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--um3-primary);
+}
+
+.facts strong {
+  font: 500 1.125rem / 1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.facts span {
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+@media (min-width: 56em) {
+  .site .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+}
+
+/* ---- Steps ----------------------------------------------------------------- */
+/* Three steps on a staircase: each one starts lower than the previous. */
+
+.flow {
+  display: grid;
+  gap: var(--space-xl);
+  counter-reset: flow;
+}
+
+.flow__step {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: start;
+  counter-increment: flow;
+}
+
+.flow__text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-md);
+  align-items: baseline;
+}
+
+.flow__text::before {
+  content: counter(flow);
+  grid-row: span 2;
+  color: var(--um3-primary);
+  font: 500 2.75rem / 1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.flow__text p {
+  grid-column: 2;
+  color: var(--um3-on-surface-variant);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 15rem;
+  padding: var(--space-lg);
+  border-radius: var(--site-radius);
+  background: var(--um3-surface-container);
+  overflow: hidden;
+}
+
+.tile--soft {
+  background: var(--site-soft);
+  color: var(--site-on-soft);
+}
+
+.tile--low {
+  border: 1px solid var(--um3-outline-variant);
+  background: var(--um3-surface-container-lowest);
+}
+
+/* Step 1: the number, its first digits marked. */
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.dial__number {
+  font: 400 clamp(1.5rem, 1.1rem + 1.4vw, 2rem) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.dial__number mark {
+  margin-right: 0.4em;
+  padding: 0.3em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--um3-primary);
+  color: var(--um3-on-primary);
+}
+
+.dial__note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--um3-on-surface-variant);
+  font: var(--type-label-lg);
+}
+
+.dial__note svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--um3-primary);
+}
+
+/* Step 2: three lists stacked, the matching one lit. */
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: min(100%, 17rem);
+}
+
+.lists > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--site-on-soft) 10%, transparent);
+  font: var(--type-label-lg);
+}
+
+.lists > .lists__hit {
+  background: var(--um3-surface-container-lowest);
+  color: var(--um3-on-surface);
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--um3-shadow) 45%, transparent);
+}
+
+.lists__match {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--um3-primary);
+  font-family: var(--font-mono);
+}
+
+.lists__match svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Step 3: the ring flattens into silence, the call lands in the journal. */
+.quiet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: min(100%, 19rem);
+}
+
+.quiet svg {
+  width: 100%;
+  height: 48px;
+  overflow: visible;
+}
+
+.quiet path {
+  fill: none;
+  stroke: var(--um3-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.quiet .list-item {
+  padding: var(--space-sm) var(--space-12);
+  border-radius: var(--radius-lg);
+  background: var(--um3-surface-container);
+  gap: var(--space-12);
+}
+
+.quiet .list-item__headline {
+  font: var(--type-title-sm);
+}
+
+.quiet .list-item__support {
+  font: var(--type-body-sm);
+}
+
+@media (min-width: 40em) and (max-width: 63.99em) {
+  .flow__step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+@media (min-width: 64em) {
+  .flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .flow__step:nth-child(2) {
+    margin-top: 3.5rem;
+  }
+
+  .flow__step:nth-child(3) {
+    margin-top: 7rem;
+  }
+}
+
+/* ---- Screens band ---------------------------------------------------------- */
+
+.band {
+  background: var(--site-band);
+  color: var(--site-on-band);
+}
+
+.band :focus-visible {
+  outline-color: currentColor;
+}
+
+.band .lede-text {
+  color: inherit;
+}
+
+/* A carousel below 72em (scroll snap), four columns above. */
+.site .reel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(13.5rem, 64vw, 16rem);
+  gap: var(--space-lg);
+  margin-inline: calc(-1 * var(--site-gutter));
+  padding: var(--space-sm) var(--site-gutter) var(--space-lg);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--site-gutter);
+  scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.reel > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  scroll-snap-align: start;
+  --phone-w: 100%;
+}
+
+.reel__caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.reel__caption p {
+  font: var(--type-body-md);
+}
+
+@media (min-width: 72em) {
+  .site .reel {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .reel > li:nth-child(even) {
+    margin-top: 3.5rem;
+  }
+}
+
+/* ---- Privacy ladder -------------------------------------------------------- */
+/* The same call, as each party sees it: the number loses digits row after row. */
+
+.seen {
+  display: flex;
+  flex-direction: column;
+}
+
+.seen__row {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.seen__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.seen__who svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: var(--um3-primary);
+}
+
+.seen__number {
+  font: 400 clamp(1.375rem, 1rem + 1.5vw, 2rem) / 1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.seen__number [aria-hidden] {
+  color: var(--um3-outline);
+}
+
+.seen__row > p:last-child {
+  color: var(--um3-on-surface-variant);
+}
+
+.aside-notes {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--um3-outline-variant);
+  color: var(--um3-on-surface-variant);
+}
+
+.aside-notes strong {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--um3-on-surface);
+  font: var(--type-title-md);
+}
+
+@media (min-width: 56em) {
+  .seen__row {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: var(--space-xl);
+    padding-block: var(--space-xl);
+  }
+
+  .aside-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl);
+    padding-top: var(--space-xl);
+  }
+}
+
+/* ---- Shared list and self-host: two-column sections ------------------------ */
+
+.duo {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.duo__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.duo__stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 5vw, 3.5rem) var(--space-lg);
+  border-radius: var(--site-radius);
+  background: var(--um3-surface-container);
+  --phone-w: min(100%, 17rem);
+}
+
+@media (min-width: 56em) {
+  .duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .duo--wide-right {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+/* Proposal path: a member proposes, the admin decides, everyone is covered. */
+.path {
+  display: flex;
+  flex-direction: column;
+}
+
+.path > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 0 0 var(--space-lg) calc(40px + var(--space-md));
+}
+
+.path > li:last-child {
+  padding-bottom: 0;
+}
+
+/* The line between two dots. */
+.path > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: 19px;
+  width: 2px;
+  background: var(--um3-outline-variant);
+}
+
+.path__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--um3-secondary-container);
+  color: var(--um3-on-secondary-container);
+}
+
+.path > li:last-child .path__dot {
+  background: var(--um3-primary);
+  color: var(--um3-on-primary);
+}
+
+.path__dot svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.path strong {
+  padding-top: var(--space-sm);
+  font: var(--type-title-md);
+}
+
+.path span:not(.path__dot) {
+  color: var(--um3-on-surface-variant);
+}
+
+.own-rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: 100%;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--um3-outline-variant);
+}
+
+.own-rules p {
+  color: var(--um3-on-surface-variant);
+}
+
+/* Duration presets shown as the app's chips; not controls here. */
+.own-rules .chip {
+  cursor: default;
+}
+
+/* Code block: the documented compose path. */
+.terminal {
+  min-width: 0;
+  border-radius: var(--site-radius);
+  background: var(--site-code);
+  color: var(--site-on-code);
+  overflow: hidden;
+}
+
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  font: var(--type-label-lg);
+}
+
+.terminal__bar .btn {
+  color: inherit;
+}
+
+.terminal :focus-visible {
+  outline-color: currentColor;
+}
+
+.terminal pre {
+  margin: 0;
+  padding: var(--space-lg);
+  font: 400 0.875rem / 1.7 var(--font-mono);
+  overflow-x: auto;
+  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
+  scrollbar-width: thin;
+  tab-size: 2;
+}
+
+.terminal code {
+  font: inherit;
+}
+
+.terminal .c {
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.terminal .k {
+  color: var(--site-code-accent);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.checks > li {
+  display: flex;
+  gap: var(--space-12);
+}
+
+.checks svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: var(--um3-primary);
+}
+
+.fine-print {
+  color: var(--um3-on-surface-variant);
+  font: var(--type-body-md);
+}
+
+/* ---- Download panel -------------------------------------------------------- */
+
+.outro {
+  position: relative;
+  display: grid;
+  gap: var(--space-xl);
+  padding: clamp(2rem, 6vw, 4.5rem);
+  border-radius: calc(var(--site-radius) * 1.25);
+  background: var(--site-soft);
+  color: var(--site-on-soft);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.outro__rings {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 0;
+  width: 44rem;
+  aspect-ratio: 1;
+  transform: translate(45%, -50%);
+  pointer-events: none;
+}
+
+.outro__rings circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.outro__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.outro__copy p {
+  max-width: 52ch;
+}
+
+.outro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.outro .btn--outlined {
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* Pulled left by its own padding: when it wraps, its label lines up with the buttons above. */
+.outro .btn--text {
+  margin-left: calc(-1 * var(--space-12));
+  padding-inline: var(--space-12);
+  color: inherit;
+}
+
+.outro :focus-visible {
+  outline-color: currentColor;
+}
+
+/* "You are joining this instance": the address a member types into the app (SITE-03). */
+.outro__join {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--um3-surface);
+  color: var(--um3-on-surface);
+}
+
+.outro__join :focus-visible {
+  outline-color: var(--um3-primary);
+}
+
+/* The card is narrow: the address keeps its own line, the action sits under it. */
+.outro__join .copy-field__value {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 39.99em) {
+  .outro {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .outro__join {
+    padding: var(--space-md);
+  }
+}
+
+@media (min-width: 64em) {
+  .outro {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(2 * var(--space-xl));
+  }
+}
+
+/* ---- Motion ---------------------------------------------------------------- */
+/* Everything here is optional: without it (or with reduced motion) the page is complete and still. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero entrance: copy, then the phone. */
+  .lede__copy > *,
+  .lede__visual .phone {
+    animation: site-rise 700ms var(--site-ease) both;
+  }
+
+  .lede__copy > :nth-child(2) { animation-delay: 80ms; }
+  .lede__copy > :nth-child(3) { animation-delay: 160ms; }
+  .lede__visual .phone { animation-delay: 200ms; animation-duration: 900ms; }
+
+  /* Calls drift toward the phone: blocked ones fade at the edge, the allowed one goes on. */
+  .call {
+    animation: site-call-blocked 9s var(--site-ease) infinite both;
+  }
+
+  .call:nth-child(2) {
+    animation-delay: 3s;
+  }
+
+  .call--allowed {
+    animation-name: site-call-allowed;
+    animation-delay: 6s;
+  }
+
+  /* Sections rise as they enter the viewport, where scroll-driven animations exist. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: site-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes site-call-blocked {
+  0% { opacity: 0; transform: translateX(-36px); }
+  12%, 62% { opacity: 1; transform: none; }
+  78%, 100% { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes site-call-allowed {
+  0% { opacity: 0; transform: translateX(36px); }
+  12%, 62% { opacity: 1; transform: none; }
+  78%, 100% { opacity: 0; transform: translateX(-28px); }
+}
