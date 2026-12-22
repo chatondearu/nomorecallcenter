@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Derived from design/prototypes/brand/android/ic_launcher_foreground.svg: the mark inside the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M36.67,70.85V42.5M36.67,58.7a13.77,13.77 0,0 1,27.54 0V70.85"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="10.53" />
+    <path
+        android:fillColor="#DAEC7A"
+        android:pathData="M65.18,37.31a5.83,5.83 0,1 0,11.66 0a5.83,5.83 0,1 0,-11.66 0z" />
+</vector>
