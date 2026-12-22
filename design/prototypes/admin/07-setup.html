@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Configuration · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Configuration (/setup), first administrator (PRD-85, #85).
+    States, side by side: form · busy · address refused · password too short · instance unreachable · done · already set up.
+    Findings: X-01 (the first admin has the same gap as the invitation), X-04 (French messages, no server text).
+    Grounding (modules/app/server/lib/auth.ts):
+    - the first account created on an instance without account gets the admin role and a session;
+    - BOOTSTRAP_ADMIN_EMAIL reserves it for one address; any other address gets a single refusal, so the page
+      says the instance is reserved, never which address;
+    - later sign-ups need an invitation, so "already set up" is what a late visitor reads.
+    Account fields: identical to site/02-join.html (labels, autocomplete, 8-character rule, error wording).
+    One difference: the e-mail is editable here, no invitation binds it, so it has no "linked address" support text.
+    New for the product (#86): the read that tells the admin whether the instance has an account, the page,
+    the routing between /setup and /login.
+    Open questions for the maintainer (PRD-85):
+    1. An instance reachable before its first account can be claimed by whoever opens /setup first (already true of
+       the API). Keep the server rule and document BOOTSTRAP_ADMIN_EMAIL, with no setup secret?
+    2. The count-then-create race at sign-up: fix in #86 only if it is one statement, otherwise a follow-up issue.
+    3. After setup, the console opens on the overview (its fresh-instance state invites to create an invitation), as the
+       "Terminé" state proposes, or on "Membres et invitations"?
+    Each state is a copy of the same page, so the card title is an h2 here; it is the page h1 in the product.
+  -->
+  <svg hidden>
+    <symbol id="brand-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" style="fill: var(--brand-pine, #1a6352)"/><path d="M13.3 34.4V16.9M13.3 26.9a8.5 8.5 0 0 1 17 0V34.4" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand-paper, #fff)"/><circle cx="34.5" cy="13.7" r="3.6" style="fill: var(--brand-tilleul, #daec7a)"/></symbol>
+    <symbol id="brand-wordmark" viewBox="0 3 324.31 34"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.3" d="M2.15 32.5V15.5M2.15 22.75a7.25 7.25 0 0 1 14.5 0V32.5M25.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M50.65 32.5V15.5M50.65 21.75a6.25 6.25 0 0 1 12.5 0V32.5M63.15 21.75a6.25 6.25 0 0 1 12.5 0V32.5M84.15 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M109.65 32.5V15.5M109.65 22.5a7 7 0 0 1 9.39 -6.58M125.94 24H142.94A8.5 8.5 0 1 0 140.96 29.46"/><path stroke-width="2.7" d="M164.86 18.54A8.5 8.5 0 1 0 164.86 29.46M170.16 24a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M187.16 15.5V32.5M195.06 7V32.5M202.96 7V32.5M224.87 18.54A8.5 8.5 0 1 0 224.87 29.46M230.17 24H247.17A8.5 8.5 0 1 0 245.18 29.46M254.07 32.5V15.5M254.07 22.75a7.25 7.25 0 0 1 14.5 0V32.5M278.37 10V27.5a5 5 0 0 0 5 5h.5M273.87 15.5H284.37M289.67 24H306.67A8.5 8.5 0 1 0 304.68 29.46M313.57 32.5V15.5M313.57 22.5a7 7 0 0 1 9.39 -6.58"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 12C4.75 8 8 5.5 12 5.5S19.25 8 21.25 12C19.25 16 16 18.5 12 18.5S4.75 16 2.75 12z"/><circle cx="12" cy="12" r="2.75"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.41 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  </svg>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Configuration</strong>
+    <span class="muted">X-01</span>
+    <div class="segmented" role="radiogroup" aria-label="Thème" id="theme">
+      <button type="button" role="radio" aria-checked="true" data-theme-value="">Système</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="light">Clair</button>
+      <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Sombre</button>
+    </div>
+  </header>
+
+  <main class="states">
+    <!-- ---- Form ---------------------------------------------------------- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Formulaire</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Créer le compte administrateur</h2>
+            <p class="muted text-body-md">Le premier compte créé sur cette instance l’administre.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="form-name">Nom</label>
+            <input class="field__input" id="form-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="form-email">Adresse e-mail</label>
+            <input class="field__input" id="form-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="form-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="form-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="form-password-help">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="form-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="form-password-help">8&nbsp;caractères au minimum.</p>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block">Créer le compte</button>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Busy: the label stays readable, the fields keep their values --- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">En cours</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" aria-busy="true" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Créer le compte administrateur</h2>
+            <p class="muted text-body-md">Le premier compte créé sur cette instance l’administre.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="busy-name">Nom</label>
+            <input class="field__input" id="busy-name" name="name" type="text" autocomplete="name" required value="Camille Durand" readonly>
+          </div>
+          <div class="field">
+            <label class="field__label" for="busy-email">Adresse e-mail</label>
+            <input class="field__input" id="busy-email" name="email" type="email" autocomplete="email" required value="camille@example.org" readonly>
+          </div>
+          <div class="field">
+            <label class="field__label" for="busy-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="busy-password" name="password" type="password" autocomplete="new-password" minlength="8" required value="motdepasse-fictif" readonly aria-describedby="busy-password-help">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="busy-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="busy-password-help">8&nbsp;caractères au minimum.</p>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block" aria-busy="true">Création…</button>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Address refused: one message on the e-mail field; it never names the reserved address -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Adresse refusée</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Créer le compte administrateur</h2>
+            <p class="muted text-body-md">Le premier compte créé sur cette instance l’administre.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="refused-name">Nom</label>
+            <input class="field__input" id="refused-name" name="name" type="text" autocomplete="name" required value="Camille Durand">
+          </div>
+          <div class="field field--error">
+            <label class="field__label" for="refused-email">Adresse e-mail</label>
+            <input class="field__input" id="refused-email" name="email" type="email" autocomplete="email" required value="autre@example.net" aria-invalid="true" aria-describedby="refused-email-error">
+            <p class="field__support" id="refused-email-error" role="alert" tabindex="-1">Cette instance est réservée à une autre adresse. Utilisez celle prévue par la personne qui l’a installée.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="refused-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="refused-password" name="password" type="password" autocomplete="new-password" minlength="8" required value="motdepasse-fictif" aria-describedby="refused-password-help">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="refused-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="refused-password-help">8&nbsp;caractères au minimum.</p>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block">Créer le compte</button>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Password too short: the rule is shown on the field, the value is kept -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Mot de passe trop court</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Créer le compte administrateur</h2>
+            <p class="muted text-body-md">Le premier compte créé sur cette instance l’administre.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="short-name">Nom</label>
+            <input class="field__input" id="short-name" name="name" type="text" autocomplete="name" required value="Camille Durand">
+          </div>
+          <div class="field">
+            <label class="field__label" for="short-email">Adresse e-mail</label>
+            <input class="field__input" id="short-email" name="email" type="email" autocomplete="email" required value="camille@example.org">
+          </div>
+          <div class="field field--error">
+            <label class="field__label" for="short-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="short-password" name="password" type="password" autocomplete="new-password" minlength="8" required value="court" aria-invalid="true" aria-describedby="short-password-help">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="short-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="short-password-help" role="alert" tabindex="-1">Le mot de passe doit contenir 8&nbsp;caractères au minimum.</p>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block">Créer le compte</button>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Instance unreachable: banner above the fields, values kept, retry in the banner -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Instance injoignable</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <form class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)" onsubmit="return false">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Créer le compte administrateur</h2>
+            <p class="muted text-body-md">Le premier compte créé sur cette instance l’administre.</p>
+          </div>
+          <div class="banner banner--error" role="alert">
+            <p>Impossible de joindre l’instance. Vérifiez que le serveur est démarré, puis réessayez.</p>
+            <button type="submit" class="btn btn--text btn--sm">Réessayer</button>
+          </div>
+          <div class="field">
+            <label class="field__label" for="down-name">Nom</label>
+            <input class="field__input" id="down-name" name="name" type="text" autocomplete="name" required value="Camille Durand">
+          </div>
+          <div class="field">
+            <label class="field__label" for="down-email">Adresse e-mail</label>
+            <input class="field__input" id="down-email" name="email" type="email" autocomplete="email" required value="camille@example.org">
+          </div>
+          <div class="field">
+            <label class="field__label" for="down-password">Mot de passe</label>
+            <div class="field__control">
+              <input class="field__input" id="down-password" name="password" type="password" autocomplete="new-password" minlength="8" required value="motdepasse-fictif" aria-describedby="down-password-help">
+              <button type="button" class="icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false" data-reveal="down-password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+            <p class="field__support" id="down-password-help">8&nbsp;caractères au minimum.</p>
+          </div>
+          <button type="submit" class="btn btn--filled btn--block">Créer le compte</button>
+        </form>
+      </div>
+    </figure>
+
+    <!-- ---- Done: what was created and the next two steps -------------------- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Terminé</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <div class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <span class="list-item__leading list-item__leading--allowed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h2 class="text-headline-sm">Compte administrateur créé</h2>
+            <p class="muted text-body-md">Vous êtes connecté en tant que <span class="mono">camille@example.org</span>. Il reste deux étapes.</p>
+          </div>
+          <ol class="steps" role="list">
+            <li>
+              <h3 class="steps__title">Invitez des membres</h3>
+              <p class="muted text-body-md">Créez une invitation et envoyez le lien&nbsp;: chaque membre crée son compte sur une page de cette instance.</p>
+            </li>
+            <li>
+              <h3 class="steps__title">Connectez l’application</h3>
+              <p class="muted text-body-md">Dans l’application Android, ouvrez Paramètres puis «&nbsp;Connecter une instance&nbsp;».</p>
+            </li>
+          </ol>
+          <a class="btn btn--filled btn--block" href="02-overview.html">Ouvrir la vue d’ensemble</a>
+        </div>
+      </div>
+    </figure>
+
+    <!-- ---- Already set up: a bookmark or a second visitor; no form --------- -->
+    <figure class="state" style="flex: 1 1 320px">
+      <figcaption class="state__label">Déjà configurée</figcaption>
+      <div style="display: grid; place-items: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-lg); background: var(--um3-surface-container-low)">
+        <div class="stack" style="width: 100%; max-width: 360px; padding: var(--space-lg); border-radius: var(--radius-lg); background: var(--um3-surface)">
+          <div class="stack" style="--gap: var(--space-xs)">
+            <p style="margin-bottom: var(--space-sm)"><span class="brand" style="--brand-size: 32px" role="img" aria-label="nomorecallcenter" translate="no"><svg class="brand__mark" aria-hidden="true"><use href="#brand-mark"/></svg><svg class="brand__wordmark" aria-hidden="true"><use href="#brand-wordmark"/></svg></span></p>
+            <h2 class="text-headline-sm">Cette instance est déjà configurée</h2>
+            <p class="muted text-body-md">Un compte administrateur existe déjà, créé par quelqu’un d’autre ou à l’instant. Connectez-vous pour continuer.</p>
+          </div>
+          <a class="btn btn--filled btn--block" href="01-login.html">Se connecter</a>
+        </div>
+      </div>
+    </figure>
+  </main>
+
+  <script>
+    // Prototype scaffolding, not product code: theme toggle and password visibility.
+    const root = document.documentElement
+    const theme = document.getElementById('theme')
+    function applyTheme(value) {
+      if (value)
+        root.dataset.theme = value
+      else
+        delete root.dataset.theme
+      try {
+        if (value)
+          localStorage.setItem('nmcc-proto-theme', value)
+        else
+          localStorage.removeItem('nmcc-proto-theme')
+      }
+      catch {}
+      for (const button of theme.children)
+        button.setAttribute('aria-checked', String(button.dataset.themeValue === value))
+    }
+    theme.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-value]')
+      if (button)
+        applyTheme(button.dataset.themeValue)
+    })
+    applyTheme(root.dataset.theme || '')
+
+    for (const button of document.querySelectorAll('[data-reveal]')) {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.reveal)
+        const shown = input.type === 'password'
+        input.type = shown ? 'text' : 'password'
+        button.setAttribute('aria-pressed', String(shown))
+      })
+    }
+  </script>
+</body>
+</html>
