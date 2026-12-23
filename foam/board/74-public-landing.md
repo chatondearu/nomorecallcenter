@@ -1,8 +1,8 @@
 ---
 title: "feat(site): public landing from the validated prototype"
-status: ready
+status: in-review
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 74
 blocked_by: [73, 72]
 ---
