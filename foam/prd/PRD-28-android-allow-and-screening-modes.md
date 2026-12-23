@@ -12,7 +12,7 @@ Blocking is one-way. A shared list or a personal block cannot be overridden by a
 ## Goals
 
 - [ ] Personal **allow** rules, synced like personal blocks, with the same TTL presets. An active allow wins over any block.
-- [ ] Device-local **contacts only** and **block hidden numbers**. Contacts never leave the phone.
+- [ ] Device-local **contacts only** and **block hidden numbers**. The contact list never leaves the phone (screened contact calls are reported, ADR-014).
 - [ ] A local journal of blocked calls that shows the caller number (the dialer already has it).
 - [ ] Optional local “call blocked” notification, **off** by default. Silent reject stays the default.
 - [ ] Server stores the clear normalized number on call events. Ordinary API responses show a hash. Only the instance admin can reveal the clear number, via an explicit action.

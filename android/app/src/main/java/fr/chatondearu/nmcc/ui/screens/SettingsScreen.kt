@@ -190,7 +190,7 @@ fun SettingsContent(state: SettingsState, actions: SettingsActions) {
         SettingsSection("Filtrage") {
             SwitchRow(
                 "Contacts uniquement",
-                "Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.",
+                "Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.",
                 state.contactsOnly,
                 actions.onContactsOnly,
             )

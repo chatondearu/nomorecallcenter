@@ -60,7 +60,7 @@
           <div class="section">
             <h3 class="section__title">Filtrage</h3>
             <label class="list-item">
-              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.</span></span>
+              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.</span></span>
               <input type="checkbox" role="switch" class="switch">
             </label>
             <label class="list-item">
@@ -119,7 +119,7 @@
             <h3 class="section__title">Filtrage</h3>
             <!-- The switch stays off and the snackbar says why and how to fix it (AND-14). -->
             <label class="list-item">
-              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Vos contacts restent sur ce téléphone.</span></span>
+              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.</span></span>
               <input type="checkbox" role="switch" class="switch">
             </label>
             <label class="list-item">
@@ -245,9 +245,9 @@
             <!-- ADR-010 (number storage, reveal) and ADR-011 (reveal is recorded). -->
             <div class="stack" style="--gap: var(--space-sm); padding: 0 var(--space-md) var(--space-md)">
               <p>Sans instance connectée, vos appels restent sur ce téléphone. La sauvegarde Android, si elle est activée, copie vos règles et vos réglages, pas votre historique.</p>
-              <p>Avec une instance : pour chaque appel filtré, le numéro, l'heure et le résultat (bloqué ou autorisé). Les autres membres n'en voient qu'une empreinte et le début du numéro.</p>
+              <p>Avec une instance : pour chaque appel reçu et analysé, et pour chaque SMS bloqué, le numéro, l’heure et le résultat (bloqué ou autorisé). Les appels que vous passez ne sont pas envoyés. Les autres membres n’en voient que le début du numéro.</p>
               <p>Un administrateur peut révéler un numéro ; chaque révélation est consignée.</p>
-              <p>Vos contacts ne sont jamais envoyés.</p>
+              <p>Votre carnet de contacts n’est jamais envoyé. Si vous autorisez l’accès aux contacts, les appels de vos contacts sont analysés, donc envoyés eux aussi.</p>
             </div>
           </div>
         </div>
