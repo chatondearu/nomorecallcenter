@@ -1,6 +1,6 @@
 ---
 title: "fix(android): bundled list and server list share one revision counter"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-23
 github_issue: 132
@@ -11,7 +11,7 @@ github_issue: 132
 The phone keeps the bundled and server lists as two snapshots, so neither erases or hides the other.
 
 - PRD: [[../prd/PRD-132-block-lists|PRD-132]]
-- Plan: [[../plans/PLAN-132-android-list-snapshots]]
+- Plan: [[../archive/plans/PLAN-132-android-list-snapshots]]
 
 ## Acceptance
 
