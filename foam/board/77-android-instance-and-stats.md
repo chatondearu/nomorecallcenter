@@ -1,8 +1,8 @@
 ---
 title: "feat(android): instance sign-in and statistics"
-status: ready
+status: in-review
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 77
 blocked_by: [76]
 ---

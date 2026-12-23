@@ -12,6 +12,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 data class MeUser(
@@ -61,6 +62,14 @@ data class RecentEvent(
 
 class ApiException(val status: Int, message: String) : Exception(message)
 
+/** Why a sign-in did not open a session (AND-05). */
+sealed class SignInFailure(cause: Throwable? = null) : Exception(cause) {
+    class Unreachable(cause: Throwable? = null) : SignInFailure(cause)
+    class NotAnInstance : SignInFailure()
+    class BadCredentials : SignInFailure()
+    class Other(cause: Throwable? = null) : SignInFailure(cause)
+}
+
 /**
  * Better Auth cookie session + REST helpers (doc/api.md).
  */
@@ -84,6 +93,12 @@ class ApiClient(
                 return cookieStore[url.host].orEmpty().filter { it.matches(url) }
             }
         })
+        // A refused cookie is an expired session: drop it, so no screen says "connected".
+        .addInterceptor { chain ->
+            chain.proceed(chain.request()).also {
+                if (it.code == 401) cookieStore.remove(it.request.url.host)
+            }
+        }
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
@@ -97,22 +112,45 @@ class ApiClient(
         return cookieStore[host].orEmpty().isNotEmpty()
     }
 
+    /** Throws [SignInFailure]. The address is probed first, so a wrong one never gets the password. */
     fun signIn(baseUrl: String, email: String, password: String) {
-        val body = JSONObject()
-            .put("email", email)
-            .put("password", password)
-            .toString()
-            .toRequestBody(jsonMedia)
-        val req = Request.Builder()
-            .url("$baseUrl/api/auth/sign-in/email")
-            .post(body)
-            .build()
-        client.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) {
-                throw ApiException(resp.code, resp.body?.string().orEmpty().ifBlank { "Sign-in failed" })
+        try {
+            probeInstance(baseUrl)
+            val body = JSONObject()
+                .put("email", email)
+                .put("password", password)
+                .toString()
+                .toRequestBody(jsonMedia)
+            val req = Request.Builder()
+                .url("$baseUrl/api/auth/sign-in/email")
+                .post(body)
+                .build()
+            client.newCall(req).execute().use { resp ->
+                when {
+                    resp.code == 401 || resp.code == 403 -> throw SignInFailure.BadCredentials()
+                    resp.code == 404 -> throw SignInFailure.NotAnInstance()
+                    !resp.isSuccessful -> throw SignInFailure.Other()
+                    jsonOrNull(resp.body?.string()) == null -> throw SignInFailure.NotAnInstance()
+                }
             }
+        } catch (e: IOException) {
+            throw SignInFailure.Unreachable(e)
+        } catch (e: IllegalArgumentException) {
+            // The address is not a URL at all.
+            throw SignInFailure.Unreachable(e)
         }
     }
+
+    private fun probeInstance(baseUrl: String) {
+        val req = Request.Builder().url("$baseUrl/api/health").get().build()
+        client.newCall(req).execute().use { resp ->
+            if (resp.code >= 500) throw SignInFailure.Other()
+            val health = if (resp.isSuccessful) jsonOrNull(resp.body?.string()) else null
+            if (health?.optString("service") != "nmcc-api") throw SignInFailure.NotAnInstance()
+        }
+    }
+
+    private fun jsonOrNull(text: String?): JSONObject? = runCatching { JSONObject(text.orEmpty()) }.getOrNull()
 
     fun me(baseUrl: String): MeUser {
         val req = Request.Builder().url("$baseUrl/api/me").get().build()

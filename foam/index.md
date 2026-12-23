@@ -71,7 +71,7 @@ Index: [[decisions/index|All ADRs]]
 | [[prd/PRD-75-android-screens\|PRD-75]] Android screens | approved |
 | [[plans/PLAN-75-android-home-journal-settings\|PLAN-75]] Android: first run, home, journal, settings | in review |
 | [[plans/PLAN-76-android-rules\|PLAN-76]] Android: rules list and rule form | draft |
-| [[plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | draft |
+| [[plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | in review |
 | [[prd/PRD-79-admin-console\|PRD-79]] Admin console | approved |
 | [[plans/PLAN-79-admin-shell-login-overview\|PLAN-79]] Admin: shell, sign-in, overview | in review |
 | [[plans/PLAN-80-admin-moderation-and-shared-list\|PLAN-80]] Admin: moderation, shared list | draft |

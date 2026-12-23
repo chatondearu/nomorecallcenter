@@ -1,6 +1,6 @@
 # PLAN-77 — Android: instance sign-in and statistics
 
-- **Status**: draft
+- **Status**: in review
 - **PRD**: [[../prd/PRD-75-android-screens|PRD-75]]
 - **GitHub**: [#77](https://github.com/chatondearu/nomorecallcenter/issues/77)
 - **Date**: 2026-12-22
@@ -47,12 +47,12 @@ Reference: `design/prototypes/android/08-instance.html`, `06-stats.html`.
 
 ## Tasks
 
-- [ ] Sealed sign-in failures in `ApiClient`; unit tests on the mapping
-- [ ] Login: messages on fields, order of effects, app bar, busy state, keyboards, password toggle
-- [ ] Session-derived status in settings and stats
-- [ ] "J'ai une invitation" sheet
-- [ ] Stats: segmented scopes, per-scope states, proportional bars, empty state
-- [ ] Glossary pass ("Adresse de l'instance", "Analysés", "Bloqués", "Autorisés")
+- [x] Sealed sign-in failures in `ApiClient`; unit tests on the mapping
+- [x] Login: messages on fields, order of effects, app bar, busy state, keyboards, password toggle
+- [x] Session-derived status in settings and stats
+- [x] "J'ai une invitation" sheet
+- [x] Stats: segmented scopes, per-scope states, proportional bars, empty state
+- [x] Glossary pass ("Adresse de l'instance", "Analysés", "Bloqués", "Autorisés")
 
 ## Risks & mitigations
 

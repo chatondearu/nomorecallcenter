@@ -14,7 +14,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import fr.chatondearu.nmcc.matcher.MatchType
 import fr.chatondearu.nmcc.matcher.RuleEffect
+import fr.chatondearu.nmcc.network.PrefixCount
 import fr.chatondearu.nmcc.network.SyncListEntry
+import fr.chatondearu.nmcc.ui.screens.LoginActions
+import fr.chatondearu.nmcc.ui.screens.LoginContent
+import fr.chatondearu.nmcc.ui.screens.LoginState
+import fr.chatondearu.nmcc.ui.screens.StatsContent
+import fr.chatondearu.nmcc.ui.screens.StatsFigures
+import fr.chatondearu.nmcc.ui.screens.StatsScope
+import fr.chatondearu.nmcc.ui.screens.StatsState
 import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.store.JournalEntry
 import fr.chatondearu.nmcc.store.MatchSource
@@ -122,11 +130,36 @@ class ScreenCaptureTest {
         "settings" to {
             Framed("settings") {
                 SettingsContent(
-                    SettingsState(email = "camille@example.com", baseUrl = "https://appels.example.org", version = "0.1.1"),
+                    SettingsState(
+                        signedIn = true,
+                        email = "camille@example.com",
+                        baseUrl = "https://appels.example.org",
+                        version = "0.1.1",
+                    ),
                     SettingsActions(),
                 )
             }
         },
+        "login" to { Framed("login") { LoginContent(LoginState(), LoginActions()) } },
+        "stats" to {
+            Framed("stats") {
+                StatsContent(StatsScope.DEVICE, true, StatsState.Data(deviceStats), {}, {}, {})
+            }
+        },
+    )
+
+    private val deviceStats = StatsFigures(
+        blocked7 = 12,
+        blocked30 = 41,
+        analysed7 = 20,
+        allowed7 = 8,
+        prefixes = listOf(
+            PrefixCount("33162", 17),
+            PrefixCount("33948", 11),
+            PrefixCount("33270", 8),
+            PrefixCount("33424", 5),
+        ),
+        days = listOf("mer." to 1, "jeu." to 0, "ven." to 3, "sam." to 0, "dim." to 2, "lun." to 4, "auj." to 2),
     )
 
     @Test
