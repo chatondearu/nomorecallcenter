@@ -1,6 +1,6 @@
 ---
 title: "feat(site): public landing from the validated prototype"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-23
 github_issue: 74
@@ -16,7 +16,7 @@ Closes: SITE-01 to SITE-06. Epic #68.
 Blocked by: #73, #72
 
 - PRD: [[../prd/PRD-73-public-site-and-invitation|PRD-73]]
-- Plan: [[../plans/PLAN-74-public-landing|PLAN-74]]
+- Plan: [[../archive/plans/PLAN-74-public-landing|PLAN-74]]
 - Prototype: `design/prototypes/site/01-landing.html`, `design/prototypes/site/assets/site.css`
 
 ## Acceptance

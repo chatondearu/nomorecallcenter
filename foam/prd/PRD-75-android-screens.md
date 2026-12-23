@@ -119,6 +119,6 @@ Findings that span slices (AND-09, AND-11, AND-21, AND-07) close when their last
 
 ## Implementation pointer
 
-- [[../plans/PLAN-75-android-home-journal-settings|PLAN-75]]
-- [[../plans/PLAN-76-android-rules|PLAN-76]]
-- [[../plans/PLAN-77-android-instance-and-stats|PLAN-77]]
+- [[../archive/plans/PLAN-75-android-home-journal-settings|PLAN-75]]
+- [[../archive/plans/PLAN-76-android-rules|PLAN-76]]
+- [[../archive/plans/PLAN-77-android-instance-and-stats|PLAN-77]]

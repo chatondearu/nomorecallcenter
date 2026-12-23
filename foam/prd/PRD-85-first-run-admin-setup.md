@@ -104,5 +104,5 @@ Why this order: the prototype needs only the prototype kit, so it starts at once
 
 ## Implementation pointer
 
-- [[../plans/PLAN-85-first-run-setup-prototype|PLAN-85]]
-- [[../plans/PLAN-86-first-run-admin-setup|PLAN-86]]
+- [[../archive/plans/PLAN-85-first-run-setup-prototype|PLAN-85]]
+- [[../archive/plans/PLAN-86-first-run-admin-setup|PLAN-86]]

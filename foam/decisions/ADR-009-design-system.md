@@ -40,7 +40,7 @@ One generator, [`design/tokens/generate.mjs`](../../design/tokens/generate.mjs),
 - Dark theme follows the OS on both platforms. The static web aliases `bg-primary`, `text-error` and the like now resolve to the role variable, so they follow the dark scheme too.
 - The generator replaces `design/prototypes/generate-tokens.mjs`, which earlier documents name.
 
-Plan: [[../plans/PLAN-69-design-tokens|PLAN-69]].
+Plan: [[../archive/plans/PLAN-69-design-tokens|PLAN-69]].
 
 ### 2026-12-22 — Web density profile and web kit (design audit, decision 4; #70)
 
@@ -52,7 +52,7 @@ New point 8: **the web uses the MD3 roles at a web-native density, the "calm con
 - Decision 5 gains: Roboto Flex and Roboto Mono are served by the instance, from the `@fontsource-variable` packages bundled by the shared layer. The Google Fonts provider and the `preconnect` links are removed: a page makes no request to a font CDN.
 - Why: mobile-sized controls (48 px pill buttons, card rows) did not suit a dense, long-use admin console (audit part 3.2), and the font CDN leaked visitor addresses and failed on a LAN-only instance (audit part 3.1).
 
-Plan: [[../plans/PLAN-70-web-kit|PLAN-70]]. Brief: [`DESIGN.md`](../../DESIGN.md) §§ Typography, Layout & shape, Components, Glossary.
+Plan: [[../archive/plans/PLAN-70-web-kit|PLAN-70]]. Brief: [`DESIGN.md`](../../DESIGN.md) §§ Typography, Layout & shape, Components, Glossary.
 
 ## Alternatives considered
 

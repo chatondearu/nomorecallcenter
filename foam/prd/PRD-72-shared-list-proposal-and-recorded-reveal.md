@@ -97,5 +97,5 @@ Two behaviours the design audit decided to add (part 4, decisions 3 and 5). They
 
 ## Implementation pointer
 
-- [[../plans/PLAN-72-recorded-reveal|PLAN-72]]
-- [[../plans/PLAN-78-android-propose-to-shared-list|PLAN-78]]
+- [[../archive/plans/PLAN-72-recorded-reveal|PLAN-72]]
+- [[../archive/plans/PLAN-78-android-propose-to-shared-list|PLAN-78]]

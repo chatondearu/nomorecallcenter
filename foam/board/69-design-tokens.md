@@ -1,8 +1,8 @@
 ---
 title: "feat(ui): generate the MD3 tokens once for web and Android"
-status: in-review
+status: done
 priority: P0
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 69
 ---
 
@@ -13,7 +13,7 @@ One generator writes the MD3 roles (light, dark, status, accent, brand) for the 
 Closes: ADM-01, X-02, X-05 (token part). Epic #68.
 
 - PRD: [[../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
-- Plan: [[../plans/PLAN-69-design-tokens|PLAN-69]]
+- Plan: [[../archive/plans/PLAN-69-design-tokens|PLAN-69]]
 - Prototype: `design/prototypes/index.html` (Tokens), `design/prototypes/assets/tokens.css`
 
 ## Acceptance

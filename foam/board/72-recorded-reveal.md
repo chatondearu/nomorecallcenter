@@ -1,8 +1,8 @@
 ---
 title: "feat(api): record every admin number reveal (ADR-011)"
-status: in-review
+status: done
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 72
 ---
 
@@ -15,7 +15,7 @@ Closes: ADM-06 (server part), audit decision 5. Epic #68.
 The five points ADR-011 left open are settled in PRD-72 and were confirmed by the maintainer on 2026-12-22.
 
 - PRD: [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
-- Plan: [[../plans/PLAN-72-recorded-reveal|PLAN-72]]
+- Plan: [[../archive/plans/PLAN-72-recorded-reveal|PLAN-72]]
 - Prototype: `design/prototypes/admin/05-events.html`
 
 ## Acceptance

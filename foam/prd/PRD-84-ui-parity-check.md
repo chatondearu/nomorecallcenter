@@ -100,4 +100,4 @@ Taken to keep the epic moving; none changes what the maintainer asked for. Each 
 
 ## Implementation pointer
 
-- [[../plans/PLAN-84-ui-parity-check|PLAN-84]]
+- [[../archive/plans/PLAN-84-ui-parity-check|PLAN-84]]

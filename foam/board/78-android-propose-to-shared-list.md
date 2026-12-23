@@ -1,6 +1,6 @@
 ---
 title: "feat(android): propose a blocked call or a block rule to the shared list"
-status: in-review
+status: done
 priority: P2
 updated: 2026-12-23
 github_issue: 78
@@ -16,7 +16,7 @@ Closes: audit decision 3. Epic #68.
 Blocked by: #77
 
 - PRD: [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
-- Plan: [[../plans/PLAN-78-android-propose-to-shared-list|PLAN-78]]
+- Plan: [[../archive/plans/PLAN-78-android-propose-to-shared-list|PLAN-78]]
 - Prototype: `design/prototypes/android/03-journal.html`, `04-rules.html`
 
 ## Acceptance
