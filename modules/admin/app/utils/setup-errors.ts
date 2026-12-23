@@ -25,6 +25,9 @@ export function setupFailure(error: unknown, needsSetup: boolean | null): SetupF
     return { on: 'unreachable', message: UNREACHABLE }
   if (needsSetup === false)
     return { on: 'already', message: '' }
+  // Rate limited: no wording that invites an immediate retry.
+  if (status === 429)
+    return { on: 'form', message: 'Trop de tentatives. Patientez une minute avant de recommencer.' }
   if (data?.message === RESERVED) {
     return {
       on: 'email',

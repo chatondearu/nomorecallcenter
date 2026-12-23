@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import process from 'node:process'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
-import { accounts, db, sessions, users, verifications } from '@nmcc/db'
+import { accounts, db, sessions, users, verifications, withFirstUserLock } from '@nmcc/db'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { consumeInvite, countUsers, getValidInviteByToken } from '../utils/invites'
@@ -9,6 +9,8 @@ import { consumeInvite, countUsers, getValidInviteByToken } from '../utils/invit
 const betterAuthUrl = process.env.BETTER_AUTH_URL || 'http://localhost:3000'
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET || 'dev-only-better-auth-secret'
 const bootstrapAdminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase() || ''
+// The admin setup page matches this text (setup-errors.ts).
+const RESERVED_ADDRESS = 'Only the bootstrap admin email may register on an empty instance'
 
 const trustedOrigins = Array.from(new Set([
   betterAuthUrl,
@@ -60,9 +62,7 @@ export const auth = betterAuth({
 
           if (existing === 0) {
             if (bootstrapAdminEmail && email !== bootstrapAdminEmail) {
-              throw new APIError('FORBIDDEN', {
-                message: 'Only the bootstrap admin email may register on an empty instance',
-              })
+              throw new APIError('FORBIDDEN', { message: RESERVED_ADDRESS })
             }
             return { data: { ...user, role: 'admin' } }
           }
@@ -83,9 +83,7 @@ export const auth = betterAuth({
 
       if (existing === 0) {
         if (bootstrapAdminEmail && email !== bootstrapAdminEmail) {
-          throw new APIError('FORBIDDEN', {
-            message: 'Only the bootstrap admin email may register on an empty instance',
-          })
+          throw new APIError('FORBIDDEN', { message: RESERVED_ADDRESS })
         }
         return
       }
@@ -131,3 +129,15 @@ export const auth = betterAuth({
   },
   trustedOrigins,
 })
+
+/**
+ * Entry point of the auth routes. While the instance has no account, writes run
+ * one at a time: the hooks above count the accounts, so two first sign-ups must
+ * not overlap. No path matching, so no spelling of the sign-up URL skips it.
+ */
+export async function handleAuth(request: Request): Promise<Response> {
+  if (request.method !== 'POST' || await countUsers() > 0)
+    return auth.handler(request)
+
+  return withFirstUserLock(() => auth.handler(request))
+}

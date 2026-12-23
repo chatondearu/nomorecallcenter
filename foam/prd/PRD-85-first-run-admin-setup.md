@@ -93,7 +93,7 @@ Why this order: the prototype needs only the prototype kit, so it starts at once
 ## Open questions
 
 1. An instance reachable from the internet before its first account exists can be claimed by whoever opens `/setup` first. That is already true of the API. This PRD keeps the server rule and documents `BOOTSTRAP_ADMIN_EMAIL`; a setup secret would be a change to ADR-005 and is not planned. The prototype PR asks the maintainer to confirm.
-2. The count-then-create race noted above: fix it in #86 only if it is one statement in the existing hook; otherwise open a follow-up issue.
+2. The count-then-create race noted above: fix it in #86 only if it is one statement in the existing hook; otherwise open a follow-up issue. **Closed by #103**: while the instance has no account, auth writes run one at a time under a Postgres advisory lock (`handleAuth`).
 3. After setup, does the console open on the overview (its fresh-instance empty state invites to create an invitation) or on "Membres et invitations"? The prototype proposes; the maintainer validates.
 
 ## Success metrics

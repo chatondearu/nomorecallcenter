@@ -17,6 +17,7 @@ End-to-end from empty machine to a screening-capable client:
 pnpm install
 
 # 2. Postgres + API (local OCI build tagged nmcc-api by default)
+# Exposed instance: first set BOOTSTRAP_ADMIN_EMAIL in .env (see "Admin UI" below)
 docker compose up -d --build
 curl -fsS http://127.0.0.1:3000/api/health
 
@@ -126,9 +127,10 @@ pnpm dev:admin
 # http://localhost:3001 — first visit creates the administrator account; then Modération → Approuver
 ```
 
-While the instance has no account, the admin leads to `/setup`. If it is reachable by
-others before that, set `BOOTSTRAP_ADMIN_EMAIL` on the API to reserve the first account
-([configuration.md](configuration.md)).
+While the instance has no account, the admin leads to `/setup`, and whoever signs up
+first becomes the administrator. **On any exposed instance, set `BOOTSTRAP_ADMIN_EMAIL`**
+on the API (`.env` with compose) before it starts, to reserve the first account for that
+address ([configuration.md](configuration.md)).
 
 Acceptance (alternate ports; wipes compose volumes): `pnpm admin:acceptance`.
 
