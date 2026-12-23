@@ -202,6 +202,12 @@ expect_status 200 "$COOKIE_JAR" GET /api/invites
 PENDING_ID="$(invite_field revoke@example.com id)"
 USED_ID="$(invite_field "$USER_EMAIL" id)"
 
+echo "[auth] the list is not cacheable, a malformed recipient is refused"
+curl -fsS -D "$HEADERS" -o /dev/null -b "$COOKIE_JAR" "${BASE_URL}/api/invites"
+grep -qi '^cache-control: no-store' "$HEADERS"
+HTTP_BAD_EMAIL="$(curl -sS -o "$BODY" -w '%{http_code}' -b "$COOKIE_JAR" -H 'content-type: application/json' -X POST "${BASE_URL}/api/invites" -d '{"email":"not-an-address"}')"
+[[ "$HTTP_BAD_EMAIL" == "400" ]] || { echo "[auth] malformed email: expected HTTP 400, got ${HTTP_BAD_EMAIL}"; exit 1; }
+
 echo "[auth] a member cannot list or revoke"
 expect_status 403 "$COOKIE_USER" GET /api/admin/members
 expect_status 403 "$COOKIE_USER" GET /api/invites

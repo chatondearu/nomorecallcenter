@@ -75,17 +75,38 @@ const expiresInDays = ref('7')
 const creating = ref(false)
 const createFailure = ref('')
 const daysError = ref('')
+const emailError = ref('')
+const form = ref<HTMLFormElement | null>(null)
 const created = ref<{ id: string, url: string, email: string | null, expiresAt: string } | null>(null)
 const createdTitle = ref<HTMLElement | null>(null)
+
+function input(name: 'email' | 'expiresInDays') {
+  return form.value?.querySelector<HTMLInputElement>(`input[name="${name}"]`)
+}
+
+async function createAnother() {
+  created.value = null
+  await nextTick()
+  input('email')?.focus()
+}
 
 async function onSubmit() {
   if (creating.value)
     return
   createFailure.value = ''
+  emailError.value = ''
   daysError.value = ''
+  // Rendered empty first, so that the same message is announced again.
+  await nextTick()
   const days = Number(expiresInDays.value.trim())
-  if (!Number.isInteger(days) || days < 1 || days > 365) {
+  // The form is `novalidate`: the browser's own e-mail rule is read here.
+  if (input('email')?.validity.valid === false)
+    emailError.value = 'Saisissez une adresse e-mail complète, ou laissez le champ vide.'
+  if (!Number.isInteger(days) || days < 1 || days > 365)
     daysError.value = DAYS_ERROR
+  if (emailError.value || daysError.value) {
+    await nextTick()
+    input(emailError.value ? 'email' : 'expiresInDays')?.focus()
     return
   }
   creating.value = true
@@ -112,6 +133,8 @@ async function onSubmit() {
 // Copy a pending link from its row
 const copiedId = ref('')
 const manualCopy = ref<Invite | null>(null)
+const manualCopyEl = ref<HTMLElement | null>(null)
+const COPY_FAILED = 'La copie a échoué. Sélectionnez le lien, puis copiez-le à la main.'
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 onUnmounted(() => clearTimeout(copiedTimer))
 
@@ -127,10 +150,14 @@ async function copyLink(invite: Invite) {
   catch {
     // The clipboard is refused on a plain-HTTP instance: show the link to select.
     manualCopy.value = invite
+    await nextTick()
+    manualCopyEl.value?.focus()
   }
 }
 
 // Revoke
+const listEl = ref<HTMLElement | null>(null)
+
 function askRevoke(invite: Invite) {
   candidate.value = invite
   dialogOpen.value = true
@@ -142,8 +169,10 @@ async function revoke() {
     return
   revoking.value = true
   actionFailure.value = ''
+  let revoked = false
   try {
     await apiFetch(`/api/invites/${invite.id}`, { method: 'DELETE' })
+    revoked = true
     if (created.value?.id === invite.id)
       created.value = null
     if (manualCopy.value?.id === invite.id)
@@ -158,6 +187,9 @@ async function revoke() {
     dialogOpen.value = false
     await invitations.load()
     revoking.value = false
+    // The row that opened the dialog is gone: keep the focus in the list.
+    if (revoked)
+      listEl.value?.focus()
   }
 }
 </script>
@@ -238,7 +270,7 @@ async function revoke() {
               Il reste disponible dans le tableau ci-dessous.
             </p>
             <div>
-              <Button variant="text" @click="created = null">
+              <Button variant="text" @click="createAnother">
                 Créer une autre invitation
               </Button>
             </div>
@@ -246,6 +278,7 @@ async function revoke() {
 
           <form
             v-else
+            ref="form"
             class="flex flex-col gap-md border border-system-outline-variant rounded-card p-md"
             aria-labelledby="invite-title"
             novalidate
@@ -263,6 +296,7 @@ async function revoke() {
                 autocomplete="off"
                 :spellcheck="false"
                 supporting-text="Aucun e-mail n’est envoyé : transmettez le lien vous-même."
+                :error="emailError"
               />
               <Field
                 v-model="expiresInDays"
@@ -275,6 +309,10 @@ async function revoke() {
                 :error="daysError"
               />
             </div>
+            <!-- Also heard when the invalid input already has the focus. -->
+            <p role="alert" class="sr-only">
+              {{ emailError }} {{ daysError }}
+            </p>
             <Banner v-if="createFailure" tone="error">
               {{ createFailure }}
             </Banner>
@@ -285,15 +323,19 @@ async function revoke() {
             </div>
           </form>
 
-          <CopyField
-            v-if="manualCopy?.url"
-            :label="`Lien d’invitation ${whose(manualCopy)}`"
-            :value="manualCopy.url"
-            action-label="Copier le lien"
-            copied-text="Lien copié."
-          />
+          <div v-if="manualCopy?.url" ref="manualCopyEl" tabindex="-1" class="flex flex-col gap-xs">
+            <p class="text-body-sm text-system-error">
+              {{ COPY_FAILED }}
+            </p>
+            <CopyField
+              :label="`Lien d’invitation ${whose(manualCopy)}`"
+              :value="manualCopy.url"
+              action-label="Copier le lien"
+              copied-text="Lien copié."
+            />
+          </div>
 
-          <template v-if="invitations.data.value">
+          <div v-if="invitations.data.value" ref="listEl" role="region" aria-label="Liste des invitations" tabindex="-1">
             <DataTable v-if="inviteRows.length" caption="Invitations" :columns="inviteColumns" :rows="inviteRows" row-key="id">
               <template #cell-recipient="{ row }">
                 <div class="break-all">
@@ -325,7 +367,7 @@ async function revoke() {
             <EmptyState v-else title="Aucune invitation">
               Les invitations créées apparaîtront ici.
             </EmptyState>
-          </template>
+          </div>
           <p v-else-if="!failure" class="text-system-on-surface-variant">
             Chargement…
           </p>
@@ -335,7 +377,7 @@ async function revoke() {
 
     <!-- Always rendered: a live region must exist before its text changes. -->
     <p role="status" class="sr-only">
-      {{ copiedId ? 'Lien d’invitation copié.' : '' }}
+      {{ copiedId ? 'Lien d’invitation copié.' : manualCopy ? COPY_FAILED : '' }}
     </p>
 
     <Dialog

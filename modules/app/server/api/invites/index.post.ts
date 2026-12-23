@@ -1,6 +1,6 @@
 import { db, invites } from '@nmcc/db'
 import { requireAdminSession } from '../../utils/auth-session'
-import { inviteUrl } from '../../utils/invite-view'
+import { inviteEmail, inviteUrl } from '../../utils/invite-view'
 import { createInviteToken } from '../../utils/invites'
 
 interface CreateInviteBody {
@@ -19,9 +19,10 @@ export default defineEventHandler(async (event) => {
 
   const expiresAt = new Date(Date.now() + expiresInDays * 86_400_000)
   const token = createInviteToken()
-  const email = typeof body.email === 'string' && body.email.trim()
-    ? body.email.trim().toLowerCase()
-    : null
+  const email = inviteEmail(body.email)
+  if (email === undefined) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid email' })
+  }
 
   const [invite] = await db.insert(invites).values({
     token,

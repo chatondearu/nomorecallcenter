@@ -10,6 +10,8 @@ import { userEmails } from '../../utils/list-evidence'
  */
 export default defineEventHandler(async (event) => {
   await requireAdminSession(event)
+  // The body holds live invitation links: no cache may keep it.
+  setResponseHeader(event, 'Cache-Control', 'no-store')
 
   const rows = await db.select().from(invites).orderBy(desc(invites.expiresAt))
   const emails = await userEmails()
