@@ -45,10 +45,10 @@ Under `android/app/src/main/java/fr/chatondearu/nmcc/`:
 
 ## Tasks
 
-- [ ] `ApiClient.propose(pattern, matchType)`, `SyncCoordinator.proposeNumber`
-- [ ] Journal sheet action (blocked only)
-- [ ] Rule row menu item (block only)
-- [ ] Disabled state without a session; snackbars
+- [x] `ApiClient.propose(pattern, matchType)`, `SyncCoordinator.proposeNumber`
+- [x] Journal sheet action (blocked only)
+- [x] Rule row menu item (block only; sends `personalRuleId` per PRD-72, the pattern for a rule made offline)
+- [x] Disabled state without a session; snackbars
 
 ## Risks & mitigations
 
@@ -59,12 +59,12 @@ Under `android/app/src/main/java/fr/chatondearu/nmcc/`:
 
 ## Test plan
 
-- [ ] Unit: visibility rule (blocked call → shown, allowed call → hidden; block rule → shown, allow rule → hidden)
+- [x] Unit: visibility rule (blocked call → shown, allowed call → hidden; block rule → shown, allow rule → hidden)
 - [ ] Manual against a local instance (`doc/local-development.md`): propose from the journal and from a rule, then `GET /api/proposals` as admin lists both
 - [ ] Signed out: the item is disabled with its explanation
 
 ## Verification
 
-- [ ] `cd android && ./gradlew :matcher:test :app:assembleDebug`
+- [x] `cd android && ./gradlew :matcher:test :app:assembleDebug`
 - [ ] `pnpm ui:parity` (#84) passes
 - [ ] `pnpm rules:acceptance` still passes

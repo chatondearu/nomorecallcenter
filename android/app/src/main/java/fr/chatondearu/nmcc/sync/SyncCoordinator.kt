@@ -107,13 +107,22 @@ class SyncCoordinator(
             }
         }
 
-    suspend fun proposeToGlobal(personalRuleId: String): Result<Unit> = withContext(Dispatchers.IO) {
+    /** A rule the server does not know (made offline) is sent by its pattern. */
+    suspend fun proposeToGlobal(rule: SyncRule): Result<Unit> = propose { base ->
+        if (rule.id.startsWith("local-")) {
+            api.propose(base, rule.pattern, rule.matchType.name.lowercase())
+        } else {
+            api.propose(base, rule.id)
+        }
+    }
+
+    suspend fun proposeNumber(number: String): Result<Unit> = propose { api.propose(it, number, "exact") }
+
+    private suspend fun propose(send: (baseUrl: String) -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val base = prefs.getBaseUrl()
-            require(base.isNotBlank() && api.hasSessionCookie(base)) {
-                "Connectez-vous à une instance pour proposer une règle"
-            }
-            api.propose(base, personalRuleId)
+            require(base.isNotBlank() && api.hasSessionCookie(base)) { "Session absente" }
+            send(base)
         }
     }
 }

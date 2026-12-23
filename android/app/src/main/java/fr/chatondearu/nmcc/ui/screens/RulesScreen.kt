@@ -47,6 +47,7 @@ data class RuleActions(
     val onRenew: (RuleRowModel) -> Unit = {},
     val onMakePermanent: (RuleRowModel) -> Unit = {},
     val onDelete: (RuleRowModel) -> Unit = {},
+    val onPropose: (RuleRowModel) -> Unit = {},
     val onToggleEntry: (ListRowModel, Boolean) -> Unit = { _, _ -> },
     val onRefreshList: () -> Unit = {},
 )
@@ -106,7 +107,10 @@ fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars:
         }
     }
 
+    val baseUrl by app.prefs.baseUrl.collectAsState(initial = "")
+
     RulesContent(
+        signedIn = app.api.hasSessionCookie(baseUrl),
         rules = rules ?: return,
         entries = entries ?: return,
         sharedTab = sharedTab,
@@ -116,6 +120,11 @@ fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars:
             onRenew = { lifecycle(it, "prolongée", "prolonger", app.sync::renewRule) },
             onMakePermanent = { lifecycle(it, "rendue permanente", "rendre permanente", app.sync::makeRulePermanent) },
             onDelete = { delete(it) },
+            onPropose = { row ->
+                proposableRule(row)?.let { rule ->
+                    snackbars.propose(row.title) { app.sync.proposeToGlobal(rule) }
+                }
+            },
             onToggleEntry = { row, on -> scope.launch { row.ids.forEach { app.store.setListEntryActive(it, on) } } },
             onRefreshList = {
                 scope.launch {
@@ -140,18 +149,19 @@ fun RulesContent(
     onTab: (shared: Boolean) -> Unit,
     actions: RuleActions,
     now: Instant = Instant.now(),
+    signedIn: Boolean = false,
 ) {
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = if (sharedTab) 1 else 0) {
             Tab(!sharedTab, onClick = { onTab(false) }, text = { Text("Personnelles (${rules.size})") })
             Tab(sharedTab, onClick = { onTab(true) }, text = { Text("Liste partagée (${entries.size})") })
         }
-        if (sharedTab) SharedList(entries, actions) else PersonalList(rules, actions, now)
+        if (sharedTab) SharedList(entries, actions) else PersonalList(rules, actions, now, signedIn)
     }
 }
 
 @Composable
-private fun PersonalList(rules: List<RuleRowModel>, actions: RuleActions, now: Instant) {
+private fun PersonalList(rules: List<RuleRowModel>, actions: RuleActions, now: Instant, signedIn: Boolean) {
     if (rules.isEmpty()) {
         // Its one action is the FAB of the frame.
         EmptyState(
@@ -171,7 +181,7 @@ private fun PersonalList(rules: List<RuleRowModel>, actions: RuleActions, now: I
                 checked = row.active,
                 onCheckedChange = { actions.onToggle(row, it) },
                 enabled = !row.expired,
-                menu = { RuleMenu(row, actions) },
+                menu = { RuleMenu(row, actions, signedIn) },
             )
             HorizontalDivider()
         }
@@ -179,7 +189,7 @@ private fun PersonalList(rules: List<RuleRowModel>, actions: RuleActions, now: I
 }
 
 @Composable
-private fun RuleMenu(row: RuleRowModel, actions: RuleActions) {
+private fun RuleMenu(row: RuleRowModel, actions: RuleActions, signedIn: Boolean) {
     var open by remember { mutableStateOf(false) }
 
     @Composable
@@ -200,6 +210,21 @@ private fun RuleMenu(row: RuleRowModel, actions: RuleActions) {
         if (!row.permanent) {
             item(renewLabel(row.ttlPreset), actions.onRenew)
             item("Rendre permanente", actions.onMakePermanent)
+        }
+        if (proposableRule(row) != null) {
+            DropdownMenuItem(
+                text = {
+                    Column {
+                        Text(PROPOSE_LABEL)
+                        if (!signedIn) Text(PROPOSE_SIGNED_OUT, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                enabled = signedIn,
+                onClick = {
+                    open = false
+                    actions.onPropose(row)
+                },
+            )
         }
         DropdownMenuItem(
             text = { Text("Supprimer", color = MaterialTheme.colorScheme.error) },
