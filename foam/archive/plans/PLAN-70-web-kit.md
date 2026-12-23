@@ -1,7 +1,7 @@
 # PLAN-70 — Web kit on Reka UI
 
 - **Status**: verify
-- **PRD**: [[../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
+- **PRD**: [[../../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
 - **GitHub**: [#70](https://github.com/chatondearu/nomorecallcenter/issues/70)
 - **Date**: 2026-12-22
 
@@ -13,8 +13,8 @@ Build the web kit of the validated direction in `@nmcc/shared`: sixteen componen
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Shared Nuxt layer, UnoCSS only, Reka UI first, Roboto Flex, no raw hex, no extra CSS file without justification |
-| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | `EventRow` shows a prefix or a hash; it never decides what the server exposes |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Shared Nuxt layer, UnoCSS only, Reka UI first, Roboto Flex, no raw hex, no extra CSS file without justification |
+| [[../../decisions/ADR-010-caller-number-storage\|ADR-010]] | `EventRow` shows a prefix or a hash; it never decides what the server exposes |
 
 Do not violate accepted ADRs without superseding them.
 

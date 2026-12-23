@@ -12,7 +12,7 @@
 - `addLocalRules` no longer treats an off, expired or (for a permanent ask) temporary rule as a duplicate.
 - No "Réessayer" snackbar on home: home only reads local data, there is no refresh that can fail.
 - The bundled list has no update date, so "À propos" shows the ARCEP attribution without one (`NOTICE` asks for it).
-- **PRD**: [[../prd/PRD-75-android-screens|PRD-75]]
+- **PRD**: [[../../prd/PRD-75-android-screens|PRD-75]]
 - **GitHub**: [#75](https://github.com/chatondearu/nomorecallcenter/issues/75)
 - **Date**: 2026-12-22
 
@@ -24,10 +24,10 @@ First Android slice. Lay the shared screen pieces (app bar, snackbar host, list 
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose Material 3, Call Screening role; no behaviour change in screening |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Generated scheme (#69), role colours, stock M3 components first |
-| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | The phone journal shows the caller number; nothing new is sent to the instance |
-| [[../decisions/ADR-007-block-ttl-model\|ADR-007]] | Rule TTL presets unchanged |
+| [[../../decisions/ADR-003-android-client-stack\|ADR-003]] | Kotlin, Compose Material 3, Call Screening role; no behaviour change in screening |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Generated scheme (#69), role colours, stock M3 components first |
+| [[../../decisions/ADR-010-caller-number-storage\|ADR-010]] | The phone journal shows the caller number; nothing new is sent to the instance |
+| [[../../decisions/ADR-007-block-ttl-model\|ADR-007]] | Rule TTL presets unchanged |
 
 PRD-28 keeps SMS filtering behaviour out of scope: only placement and wording change.
 
@@ -73,8 +73,8 @@ Reference: `design/prototypes/android/01-onboarding.html`, `02-home.html`, `03-j
 - [x] Notification content intent
 - [x] Glossary and raw-value pass on these screens (X-03, X-04)
 - [x] `design/android-routes.json`; no emulator capture taken (JVM shots from `ScreenCaptureTest`)
-- [x] CI captures (PR #93 review): with the first Android screen registered in `design/parity.json`, add a JDK 17 + gradle capture step to the `captures` job of `.github/workflows/ui-parity.yml`. Today neither that job nor `pnpm ui:parity:captures` produces Android product shots, so the sheets would say "no product capture" and stay green, missing [[../prd/PRD-84-ui-parity-check|PRD-84]] goal 3
-- [x] `TtlChipRow` selected chip (PR #93 review): use `secondaryContainer` / `onSecondaryContainer` (`chip.selected` in `design/tokens/component-roles.json`) instead of `primary` / `onPrimary`. The parity gate cannot see this override ([[../decisions/ADR-013-ui-parity-gate|ADR-013]], Limits)
+- [x] CI captures (PR #93 review): with the first Android screen registered in `design/parity.json`, add a JDK 17 + gradle capture step to the `captures` job of `.github/workflows/ui-parity.yml`. Today neither that job nor `pnpm ui:parity:captures` produces Android product shots, so the sheets would say "no product capture" and stay green, missing [[../../prd/PRD-84-ui-parity-check|PRD-84]] goal 3
+- [x] `TtlChipRow` selected chip (PR #93 review): use `secondaryContainer` / `onSecondaryContainer` (`chip.selected` in `design/tokens/component-roles.json`) instead of `primary` / `onPrimary`. The parity gate cannot see this override ([[../../decisions/ADR-013-ui-parity-gate|ADR-013]], Limits)
 
 ## Risks & mitigations
 

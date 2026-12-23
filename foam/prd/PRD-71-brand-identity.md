@@ -87,4 +87,4 @@ This amends report 3.4 point 5. It is recorded as ADR-012 by issue #71. Confirme
 
 ## Implementation pointer
 
-- [[../plans/PLAN-71-brand-identity|PLAN-71]]
+- [[../archive/plans/PLAN-71-brand-identity|PLAN-71]]

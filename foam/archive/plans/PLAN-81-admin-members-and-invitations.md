@@ -1,7 +1,7 @@
 # PLAN-81 — Admin: members and invitations
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-79-admin-console|PRD-79]]
+- **PRD**: [[../../prd/PRD-79-admin-console|PRD-79]]
 - **GitHub**: [#81](https://github.com/chatondearu/nomorecallcenter/issues/81)
 - **Date**: 2026-12-22
 
@@ -13,9 +13,9 @@ Vertical slice: three admin endpoints (members list, invitations list, revoke) a
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | Invite-only; only an instance admin creates, lists or revokes invitations; roles are `admin` and `user` |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Kit components, role colours, French copy |
-| [[../decisions/ADR-004-backend-stack\|ADR-004]] | Nitro handlers in `@nmcc/app`, contracts in `doc/api.md` |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | Invite-only; only an instance admin creates, lists or revokes invitations; roles are `admin` and `user` |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Kit components, role colours, French copy |
+| [[../../decisions/ADR-004-backend-stack\|ADR-004]] | Nitro handlers in `@nmcc/app`, contracts in `doc/api.md` |
 
 ## Scope
 

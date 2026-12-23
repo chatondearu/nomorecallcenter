@@ -1,8 +1,8 @@
 ---
 title: "test(design): automated UI parity check between Android and web"
-status: in-review
+status: done
 priority: P0
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 84
 blocked_by: [69, 70]
 ---
@@ -18,7 +18,7 @@ Blocked by: #69, #70
 Blocks: #75 and #79, and through them every Android and admin slice.
 
 - PRD: [[../prd/PRD-84-ui-parity-check|PRD-84]]
-- Plan: [[../plans/PLAN-84-ui-parity-check|PLAN-84]]
+- Plan: [[../archive/plans/PLAN-84-ui-parity-check|PLAN-84]]
 - Prototype: `design/prototypes/index.html` (Tokens, Kit), `design/prototypes/assets/kit.css`
 
 ## Acceptance

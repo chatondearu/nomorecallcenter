@@ -1,6 +1,6 @@
 ---
 title: "feat(admin): members and invitations"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-23
 github_issue: 81
@@ -16,7 +16,7 @@ Closes: ADM-04, X-01 (admin part), ADM-09 (this page). Epic #68.
 Blocked by: #79, #73
 
 - PRD: [[../prd/PRD-79-admin-console|PRD-79]]
-- Plan: [[../plans/PLAN-81-admin-members-and-invitations|PLAN-81]]
+- Plan: [[../archive/plans/PLAN-81-admin-members-and-invitations|PLAN-81]]
 - Prototype: `design/prototypes/admin/04-members.html`
 
 ## Acceptance

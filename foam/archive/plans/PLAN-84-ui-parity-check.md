@@ -1,7 +1,7 @@
 # PLAN-84 — UI parity check between Android and web
 
 - **Status**: in review (`pnpm ui:parity` as a chain and the capture script are first run by CI)
-- **PRD**: [[../prd/PRD-84-ui-parity-check|PRD-84]]
+- **PRD**: [[../../prd/PRD-84-ui-parity-check|PRD-84]]
 - **GitHub**: [#84](https://github.com/chatondearu/nomorecallcenter/issues/84)
 - **Date**: 2026-12-22
 
@@ -13,9 +13,9 @@ Three layers behind `pnpm ui:parity` and one CI workflow: token equality across 
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | One generated token source (decision 4, amendment 2026-12-21); two expressions: geometry is not compared across platforms; no raw hex in components |
-| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3; the matcher module is untouched |
-| [[../decisions/ADR-004-backend-stack\|ADR-004]] | pnpm workspace; tests of the shared layer run with vitest in `@nmcc/shared` |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | One generated token source (decision 4, amendment 2026-12-21); two expressions: geometry is not compared across platforms; no raw hex in components |
+| [[../../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3; the matcher module is untouched |
+| [[../../decisions/ADR-004-backend-stack\|ADR-004]] | pnpm workspace; tests of the shared layer run with vitest in `@nmcc/shared` |
 
 Do not violate accepted ADRs without superseding them.
 

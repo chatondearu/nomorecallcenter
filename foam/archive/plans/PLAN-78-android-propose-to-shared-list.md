@@ -1,7 +1,7 @@
 # PLAN-78 — Android: propose to the shared list
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
+- **PRD**: [[../../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
 - **GitHub**: [#78](https://github.com/chatondearu/nomorecallcenter/issues/78)
 - **Date**: 2026-12-22
 
@@ -13,9 +13,9 @@ Add "Proposer à la liste partagée" to the journal entry sheet (blocked calls) 
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Shared lists are moderated: a proposal never publishes by itself |
-| [[../decisions/ADR-007-block-ttl-model\|ADR-007]] | A proposal does not change the member's personal rule |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | A session is required to propose |
+| [[../../decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Shared lists are moderated: a proposal never publishes by itself |
+| [[../../decisions/ADR-007-block-ttl-model\|ADR-007]] | A proposal does not change the member's personal rule |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | A session is required to propose |
 
 PRD-28: shared lists are block-only; allow rules stay personal.
 

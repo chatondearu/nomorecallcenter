@@ -1,7 +1,7 @@
 # PLAN-76 — Android: rules list and rule form
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-75-android-screens|PRD-75]]
+- **PRD**: [[../../prd/PRD-75-android-screens|PRD-75]]
 - **GitHub**: [#76](https://github.com/chatondearu/nomorecallcenter/issues/76)
 - **Date**: 2026-12-22
 
@@ -13,10 +13,10 @@ Second Android slice. The rules screen lists every personal rule with its lifecy
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-007-block-ttl-model\|ADR-007]] | TTL presets `1h` `24h` `7d` `30d` `permanent`; the server is the source of truth; renew and make-permanent are server calls |
-| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3; matcher unchanged |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Stock components: primary tabs, segmented buttons, filter chips for duration only |
-| [[../decisions/ADR-002-default-list-sources\|ADR-002]] | The bundled list is named "Liste ARCEP", the moderated one "Liste partagée" |
+| [[../../decisions/ADR-007-block-ttl-model\|ADR-007]] | TTL presets `1h` `24h` `7d` `30d` `permanent`; the server is the source of truth; renew and make-permanent are server calls |
+| [[../../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3; matcher unchanged |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Stock components: primary tabs, segmented buttons, filter chips for duration only |
+| [[../../decisions/ADR-002-default-list-sources\|ADR-002]] | The bundled list is named "Liste ARCEP", the moderated one "Liste partagée" |
 
 PRD-28 behaviour (allow and block rules, same pattern allowed once per effect) stays.
 

@@ -1,8 +1,8 @@
 ---
 title: "feat(admin): events table with recorded reveal"
-status: in-review
+status: done
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 82
 blocked_by: [79, 72]
 ---
@@ -16,7 +16,7 @@ Closes: ADM-06, 07, 09 (this page), 14 (events); ADR-011 decisions 2 and 3. Epic
 Blocked by: #79, #72
 
 - PRD: [[../prd/PRD-79-admin-console|PRD-79]]
-- Plan: [[../plans/PLAN-82-admin-events-and-reveal|PLAN-82]]
+- Plan: [[../archive/plans/PLAN-82-admin-events-and-reveal|PLAN-82]]
 - Prototype: `design/prototypes/admin/05-events.html`
 
 ## Acceptance

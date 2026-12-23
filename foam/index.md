@@ -59,30 +59,30 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-44-admin-stitch-shell\|PLAN-44]] Admin Stitch shell | draft |
 | [[plans/PLAN-45-site-stitch-hero\|PLAN-45]] Public Stitch landing | draft |
 | [[prd/PRD-69-design-tokens-and-web-kit\|PRD-69]] Design tokens and web kit | approved |
-| [[plans/PLAN-69-design-tokens\|PLAN-69]] Design tokens for web and Android | verify |
-| [[plans/PLAN-70-web-kit\|PLAN-70]] Web kit on Reka UI | verify |
+| [[archive/plans/PLAN-69-design-tokens\|PLAN-69]] Design tokens for web and Android | verify |
+| [[archive/plans/PLAN-70-web-kit\|PLAN-70]] Web kit on Reka UI | verify |
 | [[prd/PRD-71-brand-identity\|PRD-71]] Brand identity | approved |
-| [[plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | verify |
+| [[archive/plans/PLAN-71-brand-identity\|PLAN-71]] Brand identity | verify |
 | [[prd/PRD-72-shared-list-proposal-and-recorded-reveal\|PRD-72]] Propose to the shared list, recorded reveal | approved |
-| [[plans/PLAN-72-recorded-reveal\|PLAN-72]] Recorded reveal (server) | draft |
-| [[plans/PLAN-78-android-propose-to-shared-list\|PLAN-78]] Android: propose to the shared list | draft |
+| [[archive/plans/PLAN-72-recorded-reveal\|PLAN-72]] Recorded reveal (server) | draft |
+| [[archive/plans/PLAN-78-android-propose-to-shared-list\|PLAN-78]] Android: propose to the shared list | draft |
 | [[prd/PRD-73-public-site-and-invitation\|PRD-73]] Public site and invitation redemption | approved |
-| [[plans/PLAN-73-invitation-redemption\|PLAN-73]] Invitation redemption page (X-01) | draft |
-| [[plans/PLAN-74-public-landing\|PLAN-74]] Public landing | draft |
+| [[archive/plans/PLAN-73-invitation-redemption\|PLAN-73]] Invitation redemption page (X-01) | draft |
+| [[archive/plans/PLAN-74-public-landing\|PLAN-74]] Public landing | draft |
 | [[prd/PRD-75-android-screens\|PRD-75]] Android screens | approved |
-| [[plans/PLAN-75-android-home-journal-settings\|PLAN-75]] Android: first run, home, journal, settings | in review |
-| [[plans/PLAN-76-android-rules\|PLAN-76]] Android: rules list and rule form | draft |
-| [[plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | in review |
+| [[archive/plans/PLAN-75-android-home-journal-settings\|PLAN-75]] Android: first run, home, journal, settings | in review |
+| [[archive/plans/PLAN-76-android-rules\|PLAN-76]] Android: rules list and rule form | draft |
+| [[archive/plans/PLAN-77-android-instance-and-stats\|PLAN-77]] Android: instance sign-in and statistics | in review |
 | [[prd/PRD-79-admin-console\|PRD-79]] Admin console | approved |
-| [[plans/PLAN-79-admin-shell-login-overview\|PLAN-79]] Admin: shell, sign-in, overview | in review |
+| [[archive/plans/PLAN-79-admin-shell-login-overview\|PLAN-79]] Admin: shell, sign-in, overview | in review |
 | [[plans/PLAN-80-admin-moderation-and-shared-list\|PLAN-80]] Admin: moderation, shared list | draft |
-| [[plans/PLAN-81-admin-members-and-invitations\|PLAN-81]] Admin: members and invitations | draft |
-| [[plans/PLAN-82-admin-events-and-reveal\|PLAN-82]] Admin: events and reveal | draft |
+| [[archive/plans/PLAN-81-admin-members-and-invitations\|PLAN-81]] Admin: members and invitations | draft |
+| [[archive/plans/PLAN-82-admin-events-and-reveal\|PLAN-82]] Admin: events and reveal | draft |
 | [[prd/PRD-84-ui-parity-check\|PRD-84]] UI parity check between Android and web | approved |
-| [[plans/PLAN-84-ui-parity-check\|PLAN-84]] UI parity check (tokens, components, captures, CI) | in review |
+| [[archive/plans/PLAN-84-ui-parity-check\|PLAN-84]] UI parity check (tokens, components, captures, CI) | in review |
 | [[prd/PRD-85-first-run-admin-setup\|PRD-85]] First-run admin setup and account screens | approved |
-| [[plans/PLAN-85-first-run-setup-prototype\|PLAN-85]] Prototype: first-run admin setup | draft |
-| [[plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | in review |
+| [[archive/plans/PLAN-85-first-run-setup-prototype\|PLAN-85]] Prototype: first-run admin setup | draft |
+| [[archive/plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | in review |
 
 Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
 

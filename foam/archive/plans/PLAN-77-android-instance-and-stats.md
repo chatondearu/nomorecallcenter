@@ -1,7 +1,7 @@
 # PLAN-77 — Android: instance sign-in and statistics
 
 - **Status**: in review
-- **PRD**: [[../prd/PRD-75-android-screens|PRD-75]]
+- **PRD**: [[../../prd/PRD-75-android-screens|PRD-75]]
 - **GitHub**: [#77](https://github.com/chatondearu/nomorecallcenter/issues/77)
 - **Date**: 2026-12-22
 
@@ -13,10 +13,10 @@ Third Android slice. Sign-in tells the member what went wrong and how to fix it,
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | Better Auth e-mail + password session; invite-only; no sign-up in the app |
-| [[../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Stats scopes: device, personal, instance; no new metric |
-| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3 |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Stock components, role colours |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | Better Auth e-mail + password session; invite-only; no sign-up in the app |
+| [[../../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Stats scopes: device, personal, instance; no new metric |
+| [[../../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3 |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Stock components, role colours |
 
 ## Scope
 

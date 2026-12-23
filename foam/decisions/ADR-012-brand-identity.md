@@ -38,7 +38,7 @@ Decision 5 amends report 3.4 point 5. It was confirmed by the maintainer on 2026
 
 ## References
 
-- [[../prd/PRD-71-brand-identity|PRD-71]], [[../plans/PLAN-71-brand-identity|PLAN-71]], issue [#71](https://github.com/chatondearu/nomorecallcenter/issues/71)
+- [[../prd/PRD-71-brand-identity|PRD-71]], [[../archive/plans/PLAN-71-brand-identity|PLAN-71]], issue [#71](https://github.com/chatondearu/nomorecallcenter/issues/71)
 - [`design/prototypes/brand/README.md`](../../design/prototypes/brand/README.md), [`design/prototypes/android/09-system.html`](../../design/prototypes/android/09-system.html)
 - [[ADR-009-design-system|ADR-009]], [[ADR-003-android-client-stack|ADR-003]], [[ADR-008-distribution-channels|ADR-008]]
 - `DESIGN.md`, section "Brand"

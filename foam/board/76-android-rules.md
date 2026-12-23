@@ -1,6 +1,6 @@
 ---
 title: "feat(android): rules list and rule form"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-23
 github_issue: 76
@@ -16,7 +16,7 @@ Closes: AND-03, 07, 08, 09 (form), 10, 11 (rules), 20, 21 (rules). Epic #68.
 Blocked by: #75
 
 - PRD: [[../prd/PRD-75-android-screens|PRD-75]]
-- Plan: [[../plans/PLAN-76-android-rules|PLAN-76]]
+- Plan: [[../archive/plans/PLAN-76-android-rules|PLAN-76]]
 - Prototype: `design/prototypes/android/04-rules.html`, `05-rule-form.html`
 
 ## Acceptance

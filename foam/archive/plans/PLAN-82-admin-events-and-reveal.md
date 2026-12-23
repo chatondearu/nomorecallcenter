@@ -1,7 +1,7 @@
 # PLAN-82 — Admin: events table with recorded reveal
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-79-admin-console|PRD-79]]
+- **PRD**: [[../../prd/PRD-79-admin-console|PRD-79]]
 - **GitHub**: [#82](https://github.com/chatondearu/nomorecallcenter/issues/82)
 - **Date**: 2026-12-22
 
@@ -13,10 +13,10 @@ Vertical slice: the feed returns the member e-mail and takes filters; the events
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-011-admin-reveal-is-recorded\|ADR-011]] | Decision 2: the UI says before the action that the reveal is recorded. Decision 3: a revealed number is shown as revealed |
-| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | One admin, one event, one number; the list shows prefix and hash only; no bulk reveal |
-| [[../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Near-live poll feed; retention window unchanged |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Kit components, status roles with the word, no `window.confirm` |
+| [[../../decisions/ADR-011-admin-reveal-is-recorded\|ADR-011]] | Decision 2: the UI says before the action that the reveal is recorded. Decision 3: a revealed number is shown as revealed |
+| [[../../decisions/ADR-010-caller-number-storage\|ADR-010]] | One admin, one event, one number; the list shows prefix and hash only; no bulk reveal |
+| [[../../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Near-live poll feed; retention window unchanged |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Kit components, status roles with the word, no `window.confirm` |
 
 ## Scope
 

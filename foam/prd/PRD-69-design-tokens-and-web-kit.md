@@ -99,5 +99,5 @@ Follow-up decided by the maintainer on 2026-12-22: an automated parity check kee
 
 ## Implementation pointer
 
-- [[../plans/PLAN-69-design-tokens|PLAN-69]]
-- [[../plans/PLAN-70-web-kit|PLAN-70]]
+- [[../archive/plans/PLAN-69-design-tokens|PLAN-69]]
+- [[../archive/plans/PLAN-70-web-kit|PLAN-70]]
