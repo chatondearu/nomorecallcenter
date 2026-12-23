@@ -280,11 +280,14 @@ class ApiClient(
         }
     }
 
-    fun propose(baseUrl: String, personalRuleId: String) {
-        val body = JSONObject()
-            .put("personalRuleId", personalRuleId)
-            .toString()
-            .toRequestBody(jsonMedia)
+    fun propose(baseUrl: String, personalRuleId: String) =
+        postProposal(baseUrl, JSONObject().put("personalRuleId", personalRuleId))
+
+    fun propose(baseUrl: String, pattern: String, matchType: String) =
+        postProposal(baseUrl, JSONObject().put("pattern", pattern).put("matchType", matchType))
+
+    private fun postProposal(baseUrl: String, json: JSONObject) {
+        val body = json.toString().toRequestBody(jsonMedia)
         val req = Request.Builder().url("$baseUrl/api/proposals").post(body).build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) {

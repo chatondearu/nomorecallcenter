@@ -79,6 +79,7 @@ fun JournalScreen(
     val scope = rememberCoroutineScope()
     val raw by app.prefs.blockedJournalJson.collectAsState(initial = null)
     val entries = remember(raw) { raw?.let(::parseJournal) }
+    val baseUrl by app.prefs.baseUrl.collectAsState(initial = "")
     // The deep-linked call opens once: closing the sheet must not reopen it.
     var openKey by rememberSaveable { mutableStateOf(eventKey) }
 
@@ -125,6 +126,11 @@ fun JournalScreen(
                 onPrefillRule(number, effect)
             },
             onBlockForGood = ::blockForGood,
+            signedIn = app.api.hasSessionCookie(baseUrl),
+            onPropose = { number ->
+                openKey = null
+                snackbars.propose(formatPhone(number)) { app.sync.proposeNumber(number) }
+            },
             onCopy = { number ->
                 context.getSystemService(ClipboardManager::class.java)
                     ?.setPrimaryClip(ClipData.newPlainText("Numéro", formatPhone(number)))
@@ -180,6 +186,8 @@ private fun EntrySheet(
     rule: SyncRule?,
     onPrefill: (number: String, effect: String) -> Unit,
     onBlockForGood: (String) -> Unit,
+    signedIn: Boolean,
+    onPropose: (String) -> Unit,
     onCopy: (String) -> Unit,
     onOpenRules: () -> Unit,
 ) {
@@ -200,6 +208,14 @@ private fun EntrySheet(
                 Action("Bloquer définitivement", NmccIcons.Block) { onBlockForGood(number) }
             } else {
                 Action("Bloquer ce numéro", NmccIcons.Block) { onPrefill(number, "block") }
+            }
+            proposableNumber(entry)?.let {
+                Action(
+                    PROPOSE_LABEL,
+                    NmccIcons.Group,
+                    support = PROPOSE_SIGNED_OUT.takeUnless { signedIn },
+                    enabled = signedIn,
+                ) { onPropose(it) }
             }
             Action("Copier le numéro", NmccIcons.Copy) { onCopy(number) }
         }
@@ -232,11 +248,25 @@ private fun EntrySheet(
 }
 
 @Composable
-private fun Action(label: String, icon: ImageVector, onClick: () -> Unit) {
+private fun Action(
+    label: String,
+    icon: ImageVector,
+    support: String? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    // Material's disabled opacity; the explanation below stays readable.
+    val dimmed = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    val colors = if (enabled) {
+        ListItemDefaults.colors(containerColor = Color.Transparent)
+    } else {
+        ListItemDefaults.colors(containerColor = Color.Transparent, headlineColor = dimmed, leadingIconColor = dimmed)
+    }
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
+        colors = colors,
         leadingContent = { Icon(icon, contentDescription = null) },
         headlineContent = { Text(label) },
+        supportingContent = support?.let { { Text(it) } },
     )
 }

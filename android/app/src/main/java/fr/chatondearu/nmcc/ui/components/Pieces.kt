@@ -39,6 +39,11 @@ import kotlinx.coroutines.launch
 
 /** The one snackbar host of the scaffold, with a scope that outlives the screen that asks. */
 class Snackbars(val host: SnackbarHostState, private val scope: CoroutineScope) {
+    /** For work whose answer is a snackbar: it survives leaving the screen. */
+    fun launch(block: suspend () -> Unit) {
+        scope.launch { block() }
+    }
+
     fun show(message: String, action: String? = null, onAction: suspend () -> Unit = {}) {
         scope.launch {
             host.currentSnackbarData?.dismiss()

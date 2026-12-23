@@ -1,8 +1,8 @@
 ---
 title: "feat(android): propose a blocked call or a block rule to the shared list"
-status: ready
+status: in-review
 priority: P2
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 78
 blocked_by: [77]
 ---
