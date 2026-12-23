@@ -139,5 +139,7 @@ export async function handleAuth(request: Request): Promise<Response> {
   if (request.method !== 'POST' || await countUsers() > 0)
     return auth.handler(request)
 
-  return withFirstUserLock(() => auth.handler(request))
+  // Read the body first: a stalled upload must not hold the lock.
+  const buffered = new Request(request, { body: await request.arrayBuffer() })
+  return withFirstUserLock(() => auth.handler(buffered))
 }
