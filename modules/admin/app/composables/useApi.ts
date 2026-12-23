@@ -1,3 +1,6 @@
+/** A request without an answer must end, or the busy state around it never does. */
+const TIMEOUT_MS = 15_000
+
 /**
  * Fetch against the API. Default base is empty (Nitro proxies /api → API).
  */
@@ -12,6 +15,7 @@ export function useApi() {
 
     return $fetch<T>(`${base}${path}`, {
       credentials: 'include',
+      timeout: TIMEOUT_MS,
       ...opts,
       headers: {
         ...(headers || {}),

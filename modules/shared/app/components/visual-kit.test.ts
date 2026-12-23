@@ -375,6 +375,43 @@ describe('shared visual kit: behaviour', () => {
     dialog.unmount()
   })
 
+  for (const busy of [true, false]) {
+    it(`Dialog ${busy ? 'blocks' : 'allows'} cancel, Escape and outside clicks when ${busy ? '' : 'not '}busy`, async () => {
+      // The parent follows `update:open`, so that the dialog can be opened again.
+      const dialog = mount(Dialog, {
+        props: {
+          'open': true,
+          busy,
+          'title': 'Révoquer ?',
+          'confirmLabel': 'Révoquer',
+          'onUpdate:open': (open: boolean) => dialog.setProps({ open }),
+        },
+        attachTo: document.body,
+      })
+      await flushPromises()
+      // Outside clicks are only listened to one tick after the dialog opens.
+      await new Promise(resolve => setTimeout(resolve))
+      const closes = () => dialog.emitted('update:open')?.length ?? 0
+
+      const cancel = Array.from(document.body.querySelectorAll('button'))
+        .find(button => button.textContent!.trim() === 'Annuler')!
+      cancel.click()
+      expect(closes()).toBe(busy ? 0 : 1)
+
+      await dialog.setProps({ open: true })
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await flushPromises()
+      expect(closes()).toBe(busy ? 0 : 2)
+
+      await dialog.setProps({ open: true })
+      await new Promise(resolve => setTimeout(resolve))
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      await flushPromises()
+      expect(closes()).toBe(busy ? 0 : 3)
+      dialog.unmount()
+    })
+  }
+
   it('Toast shows the text and runs undo once', async () => {
     const toast = mount(Toast, { attachTo: document.body })
     const undo = vi.fn()

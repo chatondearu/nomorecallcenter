@@ -74,8 +74,9 @@ async function remove() {
   finally {
     // Closed first: the reload below is ignored while the dialog is open.
     dialogOpen.value = false
-    await load()
+    // Freed before the reload: a dialog opened from another row meanwhile is not busy.
     busy.value = false
+    await load()
   }
 }
 </script>

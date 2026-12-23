@@ -193,10 +193,12 @@ async function revoke() {
   finally {
     // Closed first: the reload below is ignored while the dialog is open.
     dialogOpen.value = false
-    await invitations.load()
+    // Freed before the reload: a dialog opened from another row meanwhile is not busy.
     revoking.value = false
-    // The row that opened the dialog is gone: keep the focus in the list.
-    if (revoked)
+    await invitations.load()
+    // The row that opened the dialog is gone: keep the focus in the list,
+    // unless another dialog was opened during the reload.
+    if (revoked && !dialogOpen.value)
       listEl.value?.focus()
   }
 }
