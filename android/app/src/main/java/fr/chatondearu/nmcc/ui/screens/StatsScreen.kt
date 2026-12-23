@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -351,7 +352,9 @@ private fun PrefixShares(title: String, prefixes: List<PrefixCount>) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${formatPhone(item.prefix)}…", style = figures, modifier = Modifier.width(112.dp))
+                // An exact rule gives a whole number (10 digits or more): no ellipsis, and room for it.
+                val label = formatPhone(item.prefix) + if (item.prefix.length < 10) "…" else ""
+                Text(label, style = figures, modifier = Modifier.widthIn(min = 112.dp))
                 Box(
                     Modifier
                         .weight(1f)

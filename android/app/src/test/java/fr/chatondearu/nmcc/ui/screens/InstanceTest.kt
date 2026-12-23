@@ -1,8 +1,10 @@
 package fr.chatondearu.nmcc.ui.screens
 
 import fr.chatondearu.nmcc.network.ApiClient
+import fr.chatondearu.nmcc.network.PrefixCount
 import fr.chatondearu.nmcc.network.SignInFailure
 import fr.chatondearu.nmcc.network.StatsBundle
+import fr.chatondearu.nmcc.store.JournalEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,6 +13,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.net.ServerSocket
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlin.concurrent.thread
 
 @RunWith(RobolectricTestRunner::class)
@@ -81,6 +86,9 @@ class InstanceTest {
             assertEquals(SignInFailure.BadCredentials::class.java, failure(it.url()))
             assertEquals(LoginField.PASSWORD, field(it.url()))
         }
+        server(healthy, "400 Bad Request").use {
+            assertEquals(SignInFailure.BadCredentials::class.java, failure(it.url()))
+        }
         server(healthy, "429 Too Many Requests").use {
             assertEquals(SignInFailure.Other::class.java, failure(it.url()))
         }
@@ -107,6 +115,34 @@ class InstanceTest {
         assertEquals("http://192.168.1.10:3000", invitationOrigin("http://192.168.1.10:3000/rejoindre"))
         assertEquals(null, invitationOrigin("https://appels.example.org/autre"))
         assertEquals(null, invitationOrigin("intent://rejoindre"))
+    }
+
+    @Test
+    fun theDeviceFiguresKeepTheirWindows() {
+        // A Wednesday.
+        val now = Instant.parse("2026-12-23T12:00:00Z")
+        fun call(daysAgo: Long, blocked: Boolean, pattern: String = "33162") = JournalEntry(
+            number = "33162000000",
+            pattern = pattern,
+            at = now.minus(daysAgo, ChronoUnit.DAYS).toString(),
+            blocked = blocked,
+            source = null,
+        )
+        val figures = deviceFigures(
+            listOf(call(0, true), call(1, false, "33948"), call(10, true), call(40, true)),
+            now,
+            ZoneOffset.UTC,
+        )
+
+        assertEquals(1, figures.blocked7)
+        assertEquals(2, figures.blocked30)
+        assertEquals(2, figures.analysed7)
+        assertEquals(1, figures.allowed7)
+        assertEquals(listOf(PrefixCount("33162", 2)), figures.prefixes)
+        assertEquals(
+            listOf("jeu." to 0, "ven." to 0, "sam." to 0, "dim." to 0, "lun." to 0, "mar." to 0, "auj." to 1),
+            figures.days,
+        )
     }
 
     @Test

@@ -127,7 +127,8 @@ class ApiClient(
                 .build()
             client.newCall(req).execute().use { resp ->
                 when {
-                    resp.code == 401 || resp.code == 403 -> throw SignInFailure.BadCredentials()
+                    // 400 is a malformed e-mail: retrying as is cannot work either.
+                    resp.code in listOf(400, 401, 403) -> throw SignInFailure.BadCredentials()
                     resp.code == 404 -> throw SignInFailure.NotAnInstance()
                     !resp.isSuccessful -> throw SignInFailure.Other()
                     jsonOrNull(resp.body?.string()) == null -> throw SignInFailure.NotAnInstance()
