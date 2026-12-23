@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 
-private val Context.dataStore by preferencesDataStore(name = "nmcc_prefs")
+/** Backed up by Android: no caller number from a call goes here. Internal for the test of that. */
+internal val Context.dataStore by preferencesDataStore(name = "nmcc_prefs")
 
 private val keyJournal = stringPreferencesKey("blocked_journal_json")
 private val keyEventQueue = stringPreferencesKey("event_queue_json")
