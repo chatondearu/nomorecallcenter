@@ -33,7 +33,12 @@ const open = defineModel<boolean>('open', { default: false })
   <DialogRoot v-model:open="open">
     <DialogPortal>
       <DialogOverlay class="fixed inset-0 z-40 bg-scrim" />
-      <DialogContent class="fixed left-1/2 top-1/2 z-50 w-[min(100%-2rem,28rem)] rounded-lg bg-system-surface-container-high p-lg text-system-on-surface shadow-elevation-3 -translate-x-1/2 -translate-y-1/2">
+      <!-- A running action cannot be cancelled: Escape, outside clicks and "cancel" wait for it. -->
+      <DialogContent
+        class="fixed left-1/2 top-1/2 z-50 w-[min(100%-2rem,28rem)] rounded-lg bg-system-surface-container-high p-lg text-system-on-surface shadow-elevation-3 -translate-x-1/2 -translate-y-1/2"
+        @escape-key-down="busy && $event.preventDefault()"
+        @interact-outside="busy && $event.preventDefault()"
+      >
         <DialogTitle class="text-headline-sm">
           {{ title }}
         </DialogTitle>
@@ -44,7 +49,7 @@ const open = defineModel<boolean>('open', { default: false })
         </DialogDescription>
         <div class="mt-lg flex flex-wrap justify-end gap-sm">
           <DialogClose as-child>
-            <Button variant="text">
+            <Button variant="text" :disabled="busy">
               {{ cancelLabel }}
             </Button>
           </DialogClose>

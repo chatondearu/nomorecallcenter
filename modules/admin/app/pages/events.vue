@@ -51,6 +51,15 @@ function setFilters(next: { action?: string, userId?: string }) {
   }, { replace: true })
 }
 
+const filtersEl = ref<HTMLElement | null>(null)
+
+async function clearFilters() {
+  await setFilters({ action: '', userId: '' })
+  await nextTick()
+  // The button that was used leaves with the filters: move to "Tous", the first chip.
+  filtersEl.value?.querySelector('button')?.focus()
+}
+
 const feedPath = computed(() => {
   const query = new URLSearchParams({ limit: String(LIMIT) })
   if (action.value)
@@ -144,6 +153,12 @@ function revealedNumber(id: string) {
   return number ? formatPattern(number) : 'Aucun numéro enregistré'
 }
 
+// Read out once revealed; empties itself when that number is hidden.
+const lastRevealed = ref('')
+const revealAnnouncement = computed(() => revealed.value[lastRevealed.value] !== undefined
+  ? `Numéro révélé et consigné : ${revealedNumber(lastRevealed.value)}`
+  : '')
+
 async function focusRow(id: string) {
   await nextTick()
   tableEl.value?.querySelector<HTMLElement>(`[data-row-action="${id}"]`)?.focus()
@@ -164,6 +179,7 @@ async function reveal() {
   try {
     const body = await apiFetch<{ number: string }>(`/api/admin/events/${event.id}/reveal`, { method: 'POST' })
     revealed.value = { ...revealed.value, [event.id]: body.number }
+    lastRevealed.value = event.id
     // Until the next poll, so that "Masquer" leaves the "Déjà révélé" line at once.
     const record = { at: new Date().toISOString(), by: user.value?.email ?? null }
     rows.value = rows.value.map(row => row.id === event.id ? { ...row, reveal: record } : row)
@@ -215,7 +231,7 @@ async function copyHash(hash: string) {
       description="Appels filtrés sur les téléphones des membres. Le fil montre le préfixe et une empreinte du numéro ; un numéro en clair se révèle appel par appel, et chaque révélation est consignée."
     />
 
-    <form class="flex flex-wrap items-center gap-md" aria-label="Filtres" @submit.prevent>
+    <form ref="filtersEl" class="flex flex-wrap items-center gap-md" aria-label="Filtres" @submit.prevent>
       <div class="flex flex-wrap gap-sm" role="group" aria-label="Statut">
         <Chip
           v-for="choice in statusChoices"
@@ -269,7 +285,7 @@ async function copyHash(hash: string) {
       </Banner>
       <p v-else-if="data" class="flex flex-wrap items-center gap-x-md text-system-on-surface-variant num">
         <span>{{ summary }} · actualisation automatique, dernière à {{ updatedAt }}</span>
-        <Button v-if="filtered" variant="text" size="sm" @click="setFilters({ action: '', userId: '' })">
+        <Button v-if="filtered" variant="text" size="sm" @click="clearFilters">
           Effacer les filtres
         </Button>
       </p>
@@ -280,6 +296,9 @@ async function copyHash(hash: string) {
 
     <p role="status" class="sr-only">
       {{ failure && data ? `Données non actualisées. ${failure}` : waitingLabel }}
+    </p>
+    <p role="status" class="sr-only">
+      {{ revealAnnouncement }}
     </p>
     <p role="status" class="sr-only">
       {{ copiedHash ? 'Empreinte copiée.' : manualCopy ? 'La copie a échoué.' : '' }}
@@ -350,7 +369,7 @@ async function copyHash(hash: string) {
       <EmptyState v-if="filtered" title="Aucun événement ne correspond">
         Aucun appel récent ne correspond à ces filtres.
         <template #action>
-          <Button variant="tonal" @click="setFilters({ action: '', userId: '' })">
+          <Button variant="tonal" @click="clearFilters">
             Effacer les filtres
           </Button>
         </template>
