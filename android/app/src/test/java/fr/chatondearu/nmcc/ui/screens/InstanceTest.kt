@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 import java.net.ServerSocket
 import java.time.Instant
 import java.time.ZoneOffset
@@ -103,6 +104,20 @@ class InstanceTest {
             assertTrue(api.hasSessionCookie(it.url()))
             runCatching { api.me(it.url()) }
             assertFalse(api.hasSessionCookie(it.url()))
+        }
+    }
+
+    @Test
+    fun theSessionSurvivesARestartUntilSignOut() {
+        server(healthy).use {
+            val file = File.createTempFile("cookies", ".json").apply { delete() }
+            val api = ApiClient(file)
+            api.signIn(it.url(), "a@example.com", "password")
+
+            // A new client is what a new process gets.
+            assertTrue(ApiClient(file).hasSessionCookie(it.url()))
+            api.clearCookies()
+            assertFalse(ApiClient(file).hasSessionCookie(it.url()))
         }
     }
 

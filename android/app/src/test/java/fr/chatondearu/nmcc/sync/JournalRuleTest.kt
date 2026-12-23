@@ -134,17 +134,22 @@ class JournalRuleTest {
     }
 
     @Test
-    fun theJournalLeavesTheBackedUpPreferences() = runBlocking {
+    fun callerNumbersLeaveTheBackedUpPreferences() = runBlocking {
         val dir = File(NmccApp.instance.cacheDir, "migration").apply { deleteRecursively() }
-        val key = stringPreferencesKey("journal")
+        val journal = stringPreferencesKey("journal")
+        val queue = stringPreferencesKey("queue")
+        val absent = stringPreferencesKey("absent")
         val old = PreferenceDataStoreFactory.create { File(dir, "old.preferences_pb") }
-        old.edit { it[key] = "[1]" }
-
-        val new = PreferenceDataStoreFactory.create(migrations = listOf(JournalMigration(old, key))) {
-            File(dir, "new.preferences_pb")
+        old.edit {
+            it[journal] = "[1]"
+            it[queue] = "[2]"
         }
 
-        assertEquals("[1]", new.data.first()[key])
-        assertEquals(null, old.data.first()[key])
+        val new = PreferenceDataStoreFactory.create(
+            migrations = listOf(JournalMigration(old, journal, queue, absent)),
+        ) { File(dir, "new.preferences_pb") }
+
+        assertEquals(listOf("[1]", "[2]", null), listOf(journal, queue, absent).map { new.data.first()[it] })
+        assertEquals(emptyMap<Any, Any>(), old.data.first().asMap())
     }
 }

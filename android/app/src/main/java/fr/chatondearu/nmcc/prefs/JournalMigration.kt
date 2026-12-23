@@ -6,19 +6,22 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 
-/** Moves [key] out of the backed-up preferences into the journal store. */
+/** Moves [keys] out of the backed-up preferences into the no-backup store. */
 class JournalMigration(
     private val old: DataStore<Preferences>,
-    private val key: Preferences.Key<String>,
+    private vararg val keys: Preferences.Key<String>,
 ) : DataMigration<Preferences> {
-    override suspend fun shouldMigrate(currentData: Preferences) = old.data.first()[key] != null
+    override suspend fun shouldMigrate(currentData: Preferences) =
+        old.data.first().let { data -> keys.any { data[it] != null } }
 
     override suspend fun migrate(currentData: Preferences): Preferences {
-        val moved = old.data.first()[key] ?: return currentData
-        return currentData.toMutablePreferences().apply { this[key] = moved }.toPreferences()
+        val data = old.data.first()
+        val moved = currentData.toMutablePreferences()
+        keys.forEach { key -> data[key]?.let { moved[key] = it } }
+        return moved.toPreferences()
     }
 
     override suspend fun cleanUp() {
-        old.edit { it.remove(key) }
+        old.edit { data -> keys.forEach { data.remove(it) } }
     }
 }

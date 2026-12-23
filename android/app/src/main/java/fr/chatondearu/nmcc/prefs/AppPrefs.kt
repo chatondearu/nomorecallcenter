@@ -18,16 +18,19 @@ import java.io.File
 private val Context.dataStore by preferencesDataStore(name = "nmcc_prefs")
 
 private val keyJournal = stringPreferencesKey("blocked_journal_json")
+private val keyEventQueue = stringPreferencesKey("event_queue_json")
+private val keyLastScreen = stringPreferencesKey("last_screen_json")
 private var journalStore: DataStore<Preferences>? = null
 
 /**
- * The journal holds callers, contacts included: it lives in `noBackupFilesDir`, which Android
- * leaves out of cloud backups and device transfers. One instance per process.
+ * The journal, the event queue and the last screened call hold caller numbers, contacts included:
+ * they live in `noBackupFilesDir`, which Android leaves out of cloud backups and device transfers.
+ * One instance per process.
  */
 @Synchronized
 private fun journalStoreOf(context: Context): DataStore<Preferences> =
     journalStore ?: PreferenceDataStoreFactory.create(
-        migrations = listOf(JournalMigration(context.dataStore, keyJournal)),
+        migrations = listOf(JournalMigration(context.dataStore, keyJournal, keyEventQueue, keyLastScreen)),
         produceFile = { File(context.noBackupFilesDir, "journal.preferences_pb") },
     ).also { journalStore = it }
 
@@ -37,8 +40,6 @@ class AppPrefs(private val context: Context) {
     private val keyListRevision = longPreferencesKey("list_revision")
     private val keyListJson = stringPreferencesKey("list_entries_json")
     private val keyRulesJson = stringPreferencesKey("personal_rules_json")
-    private val keyEventQueue = stringPreferencesKey("event_queue_json")
-    private val keyLastScreen = stringPreferencesKey("last_screen_json")
     private val keyContactsOnly = booleanPreferencesKey("contacts_only")
     private val keyBlockHidden = booleanPreferencesKey("block_hidden_numbers")
     private val keyNotifyBlocked = booleanPreferencesKey("notify_blocked")
@@ -48,7 +49,7 @@ class AppPrefs(private val context: Context) {
 
     val baseUrl: Flow<String> = context.dataStore.data.map { it[keyBaseUrl] ?: "" }
     val email: Flow<String> = context.dataStore.data.map { it[keyEmail] ?: "" }
-    val lastScreenJson: Flow<String> = context.dataStore.data.map { it[keyLastScreen] ?: "" }
+    val lastScreenJson: Flow<String> get() = journal.data.map { it[keyLastScreen] ?: "" }
     val contactsOnly: Flow<Boolean> = context.dataStore.data.map { it[keyContactsOnly] ?: false }
     val blockHiddenNumbers: Flow<Boolean> = context.dataStore.data.map { it[keyBlockHidden] ?: false }
     val notifyBlocked: Flow<Boolean> = context.dataStore.data.map { it[keyNotifyBlocked] ?: false }
@@ -71,10 +72,9 @@ class AppPrefs(private val context: Context) {
         context.dataStore.data.first()[keyRulesJson] ?: "[]"
 
     suspend fun getEventQueueJson(): String =
-        context.dataStore.data.first()[keyEventQueue] ?: "[]"
+        journal.data.first()[keyEventQueue] ?: "[]"
 
-    suspend fun getLastScreenJson(): String =
-        context.dataStore.data.first()[keyLastScreen] ?: ""
+    suspend fun getLastScreenJson(): String = lastScreenJson.first()
 
     suspend fun getContactsOnly(): Boolean =
         context.dataStore.data.first()[keyContactsOnly] ?: false
@@ -108,11 +108,11 @@ class AppPrefs(private val context: Context) {
     }
 
     suspend fun setEventQueueJson(json: String) {
-        context.dataStore.edit { it[keyEventQueue] = json }
+        journal.edit { it[keyEventQueue] = json }
     }
 
     suspend fun setLastScreenJson(json: String) {
-        context.dataStore.edit { it[keyLastScreen] = json }
+        journal.edit { it[keyLastScreen] = json }
     }
 
     suspend fun setContactsOnly(enabled: Boolean) {
@@ -157,9 +157,7 @@ class AppPrefs(private val context: Context) {
 
     /** Clears auth identity only — keeps bundled/local lists for offline screening. */
     suspend fun clearSessionLocal() {
-        context.dataStore.edit {
-            it.remove(keyEmail)
-            it.remove(keyEventQueue)
-        }
+        context.dataStore.edit { it.remove(keyEmail) }
+        journal.edit { it.remove(keyEventQueue) }
     }
 }
