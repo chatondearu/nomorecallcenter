@@ -7,6 +7,7 @@ import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.matcher.MatchType
 import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.prefs.JournalMigration
+import fr.chatondearu.nmcc.prefs.dataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -131,6 +132,21 @@ class JournalRuleTest {
 
         val rule = app.store.loadSyncRules().single { it.id == id }
         assertEquals("permanent" to null, rule.ttlPreset to rule.expiresAt)
+    }
+
+    @Test
+    fun callerNumbersAreNotWrittenToTheBackedUpPreferences() = runBlocking {
+        val app = NmccApp.instance
+        // Opens the private store first: its migration must not be what moves the values below.
+        app.prefs.getBlockedJournalJson()
+
+        app.prefs.setEventQueueJson("""[{"number":"33600000042"}]""")
+        app.prefs.setLastScreenJson("""{"raw":"33600000042"}""")
+
+        val backedUp = app.dataStore.data.first().asMap().keys.map { it.name }
+        assertEquals(emptyList<String>(), backedUp.filter { it == "event_queue_json" || it == "last_screen_json" })
+        app.prefs.setEventQueueJson("[]")
+        app.prefs.setLastScreenJson("")
     }
 
     @Test

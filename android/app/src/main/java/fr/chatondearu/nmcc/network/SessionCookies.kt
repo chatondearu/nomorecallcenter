@@ -30,7 +30,11 @@ internal class SessionCookies(private val file: File?) {
     fun clear() {
         byHost.clear()
         file?.delete()
+        // Left behind by a process killed mid-write.
+        next?.delete()
     }
+
+    private val next get() = file?.let { File(it.path + ".tmp") }
 
     /** An unreadable file only means signing in again. */
     private fun read(): MutableMap<String, List<Cookie>> = runCatching {
@@ -48,9 +52,9 @@ internal class SessionCookies(private val file: File?) {
         byHost.forEach { (host, list) -> root.put(host, JSONArray(list.map { it.toString() })) }
         // Through a second file, so a killed process leaves the old session or the new one.
         runCatching {
-            val next = File(target.path + ".tmp")
-            next.writeText(root.toString())
-            next.renameTo(target)
+            val written = next!!
+            written.writeText(root.toString())
+            written.renameTo(target)
         }
     }
 }
