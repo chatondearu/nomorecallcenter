@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # The Android jar Robolectric loads at test time for `@Config(sdk = [35])`. It follows the
+  # Robolectric version of android/app/build.gradle.kts and the SDK of the tests: a stale value
+  # does not fail the build, it only brings the runtime download back.
+  ROBOLECTRIC_ANDROID_ALL: 15-robolectric-12650502-i7
+
 jobs:
   gate:
     # Pinned: Playwright 1.55 installs no Chromium on the 26.04 that `ubuntu-latest` now is.
@@ -31,6 +37,34 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+
+      # Robolectric downloads this jar during the tests with too little retrying: put it in the
+      # local Maven repository beforehand, where Robolectric looks first.
+      - &robolectric-cache
+        name: Cache of the Robolectric Android jar
+        id: robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-${{ env.ROBOLECTRIC_ANDROID_ALL }}
+
+      - &robolectric-fetch
+        name: Fetch the Robolectric Android jar
+        if: steps.robolectric.outputs.cache-hit != 'true'
+        run: |
+          artifact=android-all-instrumented
+          path="org/robolectric/$artifact/$ROBOLECTRIC_ANDROID_ALL"
+          file="$artifact-$ROBOLECTRIC_ANDROID_ALL"
+          mkdir -p "$HOME/.m2/repository/$path"
+          cd "$HOME/.m2/repository/$path"
+          for ext in jar pom jar.sha512 pom.sha512; do
+            curl -fsSL --retry 5 --retry-all-errors -o "$file.$ext" \
+              "https://repo1.maven.org/maven2/$path/$file.$ext"
+          done
+          # A corrupt file must not reach the cache.
+          for ext in jar pom; do
+            echo "$(cat "$file.$ext.sha512")  $file.$ext" | sha512sum -c -
+          done
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
@@ -61,6 +95,9 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+
+      - *robolectric-cache
+      - *robolectric-fetch
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
