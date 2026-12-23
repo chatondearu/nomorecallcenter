@@ -18,7 +18,8 @@ The display hash of [[ADR-010-caller-number-storage|ADR-010]] was an unsalted SH
 2. The display hash is `HMAC-SHA-256(NUMBER_HASH_SECRET, SHA-256 hex of the normalized digits)`,
    computed by the server. This replaces ADR-010 § 2. Keying the SHA-256 lets the migration
    rewrite stored hashes without reading clear numbers, including hash-only rows.
-3. The secret has no default. Without it the API refuses events.
+3. The secret has no default. Without it the API refuses events, and the admin proposals and
+   shared-list routes answer `500` when they hold a full-number pattern.
 
 4. No member-facing response carries the hash: ingest and both stats routes omit it. The
    admin feed keeps it. This replaces ADR-010 § 2 for members.
@@ -31,7 +32,8 @@ The display hash of [[ADR-010-caller-number-storage|ADR-010]] was an unsalted SH
 - Members cannot compare guesses: they can post any number but read no hash. They still see
   other members' 8-digit prefixes, about a thousand French numbers each.
 - **Limit**: an admin can post guessed numbers and compare them in the feed, which finds a
-  number without the record of [[ADR-011-admin-reveal-is-recorded|ADR-011]]. Whoever holds the
+  number without the record of [[ADR-011-admin-reveal-is-recorded|ADR-011]]. An admin can also
+  test a guess by proposing it as a pattern and reading `matchingCalls30d`. Whoever holds the
   database reads numbers in clear.
 
 ## Alternatives considered

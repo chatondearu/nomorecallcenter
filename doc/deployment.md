@@ -56,12 +56,14 @@ Stop: `pnpm compose:down` (add `-v` to wipe Postgres). Change `POSTGRES_PASSWORD
 `NUMBER_HASH_SECRET` keys the caller-number hashes (HMAC-SHA-256). Generate it once
 (`openssl rand -hex 32`) and keep it: after a change, older events no longer group with new
 ones. There is no default in Compose: while it is unset, the API refuses events (phones keep
-them queued, 200 at most).
+them queued, 200 at most), and the admin proposals and shared-list pages fail (`500`) as soon as
+they hold a full-number pattern.
 
 ### Upgrading from a version without it
 
 1. Add `NUMBER_HASH_SECRET` to `.env`.
-2. `docker compose up -d --build` (or pull the new image).
+2. `docker compose up -d --build` (or pull the new image). Until step 3 is done, event ingest
+   fails; phones keep the events queued.
 3. Run the migration with the **same** secret; it rewrites the stored hashes and can be run
    again:
 
