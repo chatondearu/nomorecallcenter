@@ -291,14 +291,12 @@ class ApiClient(private val cookieFile: File? = null) {
     fun postEvent(
         baseUrl: String,
         prefix: String?,
-        hash: String?,
         action: String,
         occurredAt: String?,
         number: String? = null,
     ) {
         val payload = JSONObject().put("action", action)
         if (!prefix.isNullOrBlank()) payload.put("prefix", prefix)
-        if (!hash.isNullOrBlank()) payload.put("hash", hash)
         if (!number.isNullOrBlank()) payload.put("number", number)
         if (!occurredAt.isNullOrBlank()) payload.put("occurredAt", occurredAt)
         val req = Request.Builder()

@@ -14,7 +14,7 @@ cd nomorecallcenter
 pnpm install
 
 # AVANT le premier lancement : dans .env, changez POSTGRES_PASSWORD,
-# BETTER_AUTH_SECRET et le mot de passe dans DATABASE_URL
+# BETTER_AUTH_SECRET, NUMBER_HASH_SECRET et le mot de passe dans DATABASE_URL
 cp .env.example .env
 \${EDITOR:-nano} .env
 
@@ -74,7 +74,8 @@ async function copy() {
       </Button>
       <p class="text-body-md text-system-on-surface-variant">
         Avant le premier lancement, copiez <code class="font-mono">.env.example</code> vers <code class="font-mono">.env</code>, changez
-        <code class="font-mono">POSTGRES_PASSWORD</code> et <code class="font-mono">BETTER_AUTH_SECRET</code>, et adaptez
+        <code class="font-mono">POSTGRES_PASSWORD</code>, <code class="font-mono">BETTER_AUTH_SECRET</code> et
+        <code class="font-mono">NUMBER_HASH_SECRET</code>, et adaptez
         <code class="font-mono">DATABASE_URL</code>&nbsp;: les valeurs par défaut sont publiques, et le mot de passe de la base
         ne change plus une fois celle-ci créée. Choisissez aussi l’e-mail et le mot de passe du premier compte dans la commande.
       </p>

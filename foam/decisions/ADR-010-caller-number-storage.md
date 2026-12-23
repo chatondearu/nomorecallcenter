@@ -11,7 +11,7 @@ ADR-001 and ADR-006 store only a prefix or hash for call events, so an instance 
 ## Decision
 
 1. **Call events** persist the clear normalized number (digits, same canonical form as the matcher) plus timestamp, action, and user id.
-2. **Display hash** for every non-reveal response is SHA-256 hex of that normalized digit string. Member stats, member history, and the default admin feed use this hash (and prefix aggregates), not the clear number.
+2. **Display hash** for every non-reveal response is SHA-256 hex of that normalized digit string (keyed since [[ADR-014-incoming-calls-and-keyed-hash|ADR-014]]). Member stats, member history, and the default admin feed use this hash (and prefix aggregates), not the clear number.
 3. **Reveal** is a separate instance-admin action on one event. It returns the stored clear number. Members cannot call it.
 4. **Retention** still deletes aged events, including the clear number. Database backups contain clear numbers; operators must treat dumps as sensitive.
 5. **On device**, the blocked-call journal may show the caller number for every block (personal rule or shared list). That display does not depend on reveal. Contacts stay on device.

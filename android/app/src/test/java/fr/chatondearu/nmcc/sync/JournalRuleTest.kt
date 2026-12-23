@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.matcher.MatchType
 import fr.chatondearu.nmcc.network.SyncRule
+import fr.chatondearu.nmcc.prefs.DropKeyMigration
 import fr.chatondearu.nmcc.prefs.JournalMigration
 import fr.chatondearu.nmcc.prefs.dataStore
 import kotlinx.coroutines.flow.first
@@ -144,9 +145,28 @@ class JournalRuleTest {
         app.prefs.setLastScreenJson("""{"raw":"33600000042"}""")
 
         val backedUp = app.dataStore.data.first().asMap().keys.map { it.name }
-        assertEquals(emptyList<String>(), backedUp.filter { it == "event_queue_json" || it == "last_screen_json" })
+        assertEquals(emptyList<String>(), backedUp.filter { "event_queue_json" in it || it == "last_screen_json" })
         app.prefs.setEventQueueJson("[]")
         app.prefs.setLastScreenJson("")
+    }
+
+    @Test
+    fun aQueueWithNoCallDirectionIsDropped() = runBlocking {
+        val dir = File(NmccApp.instance.cacheDir, "drop").apply { deleteRecursively() }
+        val queue = stringPreferencesKey("queue")
+        val journal = stringPreferencesKey("journal")
+        val old = PreferenceDataStoreFactory.create { File(dir, "old.preferences_pb") }
+        old.edit {
+            it[queue] = "[1]"
+            it[journal] = "[2]"
+        }
+
+        val new = PreferenceDataStoreFactory.create(
+            migrations = listOf(JournalMigration(old, queue, journal), DropKeyMigration(queue)),
+        ) { File(dir, "new.preferences_pb") }
+
+        assertEquals(listOf(null, "[2]"), listOf(queue, journal).map { new.data.first()[it] })
+        assertEquals(emptyMap<Any, Any>(), old.data.first().asMap())
     }
 
     @Test

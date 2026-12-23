@@ -24,6 +24,7 @@ HASH_B="$(printf 'b%.0s' {1..64})"
 export API_PORT POSTGRES_PORT
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-http://localhost:${API_PORT}}"
 export EVENTS_RETENTION_DAYS="${EVENTS_RETENTION_DAYS:-90}"
+export NUMBER_HASH_SECRET="${NUMBER_HASH_SECRET:-acceptance-number-hash-secret}"
 
 psql_scalar() {
   docker compose exec -T postgres psql -U nmcc -d nmcc -v ON_ERROR_STOP=1 -tAc "$1"
@@ -214,7 +215,8 @@ echo "[stats] feed filters OK"
 echo "[stats] ingest clear number; member reads hash only"
 CLEAR_NUMBER="0612345678"
 NORMALIZED="33612345678"
-EXPECT_HASH="$(node -e 'const c=require("crypto"); process.stdout.write(c.createHash("sha256").update(process.argv[1]).digest("hex"))' "$NORMALIZED")"
+SHA_HASH="$(node -e 'const c=require("crypto"); process.stdout.write(c.createHash("sha256").update(process.argv[1]).digest("hex"))' "$NORMALIZED")"
+EXPECT_HASH="$(node -e 'const c=require("crypto"); process.stdout.write(c.createHmac("sha256",process.env.NUMBER_HASH_SECRET).update(process.argv[1]).digest("hex"))' "$SHA_HASH")"
 INGEST_JSON="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" \
   -H 'content-type: application/json' \
   -X POST "${BASE_URL}/api/events" \
@@ -244,6 +246,15 @@ if (!hit || hit.hash !== process.argv[5] || hit.number || hit.callerNumber) {
 void clear; void normalized;
 console.log("[stats] member GET has hash only");
 ' "$ME_AFTER" "$EVENT_ID" "$CLEAR_NUMBER" "$NORMALIZED" "$EXPECT_HASH"
+
+echo "[stats] a hash stored before #108 is keyed by migrate, and groups with new ones"
+psql_scalar "update call_events set number_hash = '${SHA_HASH}', number_hash_keyed = false where id = '${EVENT_ID}'" >/dev/null
+DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db drizzle:migrate
+if [[ "$(psql_scalar "select number_hash from call_events where id = '${EVENT_ID}' and number_hash_keyed")" != "$EXPECT_HASH" ]]; then
+  echo "[stats] expected the stored hash to be keyed"
+  exit 1
+fi
+echo "[stats] stored hash keyed"
 
 echo "[stats] member cannot reveal"
 HTTP_REVEAL="$(curl -sS -o /tmp/nmcc-stats-reveal-member.json -w '%{http_code}' \

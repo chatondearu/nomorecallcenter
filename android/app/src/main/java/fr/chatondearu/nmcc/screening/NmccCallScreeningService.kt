@@ -18,6 +18,12 @@ import java.time.Instant
  */
 class NmccCallScreeningService : CallScreeningService() {
     override fun onScreenCall(callDetails: Call.Details) {
+        // Android also sends outgoing calls here. They are not screened calls: nothing is
+        // matched, stored or reported for a dialled number.
+        if (callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) {
+            respondToCall(callDetails, CallResponse.Builder().build())
+            return
+        }
         val app = NmccApp.instance
         val raw = callDetails.handle?.schemeSpecificPart
         val decision = runBlocking {
@@ -44,26 +50,23 @@ class NmccCallScreeningService : CallScreeningService() {
                     .put("at", at)
                     .toString(),
             )
-            // Android also sends outgoing calls here: they are not "screened calls".
-            if (callDetails.callDirection != Call.Details.DIRECTION_OUTGOING) {
-                val contactsOnly =
-                    app.prefs.getContactsOnly() && hasContactsPermission(this@NmccCallScreeningService)
-                val entry = JournalEntry(
-                    number = decision.normalizedNumber ?: HIDDEN_NUMBER,
-                    pattern = decision.matchedPattern.orEmpty(),
-                    at = at,
-                    blocked = block,
-                    source = matchSource(decision, app.store.loadAllListEntries(), contactsOnly),
+            val contactsOnly =
+                app.prefs.getContactsOnly() && hasContactsPermission(this@NmccCallScreeningService)
+            val entry = JournalEntry(
+                number = decision.normalizedNumber ?: HIDDEN_NUMBER,
+                pattern = decision.matchedPattern.orEmpty(),
+                at = at,
+                blocked = block,
+                source = matchSource(decision, app.store.loadAllListEntries(), contactsOnly),
+            )
+            app.prefs.appendJournal(entry)
+            if (block && app.prefs.getNotifyBlocked()) {
+                postBlockedCallNotification(
+                    this@NmccCallScreeningService,
+                    entry.number,
+                    decision.matchedPattern,
+                    entry.key,
                 )
-                app.prefs.appendJournal(entry)
-                if (block && app.prefs.getNotifyBlocked()) {
-                    postBlockedCallNotification(
-                        this@NmccCallScreeningService,
-                        entry.number,
-                        decision.matchedPattern,
-                        entry.key,
-                    )
-                }
             }
         }
         app.events.enqueueAfterScreen(decision)

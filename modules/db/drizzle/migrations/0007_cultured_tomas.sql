@@ -1,0 +1,1 @@
+ALTER TABLE "call_events" ADD COLUMN "number_hash_keyed" boolean DEFAULT false NOT NULL;

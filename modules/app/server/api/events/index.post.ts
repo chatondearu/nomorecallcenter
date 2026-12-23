@@ -3,6 +3,7 @@ import {
   db,
   hashCallerNumber,
   isEventAction,
+  keyNumberHash,
   normalizeCallerNumber,
   normalizeEventHash,
   normalizeEventPrefix,
@@ -36,7 +37,7 @@ function serializeEvent(row: typeof callEvents.$inferSelect) {
 
 /**
  * Ingest a call screening event.
- * When `number` is set, store the clear normalized digits and a SHA-256 display hash.
+ * When `number` is set, store the clear normalized digits and a keyed display hash.
  * The response never includes the clear number (ADR-010).
  */
 export default defineEventHandler(async (event) => {
@@ -79,15 +80,18 @@ export default defineEventHandler(async (event) => {
   }
 
   const hashRaw = body.hash ?? body.numberHash
-  const numberHash = callerNumber != null
-    ? hashCallerNumber(callerNumber)
-    : (hashRaw != null && hashRaw !== '' ? normalizeEventHash(hashRaw) : null)
-  if (callerNumber == null && hashRaw != null && hashRaw !== '' && numberHash == null) {
+  const clientHash = callerNumber == null && hashRaw != null && hashRaw !== ''
+    ? normalizeEventHash(hashRaw)
+    : null
+  if (callerNumber == null && hashRaw != null && hashRaw !== '' && clientHash == null) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Invalid hash (expected SHA-256 hex)',
     })
   }
+  const numberHash = callerNumber != null
+    ? hashCallerNumber(callerNumber)
+    : clientHash && keyNumberHash(clientHash)
 
   if (prefix == null && numberHash == null) {
     throw createError({
@@ -111,6 +115,7 @@ export default defineEventHandler(async (event) => {
     userId: session.user.id,
     prefix,
     numberHash,
+    numberHashKeyed: true,
     callerNumber,
     action: body.action,
     occurredAt,
