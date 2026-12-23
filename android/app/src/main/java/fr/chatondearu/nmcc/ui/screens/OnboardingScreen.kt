@@ -100,7 +100,7 @@ fun OnboardingContent(
                     Text("Activer le filtrage d’appels", style = MaterialTheme.typography.headlineMedium)
                     Muted("Android va vous demander de choisir nomorecallcenter comme application de filtrage d’appels. Sans ce choix, aucun appel ne peut être bloqué.")
                     Fact("L’application reçoit le numéro des appels entrants, jamais leur contenu.")
-                    Fact("Rien ne quitte ce téléphone tant que vous ne connectez pas d’instance.")
+                    Fact("Tant que vous ne connectez pas d’instance, vos appels restent sur ce téléphone.")
                 }
                 else -> {
                     Icon(

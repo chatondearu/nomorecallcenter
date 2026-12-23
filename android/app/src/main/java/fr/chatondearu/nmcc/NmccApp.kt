@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.io.File
 
 class NmccApp : Application() {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -30,11 +31,13 @@ class NmccApp : Application() {
         super.onCreate()
         instance = this
         prefs = AppPrefs(this)
-        api = ApiClient()
+        api = ApiClient(File(noBackupFilesDir, "session_cookies.json"))
         store = LocalRuleStore(prefs)
         sync = SyncCoordinator(api, prefs, store)
         events = EventReporter(api, prefs, appScope)
         appScope.launch {
+            // Any read moves caller numbers out of the backed-up preferences, without waiting for a call.
+            prefs.getEventQueueJson()
             OfflineBootstrap.ensureBundledList(this@NmccApp, prefs)
         }
     }

@@ -12,6 +12,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -72,44 +73,35 @@ sealed class SignInFailure(cause: Throwable? = null) : Exception(cause) {
 
 /**
  * Better Auth cookie session + REST helpers (doc/api.md).
+ * With a [cookieFile] the session survives a process restart: keep it out of backups.
  */
-class ApiClient(
-    private val cookieStore: MutableMap<String, MutableList<Cookie>> = mutableMapOf(),
-) {
+class ApiClient(private val cookieFile: File? = null) {
+    private val cookies = SessionCookies(cookieFile)
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
     private val client = OkHttpClient.Builder()
         .cookieJar(object : CookieJar {
-            override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-                val host = url.host
-                val bucket = cookieStore.getOrPut(host) { mutableListOf() }
-                cookies.forEach { incoming ->
-                    bucket.removeAll { it.name == incoming.name }
-                    bucket.add(incoming)
-                }
-            }
+            override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) =
+                this@ApiClient.cookies.save(url.host, cookies)
 
-            override fun loadForRequest(url: HttpUrl): List<Cookie> {
-                return cookieStore[url.host].orEmpty().filter { it.matches(url) }
-            }
+            override fun loadForRequest(url: HttpUrl): List<Cookie> =
+                cookies.of(url.host).filter { it.matches(url) }
         })
         // A refused cookie is an expired session: drop it, so no screen says "connected".
         .addInterceptor { chain ->
             chain.proceed(chain.request()).also {
-                if (it.code == 401) cookieStore.remove(it.request.url.host)
+                if (it.code == 401) cookies.drop(it.request.url.host)
             }
         }
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    fun clearCookies() {
-        cookieStore.clear()
-    }
+    fun clearCookies() = cookies.clear()
 
     fun hasSessionCookie(baseUrl: String): Boolean {
         val host = baseUrl.toHttpUrlOrNull()?.host ?: return false
-        return cookieStore[host].orEmpty().isNotEmpty()
+        return cookies.of(host).isNotEmpty()
     }
 
     /** Throws [SignInFailure]. The address is probed first, so a wrong one never gets the password. */
