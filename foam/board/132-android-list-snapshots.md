@@ -15,8 +15,8 @@ The phone keeps the bundled and server lists as two snapshots, so neither erases
 
 ## Acceptance
 
-- [ ] A test reproduces the two collision cases and fails before the fix
-- [ ] The server snapshot has its own revision; the first sync uses `since=0`
-- [ ] App start and bundle upgrades never remove server entries
-- [ ] An upgraded phone keeps blocking offline and fully resyncs at its next sync
-- [ ] Changing the instance URL drops the previous snapshot
+- [x] A test reproduces the two collision cases and fails before the fix
+- [x] The server snapshot has its own revision; the first sync uses `since=0`
+- [x] App start and bundle upgrades never remove server entries
+- [x] An upgraded phone keeps blocking offline and fully resyncs at its next sync
+- [x] Changing the instance URL drops the previous snapshot

@@ -1,6 +1,6 @@
 # PLAN-132 — Android: separate bundle and server snapshots
 
-- **Status**: draft
+- **Status**: in review
 - **PRD**: [[../prd/PRD-132-block-lists|PRD-132]]
 - **GitHub**: [#132](https://github.com/chatondearu/nomorecallcenter/issues/132)
 - **Date**: 2026-12-23
@@ -34,11 +34,11 @@ lists comes with #133, which adds the information it needs; until then nothing i
 
 ## Tasks
 
-- [ ] Failing test first: bundled phone against a server at revision 2 loses the server entries after a restart; against a server above 3, an old entry (revision ≤ 3) never arrives
-- [ ] Two stored snapshots: the bundle (replaced only by a newer asset) and the server (own revision, `since=0` when none)
-- [ ] Screening, SMS filter, number test and rules screen see the union; the per-entry device toggle works on either snapshot
-- [ ] Upgrade: entries of the old single snapshot that are not bundle ids (`npv-*`, `sva-*`) become the server snapshot at revision 0, so they block offline until the full resync replaces them
-- [ ] A change of instance URL drops the server snapshot and its revision
+- [x] Failing test first: bundled phone against a server at revision 2 loses the server entries after a restart; against a server above 3, an old entry (revision ≤ 3) never arrives
+- [x] Two stored snapshots: the bundle (replaced only by a newer asset) and the server (own revision, `since=0` when none)
+- [x] Screening, SMS filter, number test and rules screen see the union; the per-entry device toggle works on either snapshot
+- [x] Upgrade: entries of the old single snapshot that are not bundle ids (`npv-*`, `sva-*`) become the server snapshot at revision 0, so they block offline until the full resync replaces them
+- [x] A change of instance URL drops the server snapshot and its revision
 
 ## Risks & mitigations
 

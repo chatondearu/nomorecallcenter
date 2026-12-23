@@ -59,12 +59,12 @@ fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars:
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val rulesJson by app.prefs.rulesJson.collectAsState(initial = null)
-    val listJson by app.prefs.listJson.collectAsState(initial = null)
+    val listJsons by app.prefs.listJsons.collectAsState(initial = null)
     val rules by produceState<List<RuleRowModel>?>(null, rulesJson) {
         if (rulesJson != null) value = ruleRows(app.store.loadSyncRules())
     }
-    val entries by produceState<List<ListRowModel>?>(null, listJson) {
-        if (listJson != null) value = listRows(app.store.loadAllListEntries())
+    val entries by produceState<List<ListRowModel>?>(null, listJsons) {
+        if (listJsons != null) value = listRows(app.store.loadAllListEntries())
     }
 
     // A failed call leaves the row as it was: the store is only written on success.
