@@ -52,13 +52,17 @@ test('setup then release signs the APK, readable with the backup key too', { ski
   const newKey = (name) => {
     const file = join(root, name)
     assert.equal(spawnSync('age-keygen', ['-o', file]).status, 0)
-    return { file, recipient: spawnSync('age-keygen', ['-y', file], { encoding: 'utf8' }).stdout.trim() }
+    const shown = spawnSync('age-keygen', ['-y', file], { encoding: 'utf8' })
+    const recipient = shown.stdout.trim()
+    // Throwaway key, and `-y` only ever prints the public half.
+    assert.match(recipient, /^age1[0-9a-z]+$/, `age-keygen -y: status ${shown.status}, stdout ${JSON.stringify(shown.stdout)}, stderr ${JSON.stringify(shown.stderr)}`)
+    return { file, recipient }
   }
   const workstation = newKey('workstation.txt')
   const backup = newKey('backup.txt')
 
   const setup = signing(root, ['setup', backup.recipient], { SOPS_AGE_KEY_FILE: workstation.file })
-  assert.equal(setup.status, 0, setup.stderr)
+  assert.equal(setup.status, 0, `${setup.stderr}key passed: ${JSON.stringify(backup.recipient)} (${backup.recipient.length})`)
   const secrets = readFileSync(join(root, 'secrets/android-signing.sops.yaml'), 'utf8')
   assert.match(secrets, /keystore_base64: ENC\[/)
   assert.match(secrets, /store_password: ENC\[/)
