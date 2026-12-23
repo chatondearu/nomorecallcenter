@@ -112,7 +112,7 @@ Admin only (`403` for members). The proposals keep their `approved` status.
 
 ## Call events + stats
 
-Privacy (ADR-010): ingest may store the **clear normalized number** (`number`). Member stats, aggregates, and the default admin feed return `hash` (ADR-014: HMAC-SHA-256 with `NUMBER_HASH_SECRET`) and never the clear value. It is not anonymity: an account that posts guessed numbers can compare the hashes. The Android app reports incoming calls and blocked SMS, not outgoing calls. An instance admin reveals one event with `POST /api/admin/events/:id/reveal`; every reveal is recorded (ADR-011). Prefix stays 2–8 digits. Retention via `EVENTS_RETENTION_DAYS` (default `90`) deletes the row, clear number included. Old rows without a stored number reveal as `""`.
+Privacy (ADR-010): ingest may store the **clear normalized number** (`number`). Only the admin feed returns `hash` (ADR-014: HMAC-SHA-256 with `NUMBER_HASH_SECRET`); ingest and stats responses carry no hash. No route except the reveal returns the clear number. The prefix is not anonymity, and an admin can post guessed numbers and compare them in the feed. The Android app reports incoming calls and blocked SMS, not outgoing calls. An instance admin reveals one event with `POST /api/admin/events/:id/reveal`; every reveal is recorded (ADR-011). Prefix stays 2–8 digits. Retention via `EVENTS_RETENTION_DAYS` (default `90`) deletes the row, clear number included. Old rows without a stored number reveal as `""`.
 
 ### Ingest
 
@@ -132,12 +132,12 @@ Body:
 
 - At least one of `prefix`, `hash` (alias `numberHash`), or `number` is required.
 - `number`: clear caller (2–15 digits). Stored normalized (FR national `0…` → `33…`). The display hash is `HMAC-SHA-256(NUMBER_HASH_SECRET, SHA-256 hex of those digits)` and replaces a client-supplied hash.
-- `hash`: SHA-256 hex, used only without `number`; it is keyed the same way before storage, so the response never echoes it.
+- `hash`: SHA-256 hex, used only without `number`; it is keyed the same way before storage.
 - `action`: `screened` | `blocked` | `allowed`.
 - `occurredAt` optional (defaults to server now).
 - Fields `phone` and `fullNumber` → `400`. A prefix longer than 8 digits → `400`.
 
-Response: `{ event: { id, prefix, hash, action, occurredAt, userId } }` — no clear number.
+Response: `{ event: { id, prefix, action, occurredAt, userId } }` — no clear number, no hash.
 
 ### Admin reveal
 
@@ -165,7 +165,7 @@ Every reveal is recorded (ADR-011). The read and the record run in one transacti
     "30d": { "screened": 0, "blocked": 1, "allowed": 0 }
   },
   "topPrefixes": [{ "prefix": "0892", "count": 1 }],
-  "recent": [{ "id": "...", "prefix": "0892", "hash": null, "action": "blocked", "occurredAt": "..." }]
+  "recent": [{ "id": "...", "prefix": "0892", "action": "blocked", "occurredAt": "..." }]
 }
 ```
 

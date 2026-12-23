@@ -20,16 +20,19 @@ The display hash of [[ADR-010-caller-number-storage|ADR-010]] was an unsalted SH
    rewrite stored hashes without reading clear numbers, including hash-only rows.
 3. The secret has no default. Without it the API refuses events.
 
+4. No member-facing response carries the hash: ingest and both stats routes omit it. The
+   admin feed keeps it. This replaces ADR-010 § 2 for members.
+
 ## Consequences
 
 - Events stored before this change carry no direction: dialled numbers among them cannot be
   identified. Retention deletes them. The updated app drops its unsent queue.
 - Changing the secret splits the grouping by number between old and new events.
-- **Limit**: members and admins see hashes and can post events with any number, so they can
-  still compare guesses against a hash. The key stops offline guessing only. Closing this
-  means not returning hashes to them, which is not decided.
-- Admins still see numbers through the recorded reveal
-  ([[ADR-011-admin-reveal-is-recorded|ADR-011]]); whoever holds the database reads them in clear.
+- Members cannot compare guesses: they can post any number but read no hash. They still see
+  other members' 8-digit prefixes, about a thousand French numbers each.
+- **Limit**: an admin can post guessed numbers and compare them in the feed, which finds a
+  number without the record of [[ADR-011-admin-reveal-is-recorded|ADR-011]]. Whoever holds the
+  database reads numbers in clear.
 
 ## Alternatives considered
 

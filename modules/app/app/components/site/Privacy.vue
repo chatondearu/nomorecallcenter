@@ -63,8 +63,9 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
           Le compte, l’heure, les huit premiers chiffres du numéro et une empreinte.
-          Il peut voir les numéros&nbsp;: l’interface les révèle un à la fois et consigne chaque révélation. La personne qui
-          gère le serveur a accès à la base, où ils sont en clair.
+          Il peut voir les numéros&nbsp;: l’interface les révèle un à la fois et consigne chaque révélation. En envoyant des
+          numéros d’essai et en comparant les empreintes, il pourrait aussi en retrouver sans trace. La personne qui gère
+          le serveur a accès à la base, où ils sont en clair.
         </p>
       </li>
       <li class="grid gap-sm border-t border-system-outline-variant pt-lg">
@@ -73,12 +74,11 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
         </h3>
         <p :class="sample">
           <span>+33 1 99 00 0<span class="text-system-outline" aria-hidden="true">• ••</span></span>
-          <small :class="tag" class="font-mono">9f2c41d0…</small>
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
-          Des totaux, les débuts de numéro les plus fréquents et, pour les appels récents, leur début et leur empreinte.
-          Jamais le compte concerné. L’empreinte est calculée avec un secret de l’instance, mais ce n’est pas un
-          anonymat&nbsp;: un membre qui envoie lui-même des numéros d’essai peut comparer les empreintes et retrouver un numéro.
+          Des totaux, les débuts de numéro les plus fréquents et, pour les appels récents, leur début.
+          Jamais le compte concerné ni l’empreinte. Ce n’est pas un anonymat&nbsp;: les huit premiers chiffres
+          désignent une tranche d’environ mille numéros français.
         </p>
       </li>
     </ul>
