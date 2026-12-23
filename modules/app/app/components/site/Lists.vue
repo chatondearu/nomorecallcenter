@@ -84,7 +84,7 @@ const node = 'min-h-16 flex flex-wrap items-center gap-x-md gap-y-sm rounded-2xl
         </p>
         <!-- The presets of the app, shown as chips. Not controls. -->
         <ul class="mt-auto flex flex-wrap gap-sm pt-lg" aria-label="Durées proposées">
-          <li v-for="duration in durations" :key="duration" class="min-h-8 inline-flex items-center border rounded-full px-3 text-label-lg">
+          <li v-for="duration in durations" :key="duration" class="min-h-8 inline-flex items-center border rounded-full px-3 text-label-lg [border-color:color-mix(in_srgb,currentColor_45%,transparent)]">
             {{ duration }}
           </li>
         </ul>

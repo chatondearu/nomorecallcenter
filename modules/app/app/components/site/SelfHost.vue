@@ -4,10 +4,10 @@ import { deploymentDocUrl, repoUrl } from '../../utils/links'
 const steps = [
   { title: 'Lancez les services', body: 'Postgres et l’API démarrent avec Docker Compose.' },
   { title: 'Créez le premier compte', body: 'Sur une instance vide, il devient administrateur. Ensuite, on n’entre que sur invitation.' },
-  { title: 'Invitez et modérez', body: 'Créez les invitations, approuvez ou rejetez les propositions, suivez l’activité.' },
+  { title: 'Invitez et modérez', body: 'Dans l’interface d’administration, créez les invitations, approuvez ou rejetez les propositions, suivez l’activité.' },
 ]
 
-// The "Compose details" block of doc/deployment.md, after a clone.
+// The "Full self-host smoke" of doc/deployment.md, after a clone.
 const quickstart = `# Le code, puis les outils de migration
 git clone ${repoUrl}
 cd nomorecallcenter
@@ -20,7 +20,15 @@ curl -fsS http://127.0.0.1:3000/api/health
 # Le schéma, puis la liste ARCEP
 export DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc
 pnpm db:migrate
-pnpm lists:seed`
+pnpm lists:seed
+
+# Le premier compte devient administrateur
+curl -fsS -X POST http://127.0.0.1:3000/api/auth/sign-up/email \\
+  -H 'content-type: application/json' \\
+  -d '{"name":"Admin","email":"admin@example.com","password":"change-me-now"}'
+
+# L’interface d’administration, sur http://127.0.0.1:3001
+pnpm dev:admin`
 
 const status = ref('')
 async function copy() {
@@ -58,6 +66,10 @@ async function copy() {
       <Button variant="tonal" class="site-btn-lg" :href="deploymentDocUrl">
         Lire le guide d’installation
       </Button>
+      <p class="text-body-md text-system-on-surface-variant">
+        Avant tout usage réel, changez <code class="font-mono">POSTGRES_PASSWORD</code> et <code class="font-mono">BETTER_AUTH_SECRET</code>
+        (voir <code class="font-mono">.env.example</code>) ainsi que le mot de passe du premier compte&nbsp;: les valeurs par défaut sont publiques.
+      </p>
       <p class="text-body-md text-system-on-surface-variant">
         À savoir&nbsp;: les sauvegardes de la base contiennent des numéros en clair. Traitez-les comme des données sensibles.
       </p>
