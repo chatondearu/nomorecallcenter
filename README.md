@@ -64,18 +64,11 @@ curl -fsS http://127.0.0.1:3000/api/health
 DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm db:migrate
 DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm lists:seed
 
-# First sign-up on an empty instance becomes admin
-curl -fsS -c /tmp/nmcc-admin.txt -X POST http://127.0.0.1:3000/api/auth/sign-up/email \
-  -H 'content-type: application/json' \
-  -d '{"name":"Admin","email":"admin@example.com","password":"change-me-now"}'
-
-# Invite a member (copy inviteToken into the second sign-up)
-curl -fsS -b /tmp/nmcc-admin.txt -X POST http://127.0.0.1:3000/api/invites \
-  -H 'content-type: application/json' \
-  -d '{}'
-
-pnpm dev:admin   # http://127.0.0.1:3001 — moderation UI
+pnpm dev:admin   # http://localhost:3001 — admin UI
 ```
+
+Open the admin and create the administrator account (the first account of an empty
+instance), then invite members from “Membres et invitations”.
 
 Then on Android (see [`android/README.md`](android/README.md)):
 
@@ -109,7 +102,7 @@ Default credentials match [`.env.example`](.env.example). Change Postgres passwo
 
 | Area | Pointer |
 | ---- | ------- |
-| Auth bootstrap / invites | First sign-up = admin; then invite-only (`POST /api/invites`) |
+| Auth bootstrap / invites | First account (admin `/setup` page) = admin; then invite-only (`POST /api/invites`) |
 | Shared lists | `pnpm lists:seed` (ARCEP LO 2.0); `GET /api/lists/sync` |
 | Personal rules / proposals | `POST /api/rules`, `POST /api/proposals`, admin approve/reject |
 | OCI + admin process | [`doc/deployment.md`](doc/deployment.md) |

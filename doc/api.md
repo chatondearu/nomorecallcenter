@@ -6,6 +6,10 @@ Base URL defaults to `http://localhost:3000`. Session cookies come from Better A
 
 `GET /api/health` — public. Returns `{ ok: true, ... }` when the API is up.
 
+## Setup
+
+`GET /api/setup` — public, `Cache-Control: no-store`. Returns `{ "needsSetup": true }` while the instance has no account, `false` afterwards. The admin uses it to choose between `/setup` and `/login`.
+
 ## Auth (Better Auth)
 
 - `POST /api/auth/sign-up/email` — first user becomes admin; later signups need `inviteToken`.

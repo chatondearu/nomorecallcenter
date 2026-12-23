@@ -104,7 +104,8 @@ pnpm dev:admin
 # http://localhost:3001 — proxies /api/** to API_PROXY_TARGET (default http://127.0.0.1:3000)
 ```
 
-Log in with the bootstrap admin from acceptance or manual sign-up. Nuxt may bind
+On an empty database the admin opens `/setup`: create the administrator account there.
+Otherwise log in with that account (or the one from acceptance). Nuxt may bind
 `localhost` on IPv6 only; use `http://localhost:3001`, not only `127.0.0.1`, if one
 fails.
 
@@ -192,7 +193,9 @@ nix develop -c pnpm ui:parity:captures    # sheets in design/shots/parity/, pair
 ```
 
 The first two need no database or emulator. Captures of signed-in routes need the API and
-`pnpm design:auth` (see Design loop). CI: `.github/workflows/ui-parity.yml`.
+`pnpm design:auth` (see Design loop). `/setup` is captured only on an instance without
+account (the other routes are then skipped): run `node scripts/ui-parity-captures.mjs`
+before the first sign-up. CI: `.github/workflows/ui-parity.yml`.
 
 ## Stop and reset
 

@@ -1,6 +1,6 @@
 # PLAN-86 — First-run admin setup
 
-- **Status**: draft
+- **Status**: in review
 - **PRD**: [[../prd/PRD-85-first-run-admin-setup|PRD-85]]
 - **GitHub**: [#86](https://github.com/chatondearu/nomorecallcenter/issues/86)
 - **Date**: 2026-12-22
@@ -52,13 +52,13 @@ Reference: `design/prototypes/admin/07-setup.html` (from #85), `admin/01-login.h
 
 ## Tasks
 
-- [ ] `GET /api/setup` and its acceptance assertions
-- [ ] `AccountFields.vue` in the shared layer; `/rejoindre` switched; test on the bound-e-mail and error wiring
-- [ ] `signUp` in `useAdminSession`; `pages/setup.vue` with every state
-- [ ] Middleware routing between setup and sign-in
-- [ ] French refusal messages
-- [ ] Documentation: three guides, API reference, configuration
-- [ ] `design/routes.json`, `design/parity.json`; `pnpm ui:parity` green
+- [x] `GET /api/setup` and its acceptance assertions
+- [x] `AccountFields.vue` in the shared layer; `/rejoindre` switched; test on the bound-e-mail and error wiring
+- [x] `signUp` in `useAdminSession`; `pages/setup.vue` with every state
+- [x] Middleware routing between setup and sign-in
+- [x] French refusal messages
+- [x] Documentation: three guides, API reference, configuration
+- [ ] `design/routes.json`, `design/parity.json` (done); `pnpm ui:parity` green (not run)
 
 ## Risks & mitigations
 
@@ -72,8 +72,8 @@ Reference: `design/prototypes/admin/07-setup.html` (from #85), `admin/01-login.h
 
 ## Test plan
 
-- [ ] `pnpm auth:acceptance`: read true → sign-up → read false; a second sign-up without invitation is still refused
-- [ ] Vitest (`@nmcc/shared`): `AccountFields` read-only bound e-mail, error tied to its field, password toggle
+- [x] `pnpm auth:acceptance`: read true → sign-up → read false; a second sign-up without invitation is still refused
+- [x] Vitest (`@nmcc/shared`): `AccountFields` read-only bound e-mail, error tied to its field, password toggle
 - [ ] Manual on an empty database: `/login` leads to `/setup`; create the account; the console opens; `/setup` now leads to `/login`
 - [ ] With `BOOTSTRAP_ADMIN_EMAIL` set: another address gets the reserved message and no account
 - [ ] Captures of `/setup` states at 1440 and 375, light and dark

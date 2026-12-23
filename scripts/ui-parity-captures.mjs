@@ -4,7 +4,7 @@
  * into design/shots/parity/ (git-ignored). No pixel comparison: it fails only on what a
  * capture proves (no capture, script error, horizontal overflow, control under 44 px below md).
  *
- * Pair: { surface: "admin", route, prototype, selector? | state?, anonymous? }
+ * Pair: { surface: "admin", route, prototype, selector? | state?, anonymous?, emptyInstance? }
  *       { surface: "android", screen, prototype, selector? | state? }
  * `state` is a value of the page's state switch; `selector` picks one of side-by-side states.
  * Android product shots are read from design/shots/parity/android/<screen>-<theme>.png.
@@ -35,6 +35,18 @@ const admin = !pairs.some(pair => pair.surface === 'admin')
   : external ? { base: external, stop() {} } : await startAdmin()
 const browser = await launchBrowser()
 const problems = []
+
+// `emptyInstance` pairs exist only before the first account, the others only after it: run once
+// on each. When the instance cannot be read, every pair is tried.
+const needsSetup = admin
+  ? await fetch(`${admin.base}/api/setup`).then(res => res.json()).then(body => body.needsSetup, () => undefined)
+  : undefined
+const selected = typeof needsSetup === 'boolean'
+  ? pairs.filter(pair => Boolean(pair.emptyInstance) === needsSetup)
+  : pairs
+const skipped = pairs.filter(pair => !selected.includes(pair)).map(pair => pair.route ?? pair.screen)
+if (skipped.length)
+  console.log(`[ui-parity] skipped, instance ${needsSetup ? 'without' : 'with'} account: ${skipped.join(' ')}`)
 
 async function prototypeShot(page, pair) {
   const url = pathToFileURL(path.join(root, 'design', 'prototypes', pair.prototype)).href
@@ -74,7 +86,7 @@ async function sheet(page, file, title, product, prototype) {
 }
 
 try {
-  for (const pair of pairs) {
+  for (const pair of selected) {
     const name = pair.surface === 'android' ? pair.screen : pair.route.replace(/^\//, '').replace(/\//g, '_') || 'home'
     for (const theme of ['light', 'dark']) {
       for (const viewport of VIEWPORTS[pair.surface]) {

@@ -1,6 +1,14 @@
 [
   {
     "surface": "admin",
+    "route": "/setup",
+    "anonymous": true,
+    "emptyInstance": true,
+    "prototype": "admin/07-setup.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "admin",
     "route": "/login",
     "anonymous": true,
     "prototype": "admin/01-login.html",

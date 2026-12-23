@@ -9,7 +9,8 @@
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt prepare && vue-tsc --noEmit"
+    "typecheck": "nuxt prepare && vue-tsc --noEmit",
+    "test": "vitest run app"
   },
   "dependencies": {
     "@nmcc/shared": "workspace:*",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "typescript": "catalog:",
+    "vitest": "3.2.1",
     "vue-tsc": "catalog:"
   }
 }

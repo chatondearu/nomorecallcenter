@@ -68,19 +68,23 @@ jobs:
       - name: API and database
         run: pnpm smoke
 
-      - name: Bootstrap admin (the first account of an empty instance)
-        run: >-
-          curl -fsS -H 'content-type: application/json'
-          -X POST http://127.0.0.1:3000/api/auth/sign-up/email
-          -d '{"name":"Admin","email":"admin@example.com","password":"AdminPass123!"}'
-
-      - name: Admin dev server and session
+      - name: Admin dev server
         run: |
           pnpm --filter @nmcc/admin exec nuxt dev --host 127.0.0.1 --port 3001 > admin.log 2>&1 &
           for i in $(seq 1 90); do
             curl -fsS "$DEV_URL_ADMIN/login" > /dev/null && break
             sleep 2
           done
+
+      # The setup page exists only before the first account.
+      - name: Layer 3, captures of the empty instance
+        run: node scripts/ui-parity-captures.mjs
+
+      - name: Bootstrap admin (the first account of an empty instance) and session
+        run: |
+          curl -fsS -H 'content-type: application/json' \
+            -X POST http://127.0.0.1:3000/api/auth/sign-up/email \
+            -d '{"name":"Admin","email":"admin@example.com","password":"AdminPass123!"}'
           pnpm design:auth || { cat admin.log; exit 1; }
 
       - name: Layer 3, captures

@@ -24,20 +24,13 @@ curl -fsS http://127.0.0.1:3000/api/health
 DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm db:migrate
 DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm lists:seed
 
-# 4. Bootstrap admin (first sign-up on empty instance)
-curl -fsS -c /tmp/nmcc-admin.txt -X POST http://127.0.0.1:3000/api/auth/sign-up/email \
-  -H 'content-type: application/json' \
-  -d '{"name":"Admin","email":"admin@example.com","password":"change-me-now"}'
-
-# 5. Invite a member
-curl -fsS -b /tmp/nmcc-admin.txt -X POST http://127.0.0.1:3000/api/invites \
-  -H 'content-type: application/json' \
-  -d '{}'
-# → use inviteToken on the second user’s sign-up
-
-# 6. Admin UI (moderation / stats) — separate process
+# 4. Admin UI (moderation / stats) — separate process
 pnpm dev:admin
-# http://127.0.0.1:3001 — login as bootstrap admin
+
+# 5. Open http://localhost:3001 and create the administrator account
+#    (the page shown while the instance has no account)
+
+# 6. Invite a member: admin → “Membres et invitations”, send the link
 
 # 7. Android: install APK, set Instance URL → API base, sign in, grant Call Screening
 # Emulator → host API: http://10.0.2.2:3000
@@ -130,8 +123,12 @@ Local (API already up on port 3000):
 
 ```bash
 pnpm dev:admin
-# http://127.0.0.1:3001 — login as bootstrap admin → Modération → Approuver
+# http://localhost:3001 — first visit creates the administrator account; then Modération → Approuver
 ```
+
+While the instance has no account, the admin leads to `/setup`. If it is reachable by
+others before that, set `BOOTSTRAP_ADMIN_EMAIL` on the API to reserve the first account
+([configuration.md](configuration.md)).
 
 Acceptance (alternate ports; wipes compose volumes): `pnpm admin:acceptance`.
 
