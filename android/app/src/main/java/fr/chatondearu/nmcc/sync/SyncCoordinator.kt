@@ -16,7 +16,7 @@ class SyncCoordinator(
     suspend fun syncAll(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val base = prefs.getBaseUrl()
-            require(base.isNotBlank()) { "URL de l’instance absente" }
+            require(base.isNotBlank()) { "Adresse de l’instance absente" }
 
             val since = prefs.getListRevision()
             val (revision, entries) = api.syncLists(base, since)

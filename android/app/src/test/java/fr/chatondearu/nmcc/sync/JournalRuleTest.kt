@@ -46,6 +46,7 @@ class JournalRuleTest {
                         }
                         received += request to String(CharArray(length) { input.read().toChar() })
                         val body = when {
+                            request.startsWith("GET /api/health ") -> """{"ok":true,"service":"nmcc-api"}"""
                             request.startsWith("POST /api/rules ") -> {
                                 // The first creation is "new", a second one "new2".
                                 created++

@@ -56,6 +56,8 @@ data class SettingsState(
     val blockHidden: Boolean = false,
     val sms: Boolean = false,
     val notifyBlocked: Boolean = false,
+    /** From the session, not from the stored e-mail. */
+    val signedIn: Boolean = false,
     val email: String = "",
     val baseUrl: String = "",
     val version: String = "",
@@ -126,6 +128,7 @@ fun SettingsScreen(
             blockHidden = blockHidden,
             sms = smsFilter && smsAccess,
             notifyBlocked = notifyBlocked,
+            signedIn = app.api.hasSessionCookie(baseUrl),
             email = email,
             baseUrl = baseUrl,
             version = version,
@@ -214,7 +217,7 @@ fun SettingsContent(state: SettingsState, actions: SettingsActions) {
             )
         }
         SettingsSection("Instance") {
-            if (state.email.isBlank()) {
+            if (!state.signedIn) {
                 NavRow("Connecter une instance", "Liste partagée et statistiques communes. Facultatif.", actions.onConnect)
             } else {
                 ListItem(

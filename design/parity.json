@@ -73,5 +73,17 @@
     "screen": "settings",
     "prototype": "android/07-settings.html",
     "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "login",
+    "prototype": "android/08-instance.html",
+    "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "stats",
+    "prototype": "android/06-stats.html",
+    "selector": "figure.state >> nth=0"
   }
 ]

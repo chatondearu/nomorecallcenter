@@ -35,8 +35,10 @@ import fr.chatondearu.nmcc.ui.screens.OnboardingScreen
 import fr.chatondearu.nmcc.ui.screens.RulesScreen
 import fr.chatondearu.nmcc.ui.screens.SettingsScreen
 import fr.chatondearu.nmcc.ui.screens.StatsScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val RULE_FORM = "rule-form?number={number}&effect={effect}&match={match}"
 private const val JOURNAL = "journal?event={event}"
@@ -108,6 +110,17 @@ fun NmccNav(
     val snackbars = remember { Snackbars(host, scope) }
     val route = entry?.destination?.route?.substringBefore('?') ?: "home"
 
+    // Here, not on the sign-in screen: it closes first, and a failed sync is not a failed sign-in.
+    fun syncAfterSignIn() {
+        scope.launch {
+            app.sync.syncAll()
+                .onSuccess { withContext(Dispatchers.IO) { app.events.flush() } }
+                .onFailure {
+                    snackbars.show("Connecté, mais la synchronisation a échoué", "Réessayer") { syncAfterSignIn() }
+                }
+        }
+    }
+
     // Held here: the FAB of the frame belongs to the personal tab only.
     var sharedRules by rememberSaveable { mutableStateOf(false) }
 
@@ -159,7 +172,7 @@ fun NmccNav(
                 )
             }
             composable("stats") {
-                StatsScreen(onOpenCall = { key -> nav.navigate("journal?event=${Uri.encode(key)}") })
+                StatsScreen(onConnect = { nav.navigate("login") })
             }
             composable("settings") {
                 SettingsScreen(
@@ -172,7 +185,12 @@ fun NmccNav(
             }
             composable("about") { AboutScreen() }
             composable("login") {
-                LoginScreen(onLoggedIn = { nav.popBackStack() })
+                LoginScreen(
+                    onLoggedIn = {
+                        nav.popBackStack()
+                        syncAfterSignIn()
+                    },
+                )
             }
         }
         // After NavHost: the Scaffold composes it late, and navigating needs its graph.

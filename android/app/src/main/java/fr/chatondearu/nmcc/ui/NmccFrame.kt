@@ -34,7 +34,7 @@ private val screens = mapOf(
     "stats" to Screen("Statistiques", "stats"),
     "settings" to Screen("Paramètres", "settings"),
     "about" to Screen("À propos", "settings", back = true),
-    "login" to Screen("Instance", "settings", back = true),
+    "login" to Screen("Connexion à l’instance", "settings", back = true),
 )
 
 /** App bar, snackbar host and bottom bar around every screen. */
