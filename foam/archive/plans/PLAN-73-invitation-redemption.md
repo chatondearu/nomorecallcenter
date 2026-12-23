@@ -1,7 +1,7 @@
 # PLAN-73 — Invitation redemption page and flow (X-01)
 
 - **Status**: implemented, browser check not run
-- **PRD**: [[../prd/PRD-73-public-site-and-invitation|PRD-73]]
+- **PRD**: [[../../prd/PRD-73-public-site-and-invitation|PRD-73]]
 - **GitHub**: [#73](https://github.com/chatondearu/nomorecallcenter/issues/73)
 - **Date**: 2026-12-22
 
@@ -13,10 +13,10 @@ Add `/rejoindre?invitation=<token>` to `@nmcc/app`: it reads the invitation, sho
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | Invite-only sign-up through Better Auth; no open sign-up; the hooks in `server/lib/auth.ts` stay the only gate |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Kit components, UnoCSS only, role colours, French copy |
-| [[../decisions/ADR-008-distribution-channels\|ADR-008]] | The app download points at GitHub Releases |
-| [[../decisions/ADR-004-backend-stack\|ADR-004]] | Nuxt / Nitro handlers in `@nmcc/app`, contracts in `doc/` |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | Invite-only sign-up through Better Auth; no open sign-up; the hooks in `server/lib/auth.ts` stay the only gate |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Kit components, UnoCSS only, role colours, French copy |
+| [[../../decisions/ADR-008-distribution-channels\|ADR-008]] | The app download points at GitHub Releases |
+| [[../../decisions/ADR-004-backend-stack\|ADR-004]] | Nuxt / Nitro handlers in `@nmcc/app`, contracts in `doc/` |
 
 Do not violate accepted ADRs without superseding them.
 

@@ -124,7 +124,7 @@ What the code says about the API (all checked):
 
 ## Implementation pointer
 
-- [[../plans/PLAN-79-admin-shell-login-overview|PLAN-79]]
+- [[../archive/plans/PLAN-79-admin-shell-login-overview|PLAN-79]]
 - [[../plans/PLAN-80-admin-moderation-and-shared-list|PLAN-80]]
-- [[../plans/PLAN-81-admin-members-and-invitations|PLAN-81]]
-- [[../plans/PLAN-82-admin-events-and-reveal|PLAN-82]]
+- [[../archive/plans/PLAN-81-admin-members-and-invitations|PLAN-81]]
+- [[../archive/plans/PLAN-82-admin-events-and-reveal|PLAN-82]]

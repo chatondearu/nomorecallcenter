@@ -1,7 +1,7 @@
 # PLAN-79 — Admin: shell, sign-in, overview
 
 - **Status**: in review (captures, `admin:acceptance` and `ui:parity` not run by the worker)
-- **PRD**: [[../prd/PRD-79-admin-console|PRD-79]]
+- **PRD**: [[../../prd/PRD-79-admin-console|PRD-79]]
 - **GitHub**: [#79](https://github.com/chatondearu/nomorecallcenter/issues/79)
 - **Date**: 2026-12-22
 
@@ -13,9 +13,9 @@ First admin slice. Rebuild the frame (sidebar, mobile menu, titles, error page),
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Kit components, UnoCSS only, role colours, web density profile |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | Admin session required on every page but `/login`; `?error=admin` when a member signs in |
-| [[../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Overview shows the existing counters (7 d, 30 d, proposals); no new metric |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Kit components, UnoCSS only, role colours, web density profile |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | Admin session required on every page but `/login`; `?error=admin` when a member signs in |
+| [[../../decisions/ADR-006-mvp-stats-surface\|ADR-006]] | Overview shows the existing counters (7 d, 30 d, proposals); no new metric |
 
 ## Scope
 

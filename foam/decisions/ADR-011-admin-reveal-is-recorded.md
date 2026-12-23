@@ -48,5 +48,5 @@ Confirmed by the maintainer on 2026-12-22 and built in [#72](https://github.com/
 
 - Maintainer decision 5 of the design audit, part 4 ([`foam/design-audit/REPORT.md`](../design-audit/REPORT.md)), 2026-12-21
 - [[ADR-010-caller-number-storage|ADR-010]], [[ADR-009-design-system|ADR-009]]
-- [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]], [[../plans/PLAN-72-recorded-reveal|PLAN-72]]
+- [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]], [[../archive/plans/PLAN-72-recorded-reveal|PLAN-72]]
 - `modules/admin/app/pages/events.vue`, `modules/app/server/api/admin/events/[id]/reveal.post.ts`

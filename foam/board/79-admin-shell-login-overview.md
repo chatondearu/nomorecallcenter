@@ -1,8 +1,8 @@
 ---
 title: "feat(admin): shell, sign-in and overview"
-status: in-review
+status: done
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 79
 blocked_by: [70, 71, 84]
 ---
@@ -16,7 +16,7 @@ Closes: ADM-08, 10, 12, 13; adopts the ADM-01 and ADM-05 fixes on `/login`. Epic
 Blocked by: #70, #71, #84 (the issue body still lists #70 and #71 only; #84 was added by the maintainer's parity decision of 2026-12-22)
 
 - PRD: [[../prd/PRD-79-admin-console|PRD-79]]
-- Plan: [[../plans/PLAN-79-admin-shell-login-overview|PLAN-79]]
+- Plan: [[../archive/plans/PLAN-79-admin-shell-login-overview|PLAN-79]]
 - Prototype: `design/prototypes/admin/01-login.html`, `02-overview.html`
 
 ## Acceptance

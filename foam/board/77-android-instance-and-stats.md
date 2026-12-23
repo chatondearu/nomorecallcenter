@@ -1,6 +1,6 @@
 ---
 title: "feat(android): instance sign-in and statistics"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-23
 github_issue: 77
@@ -16,7 +16,7 @@ Closes: AND-05, 07 (stats), 09 (sign-in), 12, 21 (stats), 22, 23, X-01 (app link
 Blocked by: #76
 
 - PRD: [[../prd/PRD-75-android-screens|PRD-75]]
-- Plan: [[../plans/PLAN-77-android-instance-and-stats|PLAN-77]]
+- Plan: [[../archive/plans/PLAN-77-android-instance-and-stats|PLAN-77]]
 - Prototype: `design/prototypes/android/08-instance.html`, `06-stats.html`
 
 ## Acceptance

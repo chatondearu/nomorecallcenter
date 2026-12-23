@@ -1,6 +1,6 @@
 ---
 title: "feat(admin): first-run setup page and first administrator account"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-23
 github_issue: 86
@@ -16,7 +16,7 @@ Maintainer decision of 2026-12-22. Closes X-01 (first admin). Epic #68.
 Blocked by: #70, #73, #79, #85
 
 - PRD: [[../prd/PRD-85-first-run-admin-setup|PRD-85]]
-- Plan: [[../plans/PLAN-86-first-run-admin-setup|PLAN-86]]
+- Plan: [[../archive/plans/PLAN-86-first-run-admin-setup|PLAN-86]]
 - Prototype: `design/prototypes/admin/07-setup.html` (from #85), `admin/01-login.html`, `site/02-join.html`
 
 ## Acceptance

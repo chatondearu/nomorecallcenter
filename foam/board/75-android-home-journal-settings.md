@@ -1,8 +1,8 @@
 ---
 title: "feat(android): first run, home, journal and settings"
-status: in-review
+status: done
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 75
 blocked_by: [69, 71, 84]
 ---
@@ -16,7 +16,7 @@ Closes: AND-01, 02, 04, 06, 11 (settings), 13, 14, 15, 16, 17 (tap), 18, 19, 21 
 Blocked by: #69, #71, #84 (the issue body still lists #69 and #71 only; #84 was added by the maintainer's parity decision of 2026-12-22)
 
 - PRD: [[../prd/PRD-75-android-screens|PRD-75]]
-- Plan: [[../plans/PLAN-75-android-home-journal-settings|PLAN-75]]
+- Plan: [[../archive/plans/PLAN-75-android-home-journal-settings|PLAN-75]]
 - Prototype: `design/prototypes/android/01-onboarding.html`, `02-home.html`, `03-journal.html`, `07-settings.html`, `09-system.html`
 
 ## Acceptance

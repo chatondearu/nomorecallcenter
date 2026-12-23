@@ -1,7 +1,7 @@
 # PLAN-72 — Recorded reveal (server)
 
 - **Status**: verify
-- **PRD**: [[../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
+- **PRD**: [[../../prd/PRD-72-shared-list-proposal-and-recorded-reveal|PRD-72]]
 - **GitHub**: [#72](https://github.com/chatondearu/nomorecallcenter/issues/72)
 - **Date**: 2026-12-22
 
@@ -15,10 +15,10 @@ The five answers of PRD-72's "Decisions settled here" table were confirmed by th
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-011-admin-reveal-is-recorded\|ADR-011]] | Every reveal is recorded: which admin, which event, when |
-| [[../decisions/ADR-010-caller-number-storage\|ADR-010]] | Reveal is one admin, one event, one number; members cannot reveal; no bulk reveal; reads expose prefix / hash only |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | Admin session required |
-| [[../decisions/ADR-004-backend-stack\|ADR-004]] | Drizzle schema and migrations in `@nmcc/db`, Nitro handlers in `@nmcc/app` |
+| [[../../decisions/ADR-011-admin-reveal-is-recorded\|ADR-011]] | Every reveal is recorded: which admin, which event, when |
+| [[../../decisions/ADR-010-caller-number-storage\|ADR-010]] | Reveal is one admin, one event, one number; members cannot reveal; no bulk reveal; reads expose prefix / hash only |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | Admin session required |
+| [[../../decisions/ADR-004-backend-stack\|ADR-004]] | Drizzle schema and migrations in `@nmcc/db`, Nitro handlers in `@nmcc/app` |
 
 Do not violate accepted ADRs without superseding them.
 

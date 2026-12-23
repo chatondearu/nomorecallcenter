@@ -1,8 +1,8 @@
 ---
 title: "feat(design): prototype the first-run admin setup and account creation screens"
-status: in-review
+status: done
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 85
 ---
 
@@ -13,7 +13,7 @@ Prototype the first-run setup page of the admin and the "instance without an acc
 Maintainer decision of 2026-12-22. Closes the design part of X-01 (first admin). Epic #68.
 
 - PRD: [[../prd/PRD-85-first-run-admin-setup|PRD-85]]
-- Plan: [[../plans/PLAN-85-first-run-setup-prototype|PLAN-85]]
+- Plan: [[../archive/plans/PLAN-85-first-run-setup-prototype|PLAN-85]]
 - Prototype: new `design/prototypes/admin/07-setup.html`; references `admin/01-login.html`, `site/02-join.html`
 
 ## Acceptance

@@ -1,8 +1,8 @@
 ---
 title: "feat(brand): ship the logo, launcher and notification icons, and the icon set"
-status: in-review
+status: done
 priority: P0
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 71
 blocked_by: [69]
 ---
@@ -16,7 +16,7 @@ Closes: AND-17 (icon, silence), launcher taste note, report 3.3 "Icons". Epic #6
 Blocked by: #69
 
 - PRD: [[../prd/PRD-71-brand-identity|PRD-71]]
-- Plan: [[../plans/PLAN-71-brand-identity|PLAN-71]]
+- Plan: [[../archive/plans/PLAN-71-brand-identity|PLAN-71]]
 - Prototype: `design/prototypes/brand/brand.html`, `design/prototypes/brand/README.md`, `design/prototypes/android/09-system.html`
 
 ## Acceptance

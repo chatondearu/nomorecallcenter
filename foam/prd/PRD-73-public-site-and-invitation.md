@@ -103,5 +103,5 @@ The server gives one refusal for an unknown, used or expired token, so the page 
 
 ## Implementation pointer
 
-- [[../plans/PLAN-73-invitation-redemption|PLAN-73]]
-- [[../plans/PLAN-74-public-landing|PLAN-74]]
+- [[../archive/plans/PLAN-73-invitation-redemption|PLAN-73]]
+- [[../archive/plans/PLAN-74-public-landing|PLAN-74]]
