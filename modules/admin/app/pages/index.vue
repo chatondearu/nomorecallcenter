@@ -23,6 +23,7 @@ const stats = ref<InstanceStats | null>(null)
 const updatedAt = ref('')
 const failure = ref('')
 const announcement = ref('')
+const announcer = createAnnouncer(announcement)
 let signature = ''
 
 const funnel = computed(() => stats.value?.proposalFunnel ?? { pending: 0, approved: 0, rejected: 0 })
@@ -69,13 +70,13 @@ async function load() {
     const next = await apiFetch<InstanceStats>('/api/stats/instance')
     stats.value = next
     failure.value = ''
-    // Emptied when nothing changed, so the same sentence is read again next time.
-    announcement.value = ''
+    // Emptied when nothing changed, so a later failure is announced again.
+    announcer.set('')
     updatedAt.value = new Date().toLocaleTimeString('fr-FR')
     // `retentionCutoff` moves at every call: compare what is shown only.
     const shown = JSON.stringify([next.proposalFunnel, next.counters])
     if (signature && shown !== signature)
-      announcement.value = 'Compteurs mis à jour.'
+      announcer.repeat('Compteurs mis à jour.')
     signature = shown
   }
   catch (e: unknown) {
@@ -87,7 +88,7 @@ async function load() {
     }
     // The banner appears with its text already in it, which is not reliably read.
     if (stats.value)
-      announcement.value = `Données non actualisées. ${failure.value}`
+      announcer.set(`Données non actualisées. ${failure.value}`)
   }
 }
 
@@ -171,7 +172,7 @@ onUnmounted(() => {
         <h2 id="calls-title" class="text-title-md">
           Appels
         </h2>
-        <DataTable class="max-w-128" caption="Appels analysés, bloqués et autorisés sur les 7 et les 30 derniers jours":columns="columns" :rows="rows" row-key="key">
+        <DataTable class="max-w-128" caption="Appels analysés, bloqués et autorisés sur les 7 et les 30 derniers jours" :columns="columns" :rows="rows" row-key="key">
           <template #cell-label="{ row }">
             <StatusPill :tone="row.tone">
               {{ row.label }}
