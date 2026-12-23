@@ -10,9 +10,11 @@ export function usePolledApi<T>(path: string | (() => string), paused: () => boo
   const failure = ref('')
   // Only the newest read may write: a slow poll must not restore a row already decided.
   let latest = 0
+  let inFlight = 0
 
   async function load() {
     const call = ++latest
+    inFlight++
     try {
       const next = await apiFetch<T>(typeof path === 'function' ? path() : path)
       if (call !== latest || paused())
@@ -29,13 +31,17 @@ export function usePolledApi<T>(path: string | (() => string), paused: () => boo
       if ((e as { statusCode?: number }).statusCode === 401)
         await navigateTo({ path: '/login', query: { redirect: route.path } })
     }
+    finally {
+      inFlight--
+    }
   }
 
   let timer: ReturnType<typeof setInterval> | undefined
   onMounted(() => {
     void load()
     timer = setInterval(() => {
-      if (!paused())
+      // A tick over a hanging read would supersede it, and its timeout would never be reported.
+      if (!paused() && !inFlight)
         void load()
     }, 5000)
   })
