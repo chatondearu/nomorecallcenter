@@ -115,6 +115,19 @@ export function nmccPreset(): Preset {
       'num': 'tabular-nums',
       // Public site expression: body 16 / 24 (the default, admin, is 14 / 20 in main.css).
       'site': 'text-body-lg',
+      // Expressive layer of the public landing: fluid type and page frame.
+      'site-wrap': 'mx-auto w-full max-w-6xl px-md md:px-lg',
+      'site-display': 'text-[length:clamp(2.75rem,6.4vw_+_0.25rem,5.5rem)] leading-none font-medium tracking-[-0.03em] text-balance',
+      'site-h2': 'text-[length:clamp(1.875rem,2.2vw_+_1.2rem,3rem)] leading-[1.1] font-medium tracking-[-0.02em] text-balance',
+      'site-h3': 'text-[length:1.25rem] leading-[1.75rem] font-medium',
+      'site-lead': 'text-[length:clamp(1.0625rem,0.4vw_+_1rem,1.25rem)] leading-[1.55] text-pretty',
+      'site-head': 'flex flex-col items-start gap-md max-w-[44rem] mb-[clamp(2rem,4vw,3.5rem)]',
+      'site-split': 'grid gap-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16',
+      // A raised card on a tonal band. `dark:` is class-based in presetUno, so `light-dark()`.
+      'site-lift': '[background:light-dark(var(--um3-surface-container-lowest),var(--um3-surface-container-high))]',
+      'site-link':'text-system-primary underline underline-offset-2',
+      // A large call to action on a kit `Button`.
+      'site-btn-lg': '!min-h-13 !px-lg !text-[length:1rem]',
       'state-layer': [
         '[background-image:linear-gradient(var(--state-layer,transparent),var(--state-layer,transparent))]',
         `hover:${stateLayer(8)}`,

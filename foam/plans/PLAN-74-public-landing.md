@@ -45,12 +45,13 @@ Do not violate accepted ADRs without superseding them.
 
 ## Tasks
 
-- [ ] Uno shortcuts for the site layer
-- [ ] Header, hero, facts
-- [ ] How it works, app screens
-- [ ] Privacy, lists
-- [ ] Self-host, get the app (CopyField), footer
-- [ ] Copy check written in the PR
+- [x] Uno shortcuts for the site layer
+- [x] Header, hero, facts
+- [x] How it works, app screens
+- [x] Privacy, lists
+- [x] Self-host, get the app (CopyField), footer
+- [x] Copy check written in the PR
+- [ ] Screen images copied to `modules/app/public/screens/` (maintainer)
 - [ ] Captures 375 / 768 / 1440, light and dark
 
 ## Risks & mitigations

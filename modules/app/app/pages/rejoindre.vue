@@ -18,10 +18,7 @@ const route = useRoute()
 const query = route.query.invitation
 const token = typeof query === 'string' && /^[\w-]+$/.test(query) ? query : ''
 
-// The public address of the instance: BETTER_AUTH_URL, read on the server at run time.
-const requestOrigin = useRequestURL().origin
-const instanceUrl = useState('instance-url', () =>
-  ((import.meta.server && process.env.BETTER_AUTH_URL) || requestOrigin).replace(/\/$/, ''))
+const instanceUrl = useInstanceUrl()
 const instanceHost = computed(() => new URL(instanceUrl.value).host)
 
 const { data: invite, error: readError, refresh } = await useAsyncData('invite', () =>
