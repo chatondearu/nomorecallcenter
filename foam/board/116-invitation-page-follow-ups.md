@@ -1,6 +1,6 @@
 ---
 title: "fix(site): invitation page follow-ups (acceptance env, heading focus, design routes)"
-status: in-progress
+status: in-review
 priority: P2
 updated: 2026-12-23
 github_issue: 116
