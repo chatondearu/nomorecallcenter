@@ -1,7 +1,7 @@
 # PLAN-132 — Android: separate bundle and server snapshots
 
 - **Status**: in review
-- **PRD**: [[../prd/PRD-132-block-lists|PRD-132]]
+- **PRD**: [[../../prd/PRD-132-block-lists|PRD-132]]
 - **GitHub**: [#132](https://github.com/chatondearu/nomorecallcenter/issues/132)
 - **Date**: 2026-12-23
 
@@ -14,8 +14,8 @@ or never requested. Give each its own.
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-002-default-list-sources\|ADR-002]] | The bundle keeps working without an instance |
-| [[../decisions/ADR-016-named-block-lists\|ADR-016]] | Two snapshots, two revisions |
+| [[../../decisions/ADR-002-default-list-sources\|ADR-002]] | The bundle keeps working without an instance |
+| [[../../decisions/ADR-016-named-block-lists\|ADR-016]] | Two snapshots, two revisions |
 
 ## Scope
 
