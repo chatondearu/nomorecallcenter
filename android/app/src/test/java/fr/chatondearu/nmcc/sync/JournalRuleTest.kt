@@ -11,6 +11,7 @@ import fr.chatondearu.nmcc.prefs.JournalMigration
 import fr.chatondearu.nmcc.prefs.dataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -107,6 +108,30 @@ class JournalRuleTest {
 
             val restored = app.store.loadSyncRules().filter { it.id == "new" || it.id == "new2" }
             assertEquals(listOf(false, false), restored.map { it.active })
+            app.prefs.setBaseUrl("")
+        }
+    }
+
+    @Test
+    fun aProposalSendsAnOfflineRuleByPatternAndAServerRuleById() = runBlocking {
+        val app = NmccApp.instance
+        fakeInstance().use { server ->
+            val base = "http://127.0.0.1:${server.localPort}"
+            app.prefs.setBaseUrl(base)
+            app.api.signIn(base, "a@example.com", "password")
+
+            listOf("local-1", "server-1").forEach {
+                val rule = SyncRule(it, "33783", MatchType.PREFIX, "permanent", null, active = true)
+                app.sync.proposeToGlobal(rule).getOrThrow()
+            }
+
+            val (offline, known) = received
+                .filter { it.first.startsWith("POST /api/proposals ") }
+                .map { JSONObject(it.second) }
+            assertEquals(setOf("pattern", "matchType"), offline.keys().asSequence().toSet())
+            assertEquals("33783" to "prefix", offline.getString("pattern") to offline.getString("matchType"))
+            assertEquals(setOf("personalRuleId"), known.keys().asSequence().toSet())
+            assertEquals("server-1", known.getString("personalRuleId"))
             app.prefs.setBaseUrl("")
         }
     }
