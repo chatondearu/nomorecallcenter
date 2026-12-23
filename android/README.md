@@ -17,6 +17,16 @@ is out of MVP (ADR-008).
 - Android SDK (`ANDROID_HOME`) with platform 35 for assemble
 - Optional: self-hosted API for sync/stats (`doc/api.md`) — **not required** for call/SMS filtering (offline bundled FR list + local rules)
 
+## Block lists on the phone
+
+The bundled list (`assets/default_list.json`) and the instance's list are stored
+apart, each with its own revision (ADR-016). Screening, the SMS filter, the number
+test and the rules screen read both.
+
+- A newer asset replaces only the bundled list; what was switched off stays off.
+- Sync asks for the whole server list (`since=0`) when the phone holds none.
+- Changing the instance address drops the server list until the next sync.
+
 ## Verify (no Android SDK required)
 
 ```bash

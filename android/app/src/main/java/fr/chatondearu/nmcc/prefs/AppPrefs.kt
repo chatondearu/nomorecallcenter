@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import fr.chatondearu.nmcc.store.JournalEntry
@@ -16,7 +15,13 @@ import kotlinx.coroutines.flow.map
 import java.io.File
 
 /** Backed up by Android: no caller number from a call goes here. Internal for the test of that. */
-internal val Context.dataStore by preferencesDataStore(name = "nmcc_prefs")
+internal val Context.dataStore by preferencesDataStore(
+    name = "nmcc_prefs",
+    produceMigrations = { listOf(SplitListMigration) },
+)
+
+/** One stored block list: its entries, and the revision of whoever wrote them (0: none yet). */
+data class ListSnapshot(val revision: Long, val json: String)
 
 private val keyJournal = stringPreferencesKey("blocked_journal_json")
 /**
@@ -46,8 +51,6 @@ private fun journalStoreOf(context: Context): DataStore<Preferences> =
 class AppPrefs(private val context: Context) {
     private val keyBaseUrl = stringPreferencesKey("base_url")
     private val keyEmail = stringPreferencesKey("email")
-    private val keyListRevision = longPreferencesKey("list_revision")
-    private val keyListJson = stringPreferencesKey("list_entries_json")
     private val keyRulesJson = stringPreferencesKey("personal_rules_json")
     private val keyContactsOnly = booleanPreferencesKey("contacts_only")
     private val keyBlockHidden = booleanPreferencesKey("block_hidden_numbers")
@@ -67,15 +70,20 @@ class AppPrefs(private val context: Context) {
     val smsFilter: Flow<Boolean> = context.dataStore.data.map { it[keySmsFilter] ?: true }
     val firstRunDone: Flow<Boolean> = context.dataStore.data.map { it[keyFirstRunDone] ?: false }
     val rulesJson: Flow<String> = context.dataStore.data.map { it[keyRulesJson] ?: "[]" }
-    val listJson: Flow<String> = context.dataStore.data.map { it[keyListJson] ?: "[]" }
+    /** Emits when either list changes. */
+    val listJsons: Flow<List<String>> =
+        context.dataStore.data.map { listOf(it[keyBundleJson] ?: "[]", it[keyServerJson] ?: "[]") }
 
     suspend fun getBaseUrl(): String = baseUrl.first()
     suspend fun getEmail(): String = email.first()
-    suspend fun getListRevision(): Long =
-        context.dataStore.data.first()[keyListRevision] ?: 0L
+    suspend fun getBundleList(): ListSnapshot =
+        context.dataStore.data.first().snapshot(keyBundleRevision, keyBundleJson)
 
-    suspend fun getListJson(): String =
-        context.dataStore.data.first()[keyListJson] ?: "[]"
+    suspend fun getServerList(): ListSnapshot =
+        context.dataStore.data.first().snapshot(keyServerRevision, keyServerJson)
+
+    private fun Preferences.snapshot(revision: Preferences.Key<Long>, json: Preferences.Key<String>) =
+        ListSnapshot(this[revision] ?: 0L, this[json] ?: "[]")
 
     suspend fun getRulesJson(): String =
         context.dataStore.data.first()[keyRulesJson] ?: "[]"
@@ -97,18 +105,37 @@ class AppPrefs(private val context: Context) {
     suspend fun getBlockedJournalJson(): String =
         blockedJournalJson.first()
 
+    /** Another instance has other entries and revisions: its predecessor's list goes with it. */
     suspend fun setBaseUrl(url: String) {
-        context.dataStore.edit { it[keyBaseUrl] = url.trim().trimEnd('/') }
+        val next = url.trim().trimEnd('/')
+        context.dataStore.edit {
+            if (next != (it[keyBaseUrl] ?: "")) {
+                it.remove(keyServerRevision)
+                it.remove(keyServerJson)
+            }
+            it[keyBaseUrl] = next
+        }
     }
 
     suspend fun setEmail(value: String) {
         context.dataStore.edit { it[keyEmail] = value.trim() }
     }
 
-    suspend fun setListSnapshot(revision: Long, entriesJson: String) {
+    suspend fun updateBundleList(transform: (ListSnapshot) -> ListSnapshot) {
         context.dataStore.edit {
-            it[keyListRevision] = revision
-            it[keyListJson] = entriesJson
+            val next = transform(it.snapshot(keyBundleRevision, keyBundleJson))
+            it[keyBundleRevision] = next.revision
+            it[keyBundleJson] = next.json
+        }
+    }
+
+    /** With [from], writes nothing when the instance is no longer the one that answered. */
+    suspend fun updateServerList(from: String? = null, transform: (ListSnapshot) -> ListSnapshot) {
+        context.dataStore.edit {
+            if (from != null && from != it[keyBaseUrl]) return@edit
+            val next = transform(it.snapshot(keyServerRevision, keyServerJson))
+            it[keyServerRevision] = next.revision
+            it[keyServerJson] = next.json
         }
     }
 

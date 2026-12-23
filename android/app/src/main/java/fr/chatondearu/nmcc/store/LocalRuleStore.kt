@@ -7,6 +7,7 @@ import fr.chatondearu.nmcc.matcher.RuleEffect
 import fr.chatondearu.nmcc.network.SyncListEntry
 import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.prefs.AppPrefs
+import fr.chatondearu.nmcc.prefs.ListSnapshot
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -22,11 +23,17 @@ class LocalRuleStore(private val prefs: AppPrefs) {
             .map { ListEntry(pattern = it.pattern, active = true) }
     }
 
-    suspend fun loadAllListEntries(): List<SyncListEntry> = decodeList(prefs.getListJson())
+    /** The bundled and the server list together (ADR-016). */
+    suspend fun loadAllListEntries(): List<SyncListEntry> =
+        decodeList(prefs.getBundleList().json) + decodeList(prefs.getServerList().json)
 
     suspend fun setListEntryActive(id: String, active: Boolean) {
-        val updated = loadAllListEntries().map { if (it.id == id) it.copy(active = active) else it }
-        prefs.setListSnapshot(prefs.getListRevision(), encodeList(updated))
+        val toggle = { list: ListSnapshot ->
+            val entries = decodeList(list.json).map { if (it.id == id) it.copy(active = active) else it }
+            list.copy(json = encodeList(entries))
+        }
+        prefs.updateBundleList(toggle)
+        prefs.updateServerList(transform = toggle)
     }
 
     suspend fun loadPersonalRules(nowEpochMs: Long = System.currentTimeMillis()): List<PersonalRule> {
@@ -65,17 +72,35 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         saveRules(loadSyncRules().filter { it.id != id })
     }
 
-    suspend fun applyListSync(revision: Long, since: Long, incoming: List<SyncListEntry>) {
-        if (since == 0L) {
-            val active = incoming.filter { it.active }
-            prefs.setListSnapshot(revision, encodeList(active))
-            return
+    /** Replaces the bundled list when the asset is newer than the stored one. */
+    suspend fun applyBundle(revision: Long, entriesJson: String) {
+        prefs.updateBundleList { stored ->
+            if (stored.revision >= revision) return@updateBundleList stored
+            val entries = keepSwitchedOff(decodeList(entriesJson), decodeList(stored.json))
+            ListSnapshot(revision, encodeList(entries))
         }
-        val current = decodeList(prefs.getListJson()).associateBy { it.id }.toMutableMap()
-        for (e in incoming) {
-            if (!e.active) current.remove(e.id) else current[e.id] = e
+    }
+
+    suspend fun applyListSync(baseUrl: String, revision: Long, since: Long, incoming: List<SyncListEntry>) {
+        prefs.updateServerList(from = baseUrl) { stored ->
+            val old = decodeList(stored.json)
+            val entries = if (since == 0L) {
+                keepSwitchedOff(incoming.filter { it.active }, old)
+            } else {
+                val current = old.associateBy { it.id }.toMutableMap()
+                for (e in incoming) {
+                    if (!e.active) current.remove(e.id) else current[e.id] = e
+                }
+                current.values.toList()
+            }
+            ListSnapshot(revision, encodeList(entries))
         }
-        prefs.setListSnapshot(revision, encodeList(current.values.toList()))
+    }
+
+    /** A full replacement must not switch back on what the member switched off on this phone. */
+    private fun keepSwitchedOff(next: List<SyncListEntry>, old: List<SyncListEntry>): List<SyncListEntry> {
+        val off = old.filterNot { it.active }.map { it.id }.toSet()
+        return next.map { if (it.id in off) it.copy(active = false) else it }
     }
 
     suspend fun saveRules(rules: List<SyncRule>) {

@@ -33,7 +33,7 @@ ARCEP automated-caller prefix (NPV), and an admin cannot switch a set of numbers
 
 ### Functional
 
-- [ ] Separate bundle and server snapshots on the phone (#132)
+- [x] Separate bundle and server snapshots on the phone (#132)
 - [ ] Named lists, admin switch and page; sync returns only active entries (#133)
 - [ ] NPV and `0892` seeded from one file that also generates the bundle; `02688 02689 05987 05988 05989` included after the caller spelling check (#134)
 - [ ] `0892` labelled premium-rate; new ARCEP lists enabled by default (#134)
