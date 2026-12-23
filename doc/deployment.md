@@ -13,8 +13,9 @@ in MVP). Android: GitHub Releases / F-Droid — see [`android/README.md`](../and
 End-to-end from empty machine to a screening-capable client:
 
 ```bash
-# 1. Clone and install (host tools for migrate/seed)
+# 1. Clone and install (host tools for migrate/seed), then set the secrets
 pnpm install
+cp .env.example .env   # change POSTGRES_PASSWORD, BETTER_AUTH_SECRET, NUMBER_HASH_SECRET
 
 # 2. Postgres + API (local OCI build tagged nmcc-api by default)
 # Exposed instance: first set BOOTSTRAP_ADMIN_EMAIL in .env (see "Admin UI" below)
@@ -47,8 +48,32 @@ pnpm lists:acceptance   # ARCEP seed → GET /api/lists/sync
 pnpm admin:acceptance   # propose → approve via admin UI path
 ```
 
-Stop: `pnpm compose:down` (add `-v` to wipe Postgres). Change `POSTGRES_PASSWORD`
-and `BETTER_AUTH_SECRET` before any real deployment (see `.env.example`).
+Stop: `pnpm compose:down` (add `-v` to wipe Postgres). Change `POSTGRES_PASSWORD`,
+`BETTER_AUTH_SECRET` and `NUMBER_HASH_SECRET` before any real deployment (see `.env.example`).
+
+## Number hash secret
+
+`NUMBER_HASH_SECRET` keys the caller-number hashes (HMAC-SHA-256). Generate it once
+(`openssl rand -hex 32`) and keep it: after a change, older events no longer group with new
+ones. There is no default in Compose: while it is unset, the API refuses events (phones keep
+them queued, 200 at most).
+
+### Upgrading from a version without it
+
+1. Add `NUMBER_HASH_SECRET` to `.env`.
+2. `docker compose up -d --build` (or pull the new image).
+3. Run the migration with the **same** secret; it rewrites the stored hashes and can be run
+   again:
+
+   ```bash
+   DATABASE_URL=postgresql://nmcc:…@localhost:5432/nmcc NUMBER_HASH_SECRET=… pnpm db:migrate
+   ```
+
+   With the `nmcc-migrate` image, pass `-e NUMBER_HASH_SECRET` next to `DATABASE_URL`.
+4. Update the Android app. Earlier versions also report **outgoing** calls. Events already
+   stored record no direction, so dialled numbers cannot be told apart from callers: they stay
+   until retention deletes them (`EVENTS_RETENTION_DAYS`, 90 by default). The updated app
+   drops the events still waiting in its queue.
 
 ## OCI images (API)
 

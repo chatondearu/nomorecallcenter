@@ -10,11 +10,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import java.security.MessageDigest
 import java.time.Instant
 
 /**
- * Best-effort call-event ingest with a small offline queue (ADR-001: prefix/hash only).
+ * Best-effort ingest of incoming calls and blocked SMS, with a small offline queue.
+ * Sends the number (ADR-010) and its prefix; the instance computes the keyed hash.
  */
 class EventReporter(
     private val api: ApiClient,
@@ -29,8 +29,7 @@ class EventReporter(
             }
             val number = decision.normalizedNumber
             val prefix = number?.take(8)?.takeIf { it.length >= 2 }
-            val hash = number?.let { sha256Hex(it) }
-            appendQueue(prefix, hash, action, Instant.now().toString(), number)
+            appendQueue(prefix, action, Instant.now().toString(), number)
             flush()
         }
     }
@@ -47,7 +46,6 @@ class EventReporter(
                 api.postEvent(
                     baseUrl = base,
                     prefix = if (item.isNull("prefix")) null else item.optString("prefix"),
-                    hash = if (item.isNull("hash")) null else item.optString("hash"),
                     action = item.getString("action"),
                     occurredAt = if (item.isNull("occurredAt")) null else item.optString("occurredAt"),
                     number = if (item.isNull("number")) null else item.optString("number"),
@@ -61,7 +59,6 @@ class EventReporter(
 
     private suspend fun appendQueue(
         prefix: String?,
-        hash: String?,
         action: String,
         occurredAt: String,
         number: String?,
@@ -70,7 +67,6 @@ class EventReporter(
         arr.put(
             JSONObject()
                 .put("prefix", prefix)
-                .put("hash", hash)
                 .put("action", action)
                 .put("occurredAt", occurredAt)
                 .put("number", number),
@@ -80,11 +76,6 @@ class EventReporter(
             arr.remove(0)
         }
         prefs.setEventQueueJson(arr.toString())
-    }
-
-    private fun sha256Hex(value: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }
     }
 }
 

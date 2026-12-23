@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { createHash, createHmac } from 'node:crypto'
+import process from 'node:process'
 
 /** ADR-006 call-event actions */
 export const EVENT_ACTIONS = ['screened', 'blocked', 'allowed'] as const
@@ -44,9 +45,19 @@ export function normalizeCallerNumber(raw: unknown): string | null {
   return digits
 }
 
-/** SHA-256 hex of the normalized digits (display hash). */
+/**
+ * HMAC-SHA-256 of an unkeyed SHA-256 hex, with the instance secret. Keying the SHA-256 rather
+ * than the digits lets stored hashes, and hashes sent by older clients, be keyed too.
+ */
+export function keyNumberHash(sha256Hex: string, secret = process.env.NUMBER_HASH_SECRET): string {
+  if (!secret)
+    throw new Error('NUMBER_HASH_SECRET is not set (see doc/deployment.md)')
+  return createHmac('sha256', secret).update(sha256Hex, 'utf8').digest('hex')
+}
+
+/** Display hash of the normalized digits, stored in `call_events.number_hash`. */
 export function hashCallerNumber(normalizedDigits: string): string {
-  return createHash('sha256').update(normalizedDigits, 'utf8').digest('hex')
+  return keyNumberHash(createHash('sha256').update(normalizedDigits, 'utf8').digest('hex'))
 }
 
 /** Lowercase SHA-256 hex, or null if invalid. */

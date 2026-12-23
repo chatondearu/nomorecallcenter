@@ -6,6 +6,16 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 
+/** Deletes [key] and its value. */
+class DropKeyMigration(private val key: Preferences.Key<String>) : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences) = currentData[key] != null
+
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply { remove(key) }.toPreferences()
+
+    override suspend fun cleanUp() = Unit
+}
+
 /** Moves [keys] out of the backed-up preferences into the no-backup store. */
 class JournalMigration(
     private val old: DataStore<Preferences>,

@@ -58,6 +58,7 @@ Compose → bootstrap → invite → Android URL → Call Screening role:
 
 ```bash
 pnpm install
+cp .env.example .env    # then change the secrets
 docker compose up -d --build
 curl -fsS http://127.0.0.1:3000/api/health
 
@@ -95,8 +96,8 @@ Busy ports: set `API_PORT` / `POSTGRES_PORT` in `.env` or
 Pre-built API image (GHCR): set `DOCKER_IMAGE_API=ghcr.io/<owner>/nmcc-api:<tag>` and
 `docker compose up -d` without `--build`. Details: [`doc/deployment.md`](doc/deployment.md).
 
-Default credentials match [`.env.example`](.env.example). Change Postgres password and
-`BETTER_AUTH_SECRET` before any real deployment.
+Default credentials match [`.env.example`](.env.example). Change Postgres password,
+`BETTER_AUTH_SECRET` and `NUMBER_HASH_SECRET` before any real deployment.
 
 ### Feature notes
 

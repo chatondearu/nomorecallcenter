@@ -54,9 +54,9 @@ fun AboutScreen() {
         SectionTitle("Ce que reçoit votre instance")
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Sans instance connectée, vos appels restent sur ce téléphone. La sauvegarde Android, si elle est activée, copie vos règles et vos réglages, pas votre historique.")
-            Text("Avec une instance : pour chaque appel filtré, le numéro, l’heure et le résultat (bloqué ou autorisé). Les autres membres n’en voient qu’une empreinte et le début du numéro.")
+            Text("Avec une instance : pour chaque appel reçu et analysé, et pour chaque SMS bloqué, le numéro, l’heure et le résultat (bloqué ou autorisé). Les appels que vous passez ne sont pas envoyés. Les autres membres n’en voient qu’une empreinte et le début du numéro.")
             Text("Un administrateur peut révéler un numéro ; chaque révélation est consignée.")
-            Text("Vos contacts ne sont jamais envoyés.")
+            Text("Votre carnet de contacts n’est jamais envoyé. Si vous autorisez l’accès aux contacts, les appels de vos contacts sont analysés, donc envoyés eux aussi.")
         }
     }
 }

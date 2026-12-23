@@ -9,6 +9,7 @@ API_PORT="${API_PORT:-3001}"
 POSTGRES_PORT="${POSTGRES_PORT:-5433}"
 DATABASE_URL="${DATABASE_URL:-postgresql://nmcc:nmcc@localhost:${POSTGRES_PORT}/nmcc}"
 BASE_URL="http://127.0.0.1:${API_PORT}"
+export NUMBER_HASH_SECRET="${NUMBER_HASH_SECRET:-acceptance-number-hash-secret}"
 COOKIE_ADMIN="$(mktemp)"
 COOKIE_USER="$(mktemp)"
 trap 'rm -f "$COOKIE_ADMIN" "$COOKIE_USER"' EXIT

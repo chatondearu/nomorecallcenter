@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import postgres from 'postgres'
+import { keyStoredHashes } from './key-stored-hashes.js'
 
 function requireDatabaseUrl(): string {
   const url = process.env.DATABASE_URL
@@ -30,6 +31,7 @@ async function main() {
   const db = drizzle(sql)
 
   await migrate(db, { migrationsFolder })
+  console.log(`[migrate] keyed stored number hashes: ${await keyStoredHashes(db)}`)
   await sql.end()
 
   console.log('[migrate] done')

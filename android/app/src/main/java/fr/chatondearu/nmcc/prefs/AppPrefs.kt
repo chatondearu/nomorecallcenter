@@ -19,7 +19,12 @@ import java.io.File
 internal val Context.dataStore by preferencesDataStore(name = "nmcc_prefs")
 
 private val keyJournal = stringPreferencesKey("blocked_journal_json")
-private val keyEventQueue = stringPreferencesKey("event_queue_json")
+/**
+ * Queues written before #107 may hold dialled numbers, and no item records a direction:
+ * that key is dropped unsent.
+ */
+private val keyUndirectedQueue = stringPreferencesKey("event_queue_json")
+private val keyEventQueue = stringPreferencesKey("incoming_event_queue_json")
 private val keyLastScreen = stringPreferencesKey("last_screen_json")
 private var journalStore: DataStore<Preferences>? = null
 
@@ -31,7 +36,10 @@ private var journalStore: DataStore<Preferences>? = null
 @Synchronized
 private fun journalStoreOf(context: Context): DataStore<Preferences> =
     journalStore ?: PreferenceDataStoreFactory.create(
-        migrations = listOf(JournalMigration(context.dataStore, keyJournal, keyEventQueue, keyLastScreen)),
+        migrations = listOf(
+            JournalMigration(context.dataStore, keyJournal, keyUndirectedQueue, keyLastScreen),
+            DropKeyMigration(keyUndirectedQueue),
+        ),
         produceFile = { File(context.noBackupFilesDir, "journal.preferences_pb") },
     ).also { journalStore = it }
 

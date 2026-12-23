@@ -40,6 +40,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-011-admin-reveal-is-recorded|ADR-011]] — Admin number reveal is recorded and shown as such (accepted)
 - [[decisions/ADR-012-brand-identity|ADR-012]] — Brand identity and icon set (accepted)
 - [[decisions/ADR-013-ui-parity-gate|ADR-013]] — UI parity gate between Android and web (accepted)
+- [[decisions/ADR-014-incoming-calls-and-keyed-hash|ADR-014]] — Incoming calls only, keyed number hash (accepted)
 
 ## PRDs & plans
 

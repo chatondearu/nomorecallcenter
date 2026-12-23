@@ -1,8 +1,10 @@
+import { createHash, createHmac } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import {
   eventsRetentionDays,
   hashCallerNumber,
   isEventAction,
+  keyNumberHash,
   normalizeCallerNumber,
   normalizeEventHash,
   normalizeEventPrefix,
@@ -29,10 +31,17 @@ describe('normalizeCallerNumber', () => {
     expect(normalizeCallerNumber('1')).toBeNull()
   })
 
-  it('hashes the normalized digits', () => {
+  it('keys the hash of the normalized digits with the instance secret', () => {
+    const sha = createHash('sha256').update('33612345678').digest('hex')
     const hash = hashCallerNumber('33612345678')
-    expect(hash).toHaveLength(64)
-    expect(hash).toBe(hashCallerNumber('33612345678'))
+    expect(hash).toBe(createHmac('sha256', 'test-secret').update(sha).digest('hex'))
+    expect(hash).toBe(keyNumberHash(sha))
+    expect(hash).not.toBe(keyNumberHash(sha, 'another-secret'))
+    expect(hash).not.toBe(sha)
+  })
+
+  it('refuses to hash without a secret', () => {
+    expect(() => keyNumberHash('a'.repeat(64), '')).toThrow('NUMBER_HASH_SECRET')
   })
 })
 
