@@ -1,4 +1,4 @@
-export { client, db } from './client.js'
+export { client, db, withFirstUserLock } from './client.js'
 export * from './schema/index.js'
 export * from './ttl.js'
 export * from './events.js'

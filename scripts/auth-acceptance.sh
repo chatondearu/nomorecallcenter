@@ -58,6 +58,21 @@ expect_needs_setup() {
 echo "[auth] an empty instance needs setup"
 expect_needs_setup true
 
+# Racing sign-ups on the real Postgres lock. A reserved address closes the race by itself.
+if [[ -z "${BOOTSTRAP_ADMIN_EMAIL:-}" ]]; then
+  echo "[auth] simultaneous first sign-ups create one account"
+  RACE="$(for i in 1 2 3 4 5 6; do
+    curl -sS -o /dev/null -w '%{http_code}\n' -H 'content-type: application/json' \
+      -X POST "${BASE_URL}/api/auth/sign-up/email" \
+      -d "{\"name\":\"Race\",\"email\":\"race${i}@example.com\",\"password\":\"RacePass123!\"}" &
+  done; wait)"
+  [[ "$(grep -c '^200$' <<<"$RACE")" == "1" && "$(grep -c '^403$' <<<"$RACE")" == "5" ]] \
+    || { echo "[auth] race: expected one 200 and five 403, got: ${RACE}"; exit 1; }
+  # Back to an empty instance for the steps below.
+  docker compose exec -T postgres sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "truncate auth.users cascade"'
+  expect_needs_setup true
+fi
+
 echo "[auth] register bootstrap admin"
 SIGNUP_ADMIN="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
   -H 'content-type: application/json' \
