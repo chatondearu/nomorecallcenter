@@ -42,6 +42,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-013-ui-parity-gate|ADR-013]] — UI parity gate between Android and web (accepted)
 - [[decisions/ADR-014-incoming-calls-and-keyed-hash|ADR-014]] — Incoming calls only, keyed number hash (accepted)
 - [[decisions/ADR-015-android-release-signing|ADR-015]] — Android release signing with a sops-encrypted key (accepted)
+- [[decisions/ADR-016-named-block-lists|ADR-016]] — Named block lists and ARCEP NPV source (accepted)
 
 ## PRDs & plans
 
@@ -84,6 +85,10 @@ Index: [[decisions/index|All ADRs]]
 | [[prd/PRD-85-first-run-admin-setup\|PRD-85]] First-run admin setup and account screens | approved |
 | [[archive/plans/PLAN-85-first-run-setup-prototype\|PLAN-85]] Prototype: first-run admin setup | draft |
 | [[archive/plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | in review |
+| [[prd/PRD-132-block-lists\|PRD-132]] Default block lists | approved |
+| [[plans/PLAN-132-android-list-snapshots\|PLAN-132]] Android: separate list snapshots | draft |
+| [[plans/PLAN-133-named-block-lists\|PLAN-133]] Named lists with an admin switch | draft |
+| [[plans/PLAN-134-arcep-npv-seed\|PLAN-134]] ARCEP NPV from one source | draft |
 
 Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
 

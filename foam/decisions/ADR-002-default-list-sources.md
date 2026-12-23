@@ -3,6 +3,7 @@
 - **Status**: accepted
 - **Date**: 2026-10-13
 - **Tags**: #data #license #mvp #explore
+- **Amended by**: [[ADR-016-named-block-lists|ADR-016]] (NPV source, named lists)
 
 ## Context
 
