@@ -48,27 +48,34 @@ const ready = has('sops', ['--version']) && has('age-keygen', ['--version'])
   && has('keytool', ['-help']) && Boolean(process.env.ANDROID_HOME)
 const skip = !ready && !process.env.NMCC_REQUIRE_SIGNING_TOOLS && 'sops, age, keytool or ANDROID_HOME missing'
 
-test('setup then release signs the APK, readable with the backup key too', { skip }, () => withRoot((root) => {
+/** Two new keys and a `setup` run with them. */
+function setUp(root, keygenArgs = []) {
   const newKey = (name) => {
     const file = join(root, name)
-    assert.equal(spawnSync('age-keygen', ['-o', file]).status, 0)
-    const shown = spawnSync('age-keygen', ['-y', file], { encoding: 'utf8' })
-    const recipient = shown.stdout.trim()
-    // Throwaway key, and `-y` only ever prints the public half.
-    assert.match(recipient, /^age1[0-9a-z]+$/, `age-keygen -y: status ${shown.status}, stdout ${JSON.stringify(shown.stdout)}, stderr ${JSON.stringify(shown.stderr)}`)
-    return { file, recipient }
+    assert.equal(spawnSync('age-keygen', [...keygenArgs, '-o', file]).status, 0)
+    return { file, recipient: spawnSync('age-keygen', ['-y', file], { encoding: 'utf8' }).stdout.trim() }
   }
   const workstation = newKey('workstation.txt')
   const backup = newKey('backup.txt')
 
   const setup = signing(root, ['setup', backup.recipient], { SOPS_AGE_KEY_FILE: workstation.file })
-  assert.equal(setup.status, 0, `${setup.stderr}key passed: ${JSON.stringify(backup.recipient)} (${backup.recipient.length})`)
-  const secrets = readFileSync(join(root, 'secrets/android-signing.sops.yaml'), 'utf8')
-  assert.match(secrets, /keystore_base64: ENC\[/)
-  assert.match(secrets, /store_password: ENC\[/)
-
+  assert.equal(setup.status, 0, setup.stderr)
+  const secrets = join(root, 'secrets/android-signing.sops.yaml')
+  assert.match(readFileSync(secrets, 'utf8'), /keystore_base64: ENC\[/)
+  assert.match(readFileSync(secrets, 'utf8'), /store_password: ENC\[/)
   // XDG_CONFIG_HOME hides the default keys.txt, which sops reads as well.
-  const release = signing(root, ['release'], { SOPS_AGE_KEY_FILE: backup.file, XDG_CONFIG_HOME: root })
+  return { secrets, backupOnly: { SOPS_AGE_KEY_FILE: backup.file, XDG_CONFIG_HOME: root } }
+}
+
+test('setup then release signs the APK, readable with the backup key too', { skip }, () => withRoot((root) => {
+  const { backupOnly } = setUp(root)
+  const release = signing(root, ['release'], backupOnly)
   assert.equal(release.status, 0, release.stdout + release.stderr)
   assert.match(release.stdout, /Certificate SHA-256: [0-9a-f]{64}/)
+}))
+
+test('post-quantum age keys encrypt and decrypt', { skip }, () => withRoot((root) => {
+  const { secrets, backupOnly } = setUp(root, ['-pq'])
+  const decrypt = spawnSync('sops', ['decrypt', secrets], { env: { ...process.env, ...backupOnly } })
+  assert.equal(decrypt.status, 0, String(decrypt.stderr))
 }))
