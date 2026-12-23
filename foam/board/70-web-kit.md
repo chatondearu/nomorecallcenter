@@ -1,8 +1,8 @@
 ---
 title: "feat(ui): build the web kit on Reka UI with the web density profile"
-status: in-review
+status: done
 priority: P0
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 70
 blocked_by: [69]
 ---
@@ -16,7 +16,7 @@ Closes: ADM-05, ADM-09 (component), ADM-11 (component), X-06 (Toast), SITE-03 (C
 Blocked by: #69
 
 - PRD: [[../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
-- Plan: [[../plans/PLAN-70-web-kit|PLAN-70]]
+- Plan: [[../archive/plans/PLAN-70-web-kit|PLAN-70]]
 - Prototype: `design/prototypes/index.html` (Kit › Expression web), `design/prototypes/assets/kit.css`
 
 ## Acceptance

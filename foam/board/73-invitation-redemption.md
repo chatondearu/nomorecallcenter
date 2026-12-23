@@ -1,8 +1,8 @@
 ---
 title: "feat(site): invitation redemption page and flow (X-01)"
-status: in-review
+status: done
 priority: P0
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 73
 blocked_by: [70, 71]
 ---
@@ -16,7 +16,7 @@ Closes: X-01 (page, invitation read, link), audit decision 2. Epic #68.
 Blocked by: #70, #71
 
 - PRD: [[../prd/PRD-73-public-site-and-invitation|PRD-73]]
-- Plan: [[../plans/PLAN-73-invitation-redemption|PLAN-73]]
+- Plan: [[../archive/plans/PLAN-73-invitation-redemption|PLAN-73]]
 - Prototype: `design/prototypes/site/02-join.html`
 
 ## Acceptance

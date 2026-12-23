@@ -1,7 +1,7 @@
 # PLAN-85 — Prototype: first-run admin setup
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-85-first-run-admin-setup|PRD-85]]
+- **PRD**: [[../../prd/PRD-85-first-run-admin-setup|PRD-85]]
 - **GitHub**: [#85](https://github.com/chatondearu/nomorecallcenter/issues/85)
 - **Date**: 2026-12-22
 
@@ -13,8 +13,8 @@ Add the setup page to the admin prototypes and one state to the sign-in prototyp
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Generated roles from `assets/tokens.css`, kit classes from `assets/kit.css`, no raw hex, French copy |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | The first account is the admin; later accounts need an invitation; the page invents no other rule |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Generated roles from `assets/tokens.css`, kit classes from `assets/kit.css`, no raw hex, French copy |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | The first account is the admin; later accounts need an invitation; the page invents no other rule |
 
 Do not violate accepted ADRs without superseding them.
 

@@ -1,7 +1,7 @@
 # PLAN-71 — Brand identity
 
 - **Status**: verify
-- **PRD**: [[../prd/PRD-71-brand-identity|PRD-71]]
+- **PRD**: [[../../prd/PRD-71-brand-identity|PRD-71]]
 - **GitHub**: [#71](https://github.com/chatondearu/nomorecallcenter/issues/71)
 - **Date**: 2026-12-22
 
@@ -13,9 +13,9 @@ Export the validated identity into the product: adaptive launcher icon and notif
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Role colours only; the three fixed brand colours come from the generated tokens (#69) |
-| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3, `minSdk` 29 (adaptive icon needs no PNG fallback) |
-| [[../decisions/ADR-008-distribution-channels\|ADR-008]] | F-Droid / GitHub builds: no proprietary asset, no network font or icon |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Role colours only; the three fixed brand colours come from the generated tokens (#69) |
+| [[../../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3, `minSdk` 29 (adaptive icon needs no PNG fallback) |
+| [[../../decisions/ADR-008-distribution-channels\|ADR-008]] | F-Droid / GitHub builds: no proprietary asset, no network font or icon |
 
 Do not violate accepted ADRs without superseding them.
 

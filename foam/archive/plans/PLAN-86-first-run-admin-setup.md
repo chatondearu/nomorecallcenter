@@ -1,7 +1,7 @@
 # PLAN-86 — First-run admin setup
 
 - **Status**: in review
-- **PRD**: [[../prd/PRD-85-first-run-admin-setup|PRD-85]]
+- **PRD**: [[../../prd/PRD-85-first-run-admin-setup|PRD-85]]
 - **GitHub**: [#86](https://github.com/chatondearu/nomorecallcenter/issues/86)
 - **Date**: 2026-12-22
 
@@ -15,9 +15,9 @@ Vertical slice: a public read that says whether the instance needs setup, a `/se
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-005-auth-model\|ADR-005]] | The first account is the admin; `BOOTSTRAP_ADMIN_EMAIL` may reserve it; later accounts need an invitation. No change to these rules |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Kit components, UnoCSS only, role colours, French copy |
-| [[../decisions/ADR-004-backend-stack\|ADR-004]] | Nitro handlers in `@nmcc/app`, contracts in `doc/api.md` |
+| [[../../decisions/ADR-005-auth-model\|ADR-005]] | The first account is the admin; `BOOTSTRAP_ADMIN_EMAIL` may reserve it; later accounts need an invitation. No change to these rules |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Kit components, UnoCSS only, role colours, French copy |
+| [[../../decisions/ADR-004-backend-stack\|ADR-004]] | Nitro handlers in `@nmcc/app`, contracts in `doc/api.md` |
 
 Do not violate accepted ADRs without superseding them.
 

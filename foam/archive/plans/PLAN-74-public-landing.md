@@ -1,7 +1,7 @@
 # PLAN-74 — Public landing
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-73-public-site-and-invitation|PRD-73]]
+- **PRD**: [[../../prd/PRD-73-public-site-and-invitation|PRD-73]]
 - **GitHub**: [#74](https://github.com/chatondearu/nomorecallcenter/issues/74)
 - **Date**: 2026-12-22
 
@@ -13,10 +13,10 @@ Rewrite `modules/app/app/pages/index.vue` from the validated landing prototype (
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | UnoCSS only, no new CSS file, kit and brand components, role colours, French copy; Stitch myths stay out (`DESIGN.md` § Correct product framing) |
-| [[../decisions/ADR-008-distribution-channels\|ADR-008]] | Download through GitHub Releases / F-Droid notes |
-| [[../decisions/ADR-010-caller-number-storage\|ADR-010]], [[../decisions/ADR-011-admin-reveal-is-recorded\|ADR-011]] | The privacy section states what the server sees (prefix, hash), that an admin can reveal one number, and that each reveal is recorded — true only once #72 is merged |
-| [[../decisions/ADR-002-default-list-sources\|ADR-002]] | ARCEP attribution (`NOTICE`, LO 2.0) |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | UnoCSS only, no new CSS file, kit and brand components, role colours, French copy; Stitch myths stay out (`DESIGN.md` § Correct product framing) |
+| [[../../decisions/ADR-008-distribution-channels\|ADR-008]] | Download through GitHub Releases / F-Droid notes |
+| [[../../decisions/ADR-010-caller-number-storage\|ADR-010]], [[../../decisions/ADR-011-admin-reveal-is-recorded\|ADR-011]] | The privacy section states what the server sees (prefix, hash), that an admin can reveal one number, and that each reveal is recorded — true only once #72 is merged |
+| [[../../decisions/ADR-002-default-list-sources\|ADR-002]] | ARCEP attribution (`NOTICE`, LO 2.0) |
 
 Do not violate accepted ADRs without superseding them.
 

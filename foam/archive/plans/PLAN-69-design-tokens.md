@@ -1,7 +1,7 @@
 # PLAN-69 — Design tokens for web and Android
 
 - **Status**: verify
-- **PRD**: [[../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
+- **PRD**: [[../../prd/PRD-69-design-tokens-and-web-kit|PRD-69]]
 - **GitHub**: [#69](https://github.com/chatondearu/nomorecallcenter/issues/69)
 - **Date**: 2026-12-22
 
@@ -13,9 +13,9 @@ Fix the unreadable primary button first (ADM-01). Then promote the prototype tok
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Seed `#1A6352`, `SchemeTonalSpot`, generated output canonical (amendment 2026-12-21); decision 4: Android tokens exported from the shared source; no raw hex in components |
-| [[../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3 |
-| [[../decisions/ADR-004-backend-stack\|ADR-004]] | pnpm workspace, `@nmcc/shared` owns the Uno preset |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Seed `#1A6352`, `SchemeTonalSpot`, generated output canonical (amendment 2026-12-21); decision 4: Android tokens exported from the shared source; no raw hex in components |
+| [[../../decisions/ADR-003-android-client-stack\|ADR-003]] | Compose Material 3 |
+| [[../../decisions/ADR-004-backend-stack\|ADR-004]] | pnpm workspace, `@nmcc/shared` owns the Uno preset |
 
 Do not violate accepted ADRs without superseding them.
 
