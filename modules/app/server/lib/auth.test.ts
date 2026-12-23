@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { handleAuth } from './auth'
 
 const store = vi.hoisted(() => ({
@@ -35,15 +35,30 @@ vi.mock('../utils/invites', () => ({
   consumeInvite: async () => null,
 }))
 
-function signUp(email: string) {
+function post(body: string | ReadableStream) {
   return handleAuth(new Request('http://localhost:3000/api/auth/sign-up/email', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'origin': 'http://localhost:3000' },
-    body: JSON.stringify({ name: 'First', email, password: 'FirstPass123!' }),
-  }))
+    body,
+    duplex: 'half',
+  } as RequestInit))
+}
+
+function signUp(email: string) {
+  return post(JSON.stringify({ name: 'First', email, password: 'FirstPass123!' }))
 }
 
 describe('handleAuth', () => {
+  beforeEach(() => {
+    store.user.length = 0
+  })
+
+  it('does not hold the lock while a request body is still arriving', async () => {
+    void post(new ReadableStream()) // never closes
+
+    expect((await signUp('fast@example.com')).status).toBe(200)
+  })
+
   it('lets one of several simultaneous first sign-ups through, as the only admin', async () => {
     const responses = await Promise.all(['a', 'b', 'c'].map(name => signUp(`${name}@example.com`)))
 
