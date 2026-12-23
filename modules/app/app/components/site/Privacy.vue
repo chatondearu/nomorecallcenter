@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { repoUrl } from '../../utils/links'
 
-// Checked against the code: the app sends the first 8 digits (`EventReporter.kt`), incoming and
-// outgoing calls alike, and the hash is an unsalted SHA-256 (`modules/db/src/events.ts`).
+// Checked against the code: the app sends the number and its first 8 digits (`EventReporter.kt`)
+// for incoming and outgoing calls and for blocked SMS (`SmsFilterReceiver.kt`); the hash is an
+// unsalted SHA-256 (`modules/db/src/events.ts`); reveal records last 12 months (ADR-011).
 const sample = 'text-[length:clamp(1.375rem,1.4vw_+_1rem,2rem)] leading-[1.3] num flex flex-wrap items-baseline gap-x-md gap-y-xs'
 const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label-lg text-system-on-surface-variant'
 </script>
@@ -32,7 +33,7 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
           +33 1 99 00 01 42
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
-          Le numéro complet, dans votre historique. Vos contacts ne quittent jamais le téléphone.
+          Le numéro complet, dans votre historique. Votre carnet de contacts n’est pas envoyé&nbsp;; les numéros de vos appels, contacts compris, le sont.
         </p>
       </li>
       <li class="grid gap-sm border-t border-system-outline-variant py-lg">
@@ -44,8 +45,9 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
           <small :class="tag">supprimé après 90 jours</small>
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
-          Votre compte, vos règles et les appels analysés par l’application, entrants comme sortants&nbsp;: numéro, issue et heure.
-          Le délai de 90&nbsp;jours se règle sur chaque instance.
+          Votre compte, vos règles, les appels analysés par l’application, entrants comme sortants, et les expéditeurs
+          des SMS bloqués par son filtre&nbsp;: numéro, issue et heure. Le délai de 90&nbsp;jours se règle sur chaque instance.
+          La trace d’une révélation (membre et début du numéro) est gardée 12&nbsp;mois.
         </p>
       </li>
       <li class="grid gap-sm border-t border-system-outline-variant py-lg">
