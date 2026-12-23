@@ -125,7 +125,7 @@ export function nmccPreset(): Preset {
       'site-split': 'grid gap-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16',
       // A raised card on a tonal band. `dark:` is class-based in presetUno, so `light-dark()`.
       'site-lift': '[background:light-dark(var(--um3-surface-container-lowest),var(--um3-surface-container-high))]',
-      'site-link':'text-system-primary underline underline-offset-2',
+      'site-link': 'text-system-primary underline underline-offset-2',
       // A large call to action on a kit `Button`.
       'site-btn-lg': '!min-h-13 !px-lg !text-[length:1rem]',
       'state-layer': [
