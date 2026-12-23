@@ -216,7 +216,14 @@ private fun RuleMenu(row: RuleRowModel, actions: RuleActions, signedIn: Boolean)
                 text = {
                     Column {
                         Text(PROPOSE_LABEL)
-                        if (!signedIn) Text(PROPOSE_SIGNED_OUT, style = MaterialTheme.typography.bodySmall)
+                        // Its own colour: the explanation stays readable while the item is disabled.
+                        if (!signedIn) {
+                            Text(
+                                PROPOSE_SIGNED_OUT,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
                 enabled = signedIn,
