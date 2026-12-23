@@ -1,6 +1,6 @@
 ---
 title: "feat(lists): named block lists the instance admin switches on or off"
-status: ready
+status: in-progress
 priority: P1
 updated: 2026-12-23
 github_issue: 133
