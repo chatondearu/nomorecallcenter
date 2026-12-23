@@ -11,7 +11,8 @@ const REPO = join(import.meta.dirname, '..')
 const ROOT = realpathSync(process.env.NMCC_SIGNING_ROOT || REPO)
 const SECRETS = 'secrets/android-signing.sops.yaml'
 const ALIAS = 'nmcc'
-const AGE_RECIPIENT = /^age1[02-9ac-hj-np-z]{58}$/
+// X25519 (`age1…`) or post-quantum (`age1pq1…`, the `age-keygen` default since age 1.4).
+const AGE_RECIPIENT = /^age1(?:[02-9ac-hj-np-z]{58}|pq1[02-9ac-hj-np-z]{1952})$/
 
 const keyFile = process.env.SOPS_AGE_KEY_FILE || join(homedir(), '.config/sops/age/keys.txt')
 // sops looks elsewhere by default on macOS: give it the same file everywhere.

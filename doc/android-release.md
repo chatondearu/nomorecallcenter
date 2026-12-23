@@ -4,6 +4,10 @@ Decision and risks: [ADR-015](../foam/decisions/ADR-015-android-release-signing.
 encrypted key is `secrets/android-signing.sops.yaml`. `nix develop` provides JDK, Android SDK,
 `sops` and `age`; `mise install` provides `sops` and `age` alone.
 
+Both age key types work: X25519 (`age1...`, what the pinned age 1.3.2 generates) and
+post-quantum (`age1pq1...`, about 2000 characters; `age-keygen -pq`, and the default from age
+1.4). Keep `sops` and `age` at the versions of `mise.toml` or newer.
+
 ## First setup (once, by the maintainer)
 
 1. Workstation age key, if `~/.config/sops/age/keys.txt` does not exist:

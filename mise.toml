@@ -5,9 +5,10 @@
 [tools]
 node = "22"
 pnpm = "10.15.0"
-# Android release signing (ADR-015).
-sops = "3"
-age = "1"
+# Android release signing (ADR-015). Exact pins, as in flake.lock: age 1.4 changed the
+# key type `age-keygen` makes by default.
+sops = "3.13.3"
+age = "1.3.2"
 
 [settings]
 # Prefer prebuilt Node binaries. On NixOS enable nix-ld (or fall back to
