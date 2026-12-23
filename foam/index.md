@@ -81,7 +81,7 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-84-ui-parity-check\|PLAN-84]] UI parity check (tokens, components, captures, CI) | in review |
 | [[prd/PRD-85-first-run-admin-setup\|PRD-85]] First-run admin setup and account screens | approved |
 | [[plans/PLAN-85-first-run-setup-prototype\|PLAN-85]] Prototype: first-run admin setup | draft |
-| [[plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | draft |
+| [[plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | in review |
 
 Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
 

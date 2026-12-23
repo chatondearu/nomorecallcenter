@@ -1,8 +1,8 @@
 ---
 title: "feat(admin): first-run setup page and first administrator account"
-status: ready
+status: in-review
 priority: P1
-updated: 2026-12-22
+updated: 2026-12-23
 github_issue: 86
 blocked_by: [70, 73, 79, 85]
 ---

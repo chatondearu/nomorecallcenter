@@ -53,7 +53,6 @@ watch(() => invite.value?.email, (bound) => {
     email.value = bound
 }, { immediate: true })
 const password = ref('')
-const showPassword = ref(false)
 const busy = ref(false)
 const failure = ref('')
 
@@ -130,42 +129,12 @@ const link = 'text-system-primary underline underline-offset-2'
         </header>
 
         <form method="post" class="flex flex-col gap-md" @submit.prevent="createAccount">
-          <!-- Account fields: one block, moved to a shared component by #86 (PRD-85). -->
-          <Field v-model="name" label="Nom" name="name" autocomplete="name" required />
-          <Field
-            v-model="email"
-            label="Adresse e-mail"
-            type="email"
-            name="email"
-            autocomplete="email"
-            :spellcheck="false"
-            :readonly="!!invite?.email"
-            :supporting-text="invite?.email ? 'L’invitation est liée à cette adresse : elle ne peut pas être modifiée.' : undefined"
-            required
+          <AccountFields
+            v-model:name="name"
+            v-model:email="email"
+            v-model:password="password"
+            :bound-email="!!invite?.email"
           />
-          <Field
-            v-model="password"
-            label="Mot de passe"
-            :type="showPassword ? 'text' : 'password'"
-            name="password"
-            autocomplete="new-password"
-            :spellcheck="false"
-            supporting-text="8 caractères au minimum."
-            :minlength="8"
-            required
-          >
-            <template #trailing>
-              <button
-                type="button"
-                class="min-h-control min-w-target flex cursor-pointer items-center justify-center border-0 rounded-control bg-transparent text-system-on-surface-variant state-layer max-md:min-h-target"
-                aria-label="Afficher le mot de passe"
-                :aria-pressed="showPassword"
-                @click="showPassword = !showPassword"
-              >
-                <NmccIcon name="eye" :size="20" />
-              </button>
-            </template>
-          </Field>
 
           <Banner v-if="failure" tone="error">
             {{ failure }}

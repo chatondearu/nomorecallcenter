@@ -48,12 +48,23 @@ done
 echo "[auth] drizzle migrate"
 DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db drizzle:migrate
 
+# expect_needs_setup <true|false>: what the admin reads to choose setup or sign-in.
+expect_needs_setup() {
+  local read
+  read="$(curl -fsS "${BASE_URL}/api/setup")"
+  [[ "$read" == "{\"needsSetup\":$1}" ]] || { echo "[auth] /api/setup: expected needsSetup $1, got ${read}"; exit 1; }
+}
+
+echo "[auth] an empty instance needs setup"
+expect_needs_setup true
+
 echo "[auth] register bootstrap admin"
 SIGNUP_ADMIN="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
   -H 'content-type: application/json' \
   -X POST "${BASE_URL}/api/auth/sign-up/email" \
   -d "{\"name\":\"Admin\",\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}")"
 echo "$SIGNUP_ADMIN" | grep -q "$ADMIN_EMAIL"
+expect_needs_setup false
 
 echo "[auth] session /api/me as admin"
 ME_ADMIN="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "${BASE_URL}/api/me")"

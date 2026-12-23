@@ -97,6 +97,8 @@ const STATUS_TONES: Pair[] = [
 
 // Text painted by each component, as (text class, background class). 4.5:1.
 const TEXT_PAIRS: Record<string, Pair[]> = {
+  // The password visibility icon; the fields are Field.vue.
+  'AccountFields.vue': [['text-system-on-surface-variant', 'bg-system-surface', PAGE]],
   'Banner.vue': [
     ['text-system-on-secondary-container', 'bg-system-secondary-container'],
     textPair('banner.watch'),
