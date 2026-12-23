@@ -67,7 +67,7 @@ Tracer bullets — finish each slice before the next.
 | Phone cannot reach API | Same Wi‑Fi; firewall allows 3000; use LAN IP not `localhost` |
 | Login fails from phone only | Match `BETTER_AUTH_URL` to Instance URL; restart API container |
 | OEM blocks Call Screening | Test stock-ish device first; document OEM in acceptance notes |
-| Debug APK won’t install over old build | Bump `versionCode` (already 2 on `main`) or uninstall previous debug app |
+| Debug APK won’t install over old build | Bump `versionCode` (already 3 on `main`) or uninstall previous debug app |
 
 ## Test plan
 
