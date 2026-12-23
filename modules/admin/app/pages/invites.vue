@@ -84,6 +84,14 @@ function input(name: 'email' | 'expiresInDays') {
   return form.value?.querySelector<HTMLInputElement>(`input[name="${name}"]`)
 }
 
+/** The header button leaves with its tab: the focus moves to what it opened. */
+async function startInvite() {
+  tab.value = 'invitations'
+  await nextTick()
+  const target = input('email') ?? createdTitle.value
+  target?.focus()
+}
+
 async function createAnother() {
   created.value = null
   await nextTick()
@@ -201,7 +209,7 @@ async function revoke() {
       description="Les comptes de l’instance et les invitations en cours. On ne rejoint l’instance que sur invitation."
     >
       <template v-if="tab === 'members'" #action>
-        <Button @click="tab = 'invitations'">
+        <Button @click="startInvite">
           Inviter un membre
         </Button>
       </template>
