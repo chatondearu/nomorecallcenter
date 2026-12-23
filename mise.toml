@@ -5,6 +5,9 @@
 [tools]
 node = "22"
 pnpm = "10.15.0"
+# Android release signing (ADR-015).
+sops = "3"
+age = "1"
 
 [settings]
 # Prefer prebuilt Node binaries. On NixOS enable nix-ld (or fall back to

@@ -10,6 +10,7 @@ English docs for operators and integrators.
 | [api.md](api.md) | REST API contracts |
 | [configuration.md](configuration.md) | Environment variables |
 | [deployment.md](deployment.md) | Compose / OCI (GHCR) / full self-host smoke |
+| [android-release.md](android-release.md) | Signed APK: key setup, workstations, backup, release steps |
 | [../NOTICE](../NOTICE) | AGPL + ARCEP LO 2.0 / CC BY-SA list attribution |
 | [../android/README.md](../android/README.md) | Android build, GitHub Release, F-Droid notes |
 

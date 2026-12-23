@@ -41,7 +41,10 @@
     "design:shot": "bash scripts/cda-design-shot.sh",
     "android:emulator": "bash scripts/android-emulator.sh",
     "android:emulator:daemon": "ANDROID_EMULATOR_DAEMON=1 bash scripts/android-emulator.sh",
-    "android:design:capture": "bash scripts/android-design-capture.sh"
+    "android:design:capture": "bash scripts/android-design-capture.sh",
+    "android:signing:setup": "node scripts/android-signing.mjs setup",
+    "android:signing:test": "node --test scripts/android-signing.test.mjs",
+    "android:release": "node scripts/android-signing.mjs release"
   },
   "devDependencies": {
     "@types/node": "catalog:",

@@ -19,6 +19,10 @@ design/shots/
 coverage
 *.tsbuildinfo
 data/
+# Signing material is committed only sops-encrypted (secrets/, ADR-015).
+*.jks
+*.keystore
+*.p12
 android/.gradle
 android/local.properties
 android/**/build

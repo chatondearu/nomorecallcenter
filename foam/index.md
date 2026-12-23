@@ -41,6 +41,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-012-brand-identity|ADR-012]] — Brand identity and icon set (accepted)
 - [[decisions/ADR-013-ui-parity-gate|ADR-013]] — UI parity gate between Android and web (accepted)
 - [[decisions/ADR-014-incoming-calls-and-keyed-hash|ADR-014]] — Incoming calls only, keyed number hash (accepted)
+- [[decisions/ADR-015-android-release-signing|ADR-015]] — Android release signing with a sops-encrypted key (accepted)
 
 ## PRDs & plans
 

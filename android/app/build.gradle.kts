@@ -17,8 +17,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Set by `pnpm android:release` (ADR-015). Without it a release build stays unsigned.
+    val releaseKeystore = System.getenv("NMCC_KEYSTORE_FILE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("NMCC_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NMCC_KEY_ALIAS")
+                keyPassword = System.getenv("NMCC_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Installs next to the release app, which is signed with another key.
+            applicationIdSuffix = ".debug"
+        }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

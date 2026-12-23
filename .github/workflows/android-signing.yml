@@ -1,0 +1,45 @@
+# Release signing (ADR-015), exercised end to end with throwaway keys. No repository secret.
+name: android-signing
+
+on:
+  pull_request:
+    paths: &paths
+      - 'android/**'
+      - 'scripts/android-signing*'
+      - 'mise.toml'
+      - 'package.json'
+      - '.github/workflows/android-signing.yml'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  signing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node, pnpm, sops and age from mise.toml.
+      - uses: jdx/mise-action@v2
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+
+      - name: Debug build and matcher tests, without secrets
+        run: ./android/gradlew -p android :matcher:test :app:assembleDebug
+
+      - name: Setup and signed release with throwaway keys
+        run: pnpm android:signing:test
+        env:
+          NMCC_REQUIRE_SIGNING_TOOLS: '1'
