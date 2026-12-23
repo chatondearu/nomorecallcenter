@@ -15,7 +15,7 @@ Base URL defaults to `http://localhost:3000`. Session cookies come from Better A
 - `POST /api/auth/sign-up/email` — first user becomes admin; later signups need `inviteToken`.
 - `POST /api/auth/sign-in/email` — email/password session cookie.
 - `GET /api/me` — authenticated; returns `{ user: { id, email, name, role } }`.
-- `POST /api/invites` — admin only; create invite `{ email?, expiresInDays? }` → `{ invite, token, url }`. `url` is `<BETTER_AUTH_URL>/rejoindre?invitation=<token>`, the page where the invited person creates the account.
+- `POST /api/invites` — admin only; create invite `{ email?, expiresInDays? }` → `{ invite, token, url }`. `url` is `<BETTER_AUTH_URL>/rejoindre?invitation=<token>`, the page where the invited person creates the account. `400` when `email` is not an address or the duration is out of range.
 - `GET /api/invites/by-token/:token` — public (the token is the right to read). Valid invite → `{ email, expiresAt }`, `email` being `null` when the invite is not bound. Unknown, used and expired tokens all answer the same `404`.
 
 ## Members and invitations (admin)
@@ -23,7 +23,7 @@ Base URL defaults to `http://localhost:3000`. Session cookies come from Better A
 | Method | Path | Notes |
 | ------ | ---- | ----- |
 | `GET` | `/api/admin/members` | `{ members: [{ id, email, role, createdAt }] }`, oldest first |
-| `GET` | `/api/invites` | `{ invites: [{ id, email, expiresAt, createdAt, state, usedByEmail, url }] }`, pending first, then latest expiry first. `state`: `pending` \| `used` \| `expired`. `url` is `null` unless `pending`; the token is not a separate field |
+| `GET` | `/api/invites` | `{ invites: [{ id, email, expiresAt, createdAt, state, usedByEmail, url }] }`, pending first, then latest expiry first. `state`: `pending` \| `used` \| `expired`. `url` is `null` unless `pending`; the token is not a separate field. Sent with `Cache-Control: no-store` |
 | `DELETE` | `/api/invites/:id` | revoke: deletes an unused invitation, expired or not → `{ ok }`; `400` invalid id, `404` unknown, `409` already used |
 
 Admin only (`403` for members).
