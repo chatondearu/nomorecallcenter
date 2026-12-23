@@ -44,13 +44,13 @@ Reference: `design/prototypes/admin/05-events.html`.
 
 ## Tasks
 
-- [ ] Feed: `memberEmail`, `action` and `userId` filters
-- [ ] Table with status pills, short hash with copy
-- [ ] New-events banner; stable rows
-- [ ] Reveal dialog, revealed row, "Masquer", "Déjà révélé" line
-- [ ] Filters with count and clear
-- [ ] `stats-acceptance.sh`: feed filters; `memberEmail` present
-- [ ] `doc/api.md`
+- [x] Feed: `memberEmail`, `action` and `userId` filters
+- [x] Table with status pills, short hash with copy
+- [x] New-events banner; stable rows
+- [x] Reveal dialog, revealed row, "Masquer", "Déjà révélé" line
+- [x] Filters with count and clear
+- [x] `stats-acceptance.sh`: feed filters; `memberEmail` present (written, not run yet)
+- [x] `doc/api.md`
 
 ## Risks & mitigations
 

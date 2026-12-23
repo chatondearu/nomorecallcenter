@@ -189,6 +189,8 @@ Admin extras on the same response:
 
 `GET /api/admin/events/feed?limit=50` — **admin only** (`403` for members).
 
-Returns `{ retentionCutoff, events: [{ id, prefix, hash, action, userId, occurredAt, reveal }] }` ordered newest-first (max `limit` 200).
+Returns `{ retentionCutoff, events: [{ id, prefix, hash, action, userId, memberEmail, occurredAt, reveal }] }` ordered newest-first (max `limit` 200).
+
+Optional filters, applied before `limit`: `action` (`screened` | `blocked` | `allowed`) and `userId` (member id, uuid). Any other value answers `400`.
 
 `reveal` is `null` when the event was never revealed, else the latest reveal: `{ "at": "<ISO date>", "by": "<admin e-mail>" }`. `by` is `null` when the admin account no longer exists.

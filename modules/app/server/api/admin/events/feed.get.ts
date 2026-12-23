@@ -1,10 +1,13 @@
-import { callEvents, db, numberReveals, retentionCutoff, users } from '@nmcc/db'
-import { desc, eq, gte, inArray } from 'drizzle-orm'
+import { callEvents, db, isEventAction, numberReveals, retentionCutoff, users } from '@nmcc/db'
+import { and, desc, eq, gte, inArray } from 'drizzle-orm'
 import { requireAdminSession } from '../../../utils/auth-session'
 import { purgeExpiredEvents, purgeExpiredReveals } from '../../../utils/events-retention'
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 /**
  * Admin-only near-live poll feed of recent instance events (ADR-006).
+ * Optional filters: `action`, `userId`.
  */
 export default defineEventHandler(async (event) => {
   await requireAdminSession(event)
@@ -19,6 +22,12 @@ export default defineEventHandler(async (event) => {
     ? Math.min(Math.max(Math.floor(limitRaw), 1), 200)
     : 50
 
+  const { action, userId } = query
+  if (action !== undefined && !isEventAction(action))
+    throw createError({ statusCode: 400, statusMessage: 'Invalid action' })
+  if (userId !== undefined && (typeof userId !== 'string' || !UUID_RE.test(userId)))
+    throw createError({ statusCode: 400, statusMessage: 'Invalid userId' })
+
   const rows = await db
     .select({
       id: callEvents.id,
@@ -26,10 +35,16 @@ export default defineEventHandler(async (event) => {
       numberHash: callEvents.numberHash,
       action: callEvents.action,
       userId: callEvents.userId,
+      memberEmail: users.email,
       occurredAt: callEvents.occurredAt,
     })
     .from(callEvents)
-    .where(gte(callEvents.occurredAt, cutoff))
+    .innerJoin(users, eq(users.id, callEvents.userId))
+    .where(and(
+      gte(callEvents.occurredAt, cutoff),
+      action ? eq(callEvents.action, action) : undefined,
+      userId ? eq(callEvents.userId, userId) : undefined,
+    ))
     .orderBy(desc(callEvents.occurredAt))
     .limit(limit)
 
@@ -56,6 +71,7 @@ export default defineEventHandler(async (event) => {
       hash: r.numberHash,
       action: r.action,
       userId: r.userId,
+      memberEmail: r.memberEmail,
       occurredAt: r.occurredAt.toISOString(),
       reveal: latest.get(r.id) ?? null,
     })),

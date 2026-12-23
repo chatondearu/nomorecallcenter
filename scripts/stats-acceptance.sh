@@ -185,6 +185,32 @@ if (e.prefix == null && e.hash == null) {
 console.log("[stats] admin feed OK count=" + j.events.length);
 ' "$FEED_JSON"
 
+echo "[stats] admin feed: member e-mail, action and member filters"
+MEMBER_ID="$(psql_scalar "select id from auth.users where email = '${USER_EMAIL}'")"
+for CASE in "action=blocked:1" "userId=${MEMBER_ID}:2" "action=screened&userId=${MEMBER_ID}:0"; do
+  FILTER_JSON="$(curl -fsS -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/admin/events/feed?${CASE%:*}")"
+  node -e '
+const j = JSON.parse(process.argv[1]);
+const [query, count] = process.argv[2].split(":");
+const params = new URLSearchParams(query);
+const member = process.argv[3];
+const ok = (e) => (!params.has("action") || e.action === params.get("action"))
+  && (!params.has("userId") || (e.userId === params.get("userId") && e.memberEmail === member));
+if (j.events.length !== Number(count) || !j.events.every((e) => e.memberEmail && ok(e))) {
+  console.error("feed filter " + query, j); process.exit(2);
+}
+' "$FILTER_JSON" "$CASE" "$USER_EMAIL"
+done
+for BAD in "action=nope" "userId=nope"; do
+  HTTP_BAD="$(curl -sS -o /tmp/nmcc-stats-feed.json -w '%{http_code}' \
+    -c "$COOKIE_ADMIN" -b "$COOKIE_ADMIN" "${BASE_URL}/api/admin/events/feed?${BAD}" || true)"
+  if [[ "$HTTP_BAD" != "400" ]]; then
+    echo "[stats] expected 400 for feed?${BAD}, got HTTP ${HTTP_BAD}"
+    exit 1
+  fi
+done
+echo "[stats] feed filters OK"
+
 echo "[stats] ingest clear number; member reads hash only"
 CLEAR_NUMBER="0612345678"
 NORMALIZED="33612345678"
