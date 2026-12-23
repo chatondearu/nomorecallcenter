@@ -39,6 +39,12 @@
     "state": "members"
   },
   {
+    "surface": "admin",
+    "route": "/events",
+    "prototype": "admin/05-events.html",
+    "state": "table"
+  },
+  {
     "surface": "android",
     "screen": "onboarding",
     "prototype": "android/01-onboarding.html",

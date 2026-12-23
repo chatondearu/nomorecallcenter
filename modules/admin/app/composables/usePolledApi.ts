@@ -2,7 +2,7 @@
  * A page resource read in the browser every 5 s. A failed read keeps the last data.
  * While `paused` is true (a dialog is open) nothing is read or replaced.
  */
-export function usePolledApi<T>(path: string, paused: () => boolean = () => false) {
+export function usePolledApi<T>(path: string | (() => string), paused: () => boolean = () => false) {
   const { apiFetch, errorMessage } = useApi()
   const route = useRoute()
   const data = shallowRef<T | null>(null)
@@ -14,7 +14,7 @@ export function usePolledApi<T>(path: string, paused: () => boolean = () => fals
   async function load() {
     const call = ++latest
     try {
-      const next = await apiFetch<T>(path)
+      const next = await apiFetch<T>(typeof path === 'function' ? path() : path)
       if (call !== latest || paused())
         return
       data.value = next

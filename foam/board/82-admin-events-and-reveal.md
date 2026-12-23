@@ -1,6 +1,6 @@
 ---
 title: "feat(admin): events table with recorded reveal"
-status: ready
+status: in-review
 priority: P1
 updated: 2026-12-22
 github_issue: 82
