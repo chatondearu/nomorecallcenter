@@ -13,19 +13,25 @@ git clone ${repoUrl}
 cd nomorecallcenter
 pnpm install
 
+# AVANT le premier lancement : dans .env, changez POSTGRES_PASSWORD,
+# BETTER_AUTH_SECRET et le mot de passe dans DATABASE_URL
+cp .env.example .env
+\${EDITOR:-nano} .env
+
 # Postgres et l’API
 docker compose up -d --build
 curl -fsS http://127.0.0.1:3000/api/health
 
 # Le schéma, puis la liste ARCEP
-export DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc
+export DATABASE_URL=postgresql://nmcc:VOTRE_MOT_DE_PASSE@localhost:5432/nmcc
 pnpm db:migrate
 pnpm lists:seed
 
-# Le premier compte devient administrateur
+# Le premier compte devient administrateur. Mettez VOTRE e-mail et VOTRE mot de passe :
+# aucun écran ne permet de le changer ensuite
 curl -fsS -X POST http://127.0.0.1:3000/api/auth/sign-up/email \\
   -H 'content-type: application/json' \\
-  -d '{"name":"Admin","email":"admin@example.com","password":"change-me-now"}'
+  -d '{"name":"Admin","email":"VOTRE_EMAIL","password":"VOTRE_MOT_DE_PASSE_ADMIN"}'
 
 # L’interface d’administration, sur http://127.0.0.1:3001
 pnpm dev:admin`
@@ -67,8 +73,10 @@ async function copy() {
         Lire le guide d’installation
       </Button>
       <p class="text-body-md text-system-on-surface-variant">
-        Avant tout usage réel, changez <code class="font-mono">POSTGRES_PASSWORD</code> et <code class="font-mono">BETTER_AUTH_SECRET</code>
-        (voir <code class="font-mono">.env.example</code>) ainsi que le mot de passe du premier compte&nbsp;: les valeurs par défaut sont publiques.
+        Avant le premier lancement, copiez <code class="font-mono">.env.example</code> vers <code class="font-mono">.env</code>, changez
+        <code class="font-mono">POSTGRES_PASSWORD</code> et <code class="font-mono">BETTER_AUTH_SECRET</code>, et adaptez
+        <code class="font-mono">DATABASE_URL</code>&nbsp;: les valeurs par défaut sont publiques, et le mot de passe de la base
+        ne change plus une fois celle-ci créée. Choisissez aussi l’e-mail et le mot de passe du premier compte dans la commande.
       </p>
       <p class="text-body-md text-system-on-surface-variant">
         À savoir&nbsp;: les sauvegardes de la base contiennent des numéros en clair. Traitez-les comme des données sensibles.
