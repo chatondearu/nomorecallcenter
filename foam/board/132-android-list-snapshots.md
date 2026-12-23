@@ -1,6 +1,6 @@
 ---
 title: "fix(android): bundled list and server list share one revision counter"
-status: in-progress
+status: in-review
 priority: P1
 updated: 2026-12-23
 github_issue: 132
