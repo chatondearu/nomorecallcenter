@@ -212,7 +212,7 @@ for BAD in "action=nope" "userId=nope"; do
 done
 echo "[stats] feed filters OK"
 
-echo "[stats] ingest clear number; member reads hash only"
+echo "[stats] ingest clear number; member reads neither number nor hash"
 CLEAR_NUMBER="0612345678"
 NORMALIZED="33612345678"
 SHA_HASH="$(node -e 'const c=require("crypto"); process.stdout.write(c.createHash("sha256").update(process.argv[1]).digest("hex"))' "$NORMALIZED")"
@@ -223,29 +223,27 @@ INGEST_JSON="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" \
   -d "{\"number\":\"${CLEAR_NUMBER}\",\"action\":\"blocked\"}")"
 EVENT_ID="$(node -e '
 const j = JSON.parse(process.argv[1]);
-const hash = process.argv[2];
-const clear = process.argv[3];
-const normalized = process.argv[4];
-if (j.event?.hash !== hash) { console.error("hash mismatch", j); process.exit(2); }
-if (j.event.number || j.event.callerNumber) {
-  console.error("clear number leaked on ingest", j); process.exit(2);
+if (!j.event || "hash" in j.event || j.event.number || j.event.callerNumber) {
+  console.error("number or hash leaked on ingest", j); process.exit(2);
 }
 process.stdout.write(j.event.id);
-' "$INGEST_JSON" "$EXPECT_HASH" "$CLEAR_NUMBER" "$NORMALIZED")"
+' "$INGEST_JSON")"
+if [[ "$(psql_scalar "select number_hash from call_events where id = '${EVENT_ID}'")" != "$EXPECT_HASH" ]]; then
+  echo "[stats] stored hash is not the keyed one"
+  exit 1
+fi
 
-ME_AFTER="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" "${BASE_URL}/api/stats/me")"
-node -e '
-const j = JSON.parse(process.argv[1]);
-const id = process.argv[2];
-const clear = process.argv[3];
-const normalized = process.argv[4];
-const hit = (j.recent || []).find((e) => e.id === id);
-if (!hit || hit.hash !== process.argv[5] || hit.number || hit.callerNumber) {
-  console.error("member recent shape", hit); process.exit(2);
+for SCOPE in me instance; do
+  MEMBER_STATS="$(curl -fsS -c "$COOKIE_USER" -b "$COOKIE_USER" "${BASE_URL}/api/stats/${SCOPE}")"
+  node -e '
+const [body, id, hash, normalized] = process.argv.slice(1);
+const hit = (JSON.parse(body).recent || []).find((e) => e.id === id);
+if (!hit || "hash" in hit || body.includes(hash) || body.includes(normalized)) {
+  console.error("member stats leak the hash or the number", hit); process.exit(2);
 }
-void clear; void normalized;
-console.log("[stats] member GET has hash only");
-' "$ME_AFTER" "$EVENT_ID" "$CLEAR_NUMBER" "$NORMALIZED" "$EXPECT_HASH"
+' "$MEMBER_STATS" "$EVENT_ID" "$EXPECT_HASH" "$NORMALIZED"
+done
+echo "[stats] member stats carry no hash"
 
 echo "[stats] a hash stored before #108 is keyed by migrate, and groups with new ones"
 psql_scalar "update call_events set number_hash = '${SHA_HASH}', number_hash_keyed = false where id = '${EVENT_ID}'" >/dev/null

@@ -1,6 +1,7 @@
 import { callEvents, db } from '@nmcc/db'
 import type { EventAction } from '@nmcc/db'
 import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
+import { memberEvent } from './member-event'
 
 const EMPTY_COUNTERS: Record<EventAction, number> = {
   screened: 0,
@@ -70,7 +71,6 @@ async function recentHistory(userId: string | null, since: Date, limit = 50) {
     .select({
       id: callEvents.id,
       prefix: callEvents.prefix,
-      numberHash: callEvents.numberHash,
       action: callEvents.action,
       occurredAt: callEvents.occurredAt,
       userId: callEvents.userId,
@@ -81,11 +81,7 @@ async function recentHistory(userId: string | null, since: Date, limit = 50) {
     .limit(limit)
 
   return rows.map(r => ({
-    id: r.id,
-    prefix: r.prefix,
-    hash: r.numberHash,
-    action: r.action,
-    occurredAt: r.occurredAt.toISOString(),
+    ...memberEvent(r),
     ...(userId ? {} : { userId: r.userId }),
   }))
 }

@@ -10,6 +10,7 @@ import {
 } from '@nmcc/db'
 import { requireAuthSession } from '../../utils/auth-session'
 import { purgeExpiredEvents } from '../../utils/events-retention'
+import { memberEvent } from '../../utils/member-event'
 
 interface IngestBody {
   prefix?: string
@@ -22,17 +23,6 @@ interface IngestBody {
   /** Forbidden aliases — presence → 400 */
   phone?: unknown
   fullNumber?: unknown
-}
-
-function serializeEvent(row: typeof callEvents.$inferSelect) {
-  return {
-    id: row.id,
-    prefix: row.prefix,
-    hash: row.numberHash,
-    action: row.action,
-    occurredAt: row.occurredAt.toISOString(),
-    userId: row.userId,
-  }
 }
 
 /**
@@ -125,5 +115,5 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: 'Failed to ingest event' })
   }
 
-  return { event: serializeEvent(row) }
+  return { event: { ...memberEvent(row), userId: row.userId } }
 })
