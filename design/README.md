@@ -18,4 +18,7 @@ pnpm design:auth         # saves .playwright/admin.json
 pnpm design:capture      # PNGs under design/shots/ (375 / 768 / 1440)
 ```
 
+`site.invitationPath` is captured a second time with a fresh invitation created through the
+admin session (`site/rejoindre_invited/`), so no token is committed.
+
 Override bases with `DEV_URL_SITE` and `DEV_URL_ADMIN` in `.env`.

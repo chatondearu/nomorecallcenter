@@ -113,7 +113,7 @@ const link = 'text-system-primary underline underline-offset-2'
     <main id="contenu" class="mx-auto max-w-xl w-full flex-1 px-md py-lg">
       <section v-if="view === 'form'" class="flex flex-col gap-lg">
         <header class="flex flex-col gap-sm">
-          <h1 class="text-headline-md">
+          <h1 tabindex="-1" class="text-headline-md">
             Rejoindre cette instance
           </h1>
           <p class="text-system-on-surface-variant">
@@ -170,7 +170,7 @@ const link = 'text-system-primary underline underline-offset-2'
       </section>
 
       <section v-else-if="view === 'unreachable'" class="flex flex-col gap-md">
-        <h1 class="text-headline-md">
+        <h1 tabindex="-1" class="text-headline-md">
           Impossible de lire l’invitation
         </h1>
         <Banner tone="error">

@@ -2,7 +2,8 @@
   "site": {
     "baseEnv": "DEV_URL_SITE",
     "baseDefault": "http://127.0.0.1:3000",
-    "paths": ["/", "/rejoindre"]
+    "paths": ["/", "/rejoindre"],
+    "invitationPath": "/rejoindre"
   },
   "admin": {
     "baseEnv": "DEV_URL_ADMIN",

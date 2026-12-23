@@ -180,6 +180,8 @@ Cleartext HTTP is allowed in the debug app for local self-host
 | `pnpm admin:acceptance` | Moderation path (alternate ports; may wipe volumes) |
 
 All respect `API_PORT`, `POSTGRES_PORT`, and `DATABASE_URL` like `smoke`.
+In `pnpm auth:acceptance` a variable set on the command line
+(`API_PORT=3100 pnpm auth:acceptance`) wins over `.env`.
 
 ## UI parity (Android and web)
 
@@ -221,6 +223,10 @@ pnpm auth:acceptance               # optional once — creates admin@example.com
 pnpm design:auth                   # writes .playwright/admin.json
 pnpm design:capture                # design/shots/{site,admin}/…/w375.png …
 ```
+
+With the admin session, `design:capture` also creates an invitation and captures the
+`/rejoindre` form in `design/shots/site/rejoindre_invited/`. The token is not stored; the
+invitation stays pending in the local database until it expires or is revoked.
 
 Environment (optional in `.env`): `DEV_URL_SITE`, `DEV_URL_ADMIN`, `DESIGN_ADMIN_EMAIL`,
 `DESIGN_ADMIN_PASSWORD`. Single-route capture:

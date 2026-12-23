@@ -5,12 +5,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-# Ports and URLs from .env, as compose and dev-design.sh read them.
+# Ports and URLs from .env. A variable already in the environment wins, as with compose.
 if [[ -f .env ]]; then
+  caller_env="$(export -p)"
   set -a
   # shellcheck disable=SC1091
   source .env
   set +a
+  eval "$caller_env"
 fi
 
 API_PORT="${API_PORT:-3000}"
