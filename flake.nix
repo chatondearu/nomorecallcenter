@@ -47,6 +47,8 @@
             android-tools
             androidSdk
             chromium
+            sops
+            age
           ];
 
           ANDROID_HOME = androidHome;

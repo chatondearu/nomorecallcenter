@@ -41,7 +41,10 @@ Offline validation: open the app → enable Call Screening role → optionally a
 
 ## GitHub Release (APK / AAB)
 
-Unsigned local artifacts for a Release draft (sign before public store / wide sideload):
+Signed APK: `pnpm android:release`, see [`doc/android-release.md`](../doc/android-release.md).
+Debug builds install as `fr.chatondearu.nmcc.debug`, next to the release app.
+
+Unsigned artifacts, without the signing key:
 
 ```bash
 cd android
@@ -56,9 +59,8 @@ Suggested Release checklist:
 2. Notes: instance URL is user-configured; grant **Call Screening** after install.
 3. Point operators at root README self-host smoke + this file.
 
-Signing: use your own keystore (`signingConfigs` in `app/build.gradle.kts`) or
-`apksigner` / Play App Signing later — not required to build unsigned release
-artifacts for CI smoke.
+Signing: the release key is sops-encrypted in the repository (ADR-015). Forks use
+their own key; unsigned release artifacts build without any.
 
 ## F-Droid-oriented notes
 
