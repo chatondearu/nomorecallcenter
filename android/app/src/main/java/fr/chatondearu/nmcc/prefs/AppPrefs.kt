@@ -32,7 +32,11 @@ private val keyJournal = stringPreferencesKey("blocked_journal_json")
  * that key is dropped unsent.
  */
 private val keyUndirectedQueue = stringPreferencesKey("event_queue_json")
-private val keyEventQueue = stringPreferencesKey("incoming_event_queue_json")
+/** Up to 0.4.0 the queue also took calls screened before sign-in, without consent: dropped unsent. */
+private val keyUnconsentedQueue = stringPreferencesKey("incoming_event_queue_json")
+private val keyEventQueue = stringPreferencesKey("consented_event_queue_json")
+/** Server URL the user accepted the disclosure for. Per phone, so not in the backed-up store. */
+private val keyConsentUrl = stringPreferencesKey("consent_server_url")
 private val keyLastScreen = stringPreferencesKey("last_screen_json")
 private var journalStore: DataStore<Preferences>? = null
 
@@ -44,12 +48,15 @@ private var journalStore: DataStore<Preferences>? = null
 @Synchronized
 private fun journalStoreOf(context: Context): DataStore<Preferences> =
     journalStore ?: PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            JournalMigration(context.dataStore, keyJournal, keyUndirectedQueue, keyLastScreen),
-            DropKeyMigration(keyUndirectedQueue),
-        ),
+        migrations = journalMigrations(context.dataStore),
         produceFile = { File(context.noBackupFilesDir, "journal.preferences_pb") },
     ).also { journalStore = it }
+
+internal fun journalMigrations(backedUp: DataStore<Preferences>) = listOf(
+    JournalMigration(backedUp, keyJournal, keyUndirectedQueue, keyLastScreen),
+    DropKeyMigration(keyUndirectedQueue),
+    DropKeyMigration(keyUnconsentedQueue),
+)
 
 class AppPrefs(private val context: Context) {
     private val keyBaseUrl = stringPreferencesKey("base_url")
@@ -157,6 +164,29 @@ class AppPrefs(private val context: Context) {
         journal.edit { it[keyEventQueue] = json }
     }
 
+    suspend fun getConsentUrl(): String = journal.data.first()[keyConsentUrl] ?: ""
+
+    /** Events waiting for another server go with its consent: they are never sent to [url]. */
+    suspend fun giveConsent(url: String) {
+        journal.edit {
+            if (it[keyConsentUrl] != url) it.remove(keyEventQueue)
+            it[keyConsentUrl] = url
+        }
+    }
+
+    /** The queue, when the user consented to [server]; null otherwise. */
+    suspend fun eventQueueFor(server: String): String? {
+        val data = journal.data.first()
+        return if (data[keyConsentUrl] == server) data[keyEventQueue] ?: "[]" else null
+    }
+
+    /** Writes nothing without consent for [server], checked in the same transaction. */
+    suspend fun updateEventQueue(server: String, transform: (String) -> String) {
+        journal.edit {
+            if (it[keyConsentUrl] == server) it[keyEventQueue] = transform(it[keyEventQueue] ?: "[]")
+        }
+    }
+
     suspend fun setLastScreenJson(json: String) {
         journal.edit { it[keyLastScreen] = json }
     }
@@ -204,6 +234,9 @@ class AppPrefs(private val context: Context) {
     /** Clears auth identity only — keeps bundled/local lists for offline screening. */
     suspend fun clearSessionLocal() {
         context.dataStore.edit { it.remove(keyEmail) }
-        journal.edit { it.remove(keyEventQueue) }
+        journal.edit {
+            it.remove(keyEventQueue)
+            it.remove(keyConsentUrl)
+        }
     }
 }

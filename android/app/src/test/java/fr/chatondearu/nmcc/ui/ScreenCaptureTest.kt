@@ -27,6 +27,7 @@ import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.store.JournalEntry
 import fr.chatondearu.nmcc.store.MatchSource
 import fr.chatondearu.nmcc.ui.screens.AddRuleFab
+import fr.chatondearu.nmcc.ui.screens.ConsentContent
 import fr.chatondearu.nmcc.ui.screens.RuleActions
 import fr.chatondearu.nmcc.ui.screens.RuleDraft
 import fr.chatondearu.nmcc.ui.screens.RuleFormContent
@@ -119,6 +120,7 @@ class ScreenCaptureTest {
 
     private val screens: Map<String, @Composable () -> Unit> = mapOf(
         "onboarding" to { OnboardingContent(STEP_VALUE, {}, {}, {}, {}) },
+        "consent" to { ConsentContent("https://appels.example.org", {}, {}, {}) },
         "home" to { Framed("home") { HomeContent(Protection.ACTIVE, calls, {}, {}, now) } },
         "journal" to { Framed("journal") { JournalContent(calls, {}, {}, now) } },
         "rules" to {

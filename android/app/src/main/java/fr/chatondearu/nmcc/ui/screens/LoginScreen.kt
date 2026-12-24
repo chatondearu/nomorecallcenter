@@ -105,23 +105,33 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
     var failure by remember { mutableStateOf<SignInFailure?>(null) }
     var loading by remember { mutableStateOf(false) }
     var invited by rememberSaveable { mutableStateOf(false) }
+    // Not saveable, like the password: a recreated activity is back on the form.
+    var consentFor by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         val storedUrl = app.prefs.baseUrl.first()
         if (baseUrl.isBlank()) baseUrl = storedUrl
         if (email.isBlank()) email = app.prefs.email.first()
-        if (app.api.hasSessionCookie(storedUrl)) {
+        if (app.api.hasSessionCookie(storedUrl) && app.prefs.getConsentUrl() == storedUrl) {
             val alive = withContext(Dispatchers.IO) { runCatching { app.api.me(storedUrl) }.isSuccess }
             if (alive) onLoggedIn()
         }
     }
 
-    fun submit() {
+    /** [accepted] is the answer to the disclosure; without it, one is asked for a new server. */
+    fun submit(accepted: Boolean = false) {
         if (loading) return
         loading = true
         failure = null
         scope.launch {
             val url = baseUrl.trim().trimEnd('/')
+            if (accepted) {
+                app.prefs.giveConsent(url)
+            } else if (app.prefs.getConsentUrl() != url) {
+                consentFor = url
+                loading = false
+                return@launch
+            }
             try {
                 withContext(Dispatchers.IO) {
                     app.api.signIn(url, email.trim(), password)
@@ -144,6 +154,18 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
         }
     }
 
+    consentFor?.let { url ->
+        ConsentScreen(
+            serverUrl = url,
+            onAccept = {
+                consentFor = null
+                submit(accepted = true)
+            },
+            onRefuse = { consentFor = null },
+        )
+        return
+    }
+
     LoginContent(
         LoginState(baseUrl, email, password, showPassword, loading, failure),
         LoginActions(
@@ -151,7 +173,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
             onEmail = { email = it },
             onPassword = { password = it },
             onShowPassword = { showPassword = !showPassword },
-            onSubmit = ::submit,
+            onSubmit = { submit() },
             onInvitation = { invited = true },
         ),
     )
