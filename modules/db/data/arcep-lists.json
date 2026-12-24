@@ -1,0 +1,45 @@
+{
+  "bundleRevision": 5,
+  "lists": [
+    {
+      "slug": "fr-npv",
+      "bundleIdPrefix": "npv",
+      "name": "Numéros polyvalents vérifiés (NPV)",
+      "licence": "CC BY-SA",
+      "attribution": "Prefixes copied from the ARCEP French numbering plan (decision 2018-0881 as amended). Source: https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html",
+      "sourceUrl": "https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html",
+      "sourceDate": "2026-10-16",
+      "prefixes": [
+        "0162",
+        "0163",
+        "0270",
+        "0271",
+        "0377",
+        "0378",
+        "0424",
+        "0425",
+        "0568",
+        "0569",
+        "09475",
+        "09476",
+        "09477",
+        "09478",
+        "09479",
+        "0948",
+        "0949"
+      ]
+    },
+    {
+      "slug": "fr-premium-0892",
+      "bundleIdPrefix": "sva",
+      "name": "Numéros surtaxés 0892",
+      "licence": "CC BY-SA",
+      "attribution": "Premium-rate range of the ARCEP French numbering plan (decision 2018-0881 as amended). Source: https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html",
+      "sourceUrl": "https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html",
+      "sourceDate": "2026-10-16",
+      "prefixes": [
+        "0892"
+      ]
+    }
+  ]
+}

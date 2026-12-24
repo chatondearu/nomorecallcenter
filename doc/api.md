@@ -53,10 +53,10 @@ Response:
   "entries": [
     {
       "id": "uuid",
-      "pattern": "089200",
-      "source": "arcep-majnum",
-      "attribution": "Derived from ARCEP MAJNUM … Licence Ouverte 2.0. …",
-      "sourceDate": "2026-10-14",
+      "pattern": "0892",
+      "source": "arcep-numbering-plan",
+      "attribution": "Premium-rate range of the ARCEP French numbering plan …",
+      "sourceDate": "2026-10-16",
       "active": true,
       "revision": 3
     }
@@ -117,7 +117,7 @@ Admin only (`403` for members). The proposals keep their `approved` status.
 
 ## Named lists (admin)
 
-Every shared entry belongs to one list: `proposals` (approved member proposals) or `fr-premium-0892` (ARCEP seed). The switch applies to every member; there is no per-member choice.
+Every shared entry belongs to one list: `proposals` (approved member proposals), `fr-npv` (ARCEP automated-caller prefixes) or `fr-premium-0892` (premium-rate numbers); the last two come from the seed. The switch applies to every member; there is no per-member choice.
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |

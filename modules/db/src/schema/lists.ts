@@ -21,7 +21,7 @@ export const PREMIUM_LIST_SLUG = 'fr-premium-0892'
 
 /**
  * Shared blocklist entries (prefix patterns) synced to clients.
- * Seeded from ARCEP/data.gouv open data (Licence Ouverte 2.0) — ADR-002.
+ * ARCEP lists are seeded from `data/arcep-lists.json` — ADR-016.
  */
 export const listEntries = pgTable('list_entries', {
   id: uuid('id').primaryKey().defaultRandom(),

@@ -11,7 +11,7 @@ English docs for operators and integrators.
 | [configuration.md](configuration.md) | Environment variables |
 | [deployment.md](deployment.md) | Compose / OCI (GHCR) / full self-host smoke |
 | [android-release.md](android-release.md) | Signed APK: key setup, workstations, backup, release steps |
-| [../NOTICE](../NOTICE) | AGPL + ARCEP LO 2.0 / CC BY-SA list attribution |
+| [../NOTICE](../NOTICE) | AGPL + ARCEP list attribution (CC BY-SA) |
 | [../android/README.md](../android/README.md) | Android build, GitHub Release, F-Droid notes |
 
 The public Nuxt app (`@nmcc/app`, port 3000) serves a French landing: the hero “Un téléphone silencieux, un contrôle limpide.”, a phone mock of one silently rejected call, three steps, and links to the self-host smoke in [deployment.md](deployment.md#full-self-host-smoke) and the F-Droid notes in [android/README.md](../android/README.md#f-droid-oriented-notes). It does not offer open signup.
