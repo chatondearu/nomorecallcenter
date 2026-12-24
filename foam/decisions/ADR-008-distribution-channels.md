@@ -27,6 +27,13 @@ OSS Android app (AGPL) using `ROLE_CALL_SCREENING` (ADR-003) plus self-host back
 - **Negative**: Smaller reach; users must enable unknown sources / F-Droid.
 - **Constraint**: Document role UX for sideload and F-Droid builds.
 
+## Amendments
+
+### 2026-12-24 — Google Play is in scope
+
+[[ADR-017-google-play-distribution|ADR-017]] replaces "Play Store out of MVP" in decision 1.
+The GitHub Releases APK and F-Droid stay.
+
 ## References
 
 - [Decide: Distribution channels for MVP](https://github.com/chatondearu/nomorecallcenter/issues/10)

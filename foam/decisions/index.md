@@ -18,3 +18,4 @@
 | [[ADR-014-incoming-calls-and-keyed-hash\|ADR-014]] | Incoming calls only, keyed number hash | accepted | 2026-12-23 |
 | [[ADR-015-android-release-signing\|ADR-015]] | Android release signing with a sops-encrypted key | accepted | 2026-12-23 |
 | [[ADR-016-named-block-lists\|ADR-016]] | Named block lists and ARCEP NPV source | accepted | 2026-12-23 |
+| [[ADR-017-google-play-distribution\|ADR-017]] | Google Play as a distribution channel | accepted | 2026-12-24 |
