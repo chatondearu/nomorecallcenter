@@ -42,7 +42,7 @@ Routes are listed in [`android-routes.json`](android-routes.json). Same constant
 | Variable | Default | Role |
 | -------- | ------- | ---- |
 | `ANDROID_AVD_NAME` | `nmcc_design` | AVD to create/start |
-| `ANDROID_SYSTEM_IMAGE` | `system-images;android-34;google_apis;x86_64` | `sdkmanager` package |
+| `ANDROID_SYSTEM_IMAGE` | `system-images;android-36;google_apis;x86_64` | `sdkmanager` package |
 | `ANDROID_EMULATOR_HEADLESS` | `0` | Set `1` for `-no-window` |
 | `ANDROID_EMULATOR_DAEMON` | (set by `android:emulator:daemon`) | Exit after boot, leave emulator running |
 | `ANDROID_DESIGN_INSTALL` | `1` | Run `installDebug` before capture |

@@ -26,12 +26,12 @@ Full documentation: [`doc/README.md`](doc/README.md) ·
 
 - Node.js ≥ 22, pnpm ≥ 10
 - Docker + Docker Compose
-- Android: JDK 17 + SDK 35 for APK builds
+- Android: JDK 17 + SDK 36 for APK builds
 
 ## Dev shell (Nix + direnv)
 
 Preferred local setup for humans and agents — pins Node 22, pnpm, JDK 17,
-Android SDK (platforms 35 + build-tools 34/35), and docker-compose.
+Android SDK (platform 36 + build-tools 35), and docker-compose.
 
 ```bash
 # First time (or after cloning)

@@ -36,7 +36,7 @@ jobs:
       # Same platform and build-tools as flake.nix.
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
 
       # Robolectric downloads this jar during the tests with too little retrying: put it in the
       # local Maven repository beforehand, where Robolectric looks first.
@@ -94,7 +94,7 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
 
       - *robolectric-cache
       - *robolectric-fetch

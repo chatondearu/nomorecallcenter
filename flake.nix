@@ -18,16 +18,13 @@
             android_sdk.accept_license = true;
           };
         };
-        # AGP 8.7 + compileSdk 35 (android/app/build.gradle.kts)
+        # AGP 8.10 + compileSdk 36 (android/app/build.gradle.kts)
         androidComposition = pkgs.androidenv.composeAndroidPackages {
           cmdLineToolsVersion = "13.0";
           platformToolsVersion = "37.0.1";
-          # AGP 8.7 pulls build-tools 34; compileSdk 35 needs platform 35.
-          buildToolsVersions = [
-            "34.0.0"
-            "35.0.0"
-          ];
-          platformVersions = [ "35" ];
+          # AGP 8.10 uses build-tools 35; compileSdk 36 needs platform 36.
+          buildToolsVersions = [ "35.0.0" ];
+          platformVersions = [ "36" ];
           includeEmulator = true;
           includeSystemImages = true;
           includeNDK = false;
