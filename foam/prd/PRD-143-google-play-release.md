@@ -13,7 +13,7 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 
 - [ ] First version published on Google Play by Neo Matix Limited
 - [ ] The GitHub APK keeps working as today, SMS filter included
-- [ ] A user can delete their account and its data
+- [ ] A user can download their data and get their account and data deleted
 - [ ] Nothing leaves the phone before the user has read what is sent and agreed
 
 ## Non-goals
@@ -26,8 +26,10 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 
 ### Functional
 
-- [ ] Account deletion in the app and on the web, password required, with a public deletion
-      page naming the app and Neo Matix Limited (#145)
+- [ ] `/compte` on every instance, opened by the app: JSON export (profile, rules, call
+      history) and deletion with password; per instance `request` (default, processed by an
+      admin within one month, pending state shown) or `immediate`; public deletion page naming
+      the app and Neo Matix Limited (#145)
 - [ ] In-app disclosure and consent before collection and before the contacts prompt (#151)
 - [ ] `play` AAB without SMS permissions or SMS UI (#147)
 - [ ] Play Console checklist: Data safety, listing FR+EN, screenshots, app access, content
@@ -43,6 +45,7 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 | ----- | ---- | ------ |
 | Account deletion | In-app path and web link when an account can be created in the app, or through a web flow the app sends to | [13327111](https://support.google.com/googleplay/android-developer/answer/13327111) |
 | Disclosure | In-app, during normal use, before the consent and the runtime permission; affirmative action; leaving the screen is not consent | [10144311](https://support.google.com/googleplay/android-developer/answer/10144311), [11150561](https://support.google.com/googleplay/android-developer/answer/11150561) |
+| Deletion requests | A request processed later (form, e-mail) is allowed, "within a reasonably quick period"; the in-app path may be a link to the web page; deactivation is not addressed there, but [10144311](https://support.google.com/googleplay/android-developer/answer/10144311) says freezing is not deletion | [13327111](https://support.google.com/googleplay/android-developer/answer/13327111) |
 | Deletion page | Loads, names the app or developer as on the listing, usable without reinstalling; retention is disclosed | [13327111](https://support.google.com/googleplay/android-developer/answer/13327111) |
 | Target API | New apps and updates target 36 since 2026-08-31 | [11926878](https://support.google.com/googleplay/android-developer/answer/11926878) |
 | SMS | Spam blocking is an exception subject to review; otherwise remove the permissions | [10208820](https://support.google.com/googleplay/android-developer/answer/10208820) |
@@ -67,11 +70,16 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 | Public server | None run by Neo Matix; accounts exist only on self-hosted instances |
 | Web deletion URL | `https://nmcc.neomatix.ltd/account-deletion`, a static page |
 | Reviewer access | A dedicated demo instance, never `nmcc.neomatix.ltd` |
+| Deletion mode | Per instance: `request` by default, `immediate` if the admin opts in |
+| In-app path | The app opens `<server>/compte`; no native deletion screen |
 | Admin deleting their account | No self-deletion; the operator erases the instance data |
 | Upload key | Separate, in the same sops file; ADR-015 amendment in #147 |
 
-The admin rule is a residual review risk: the admin account is created on the web `/setup`,
-not from the app, and has no delete button.
+Request mode meets the Play text read on 2026-12-24: users can request deletion in the app
+(link) and on the web without reinstalling; we fix one month. Residual review risks: a
+reviewer expecting an instant button (say the mode in the App access notes, or set the demo
+instance to `immediate`), and the admin account, created on the web `/setup`, which has no
+delete button.
 
 ## Open questions
 

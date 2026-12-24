@@ -36,36 +36,69 @@ Slice 1 ships with this plan. Slices 2, 2b, 3 and 4 are independent, but 3 and 4
 
 - [x] ADR-017, amendment in ADR-008, indexes
 
-## Slice 2 — Account deletion (#145)
+## Slice 2 — Account, data export and deletion (#145)
 
-Today there is no deletion or disable endpoint and `user.deleteUser` is not enabled
-(`modules/app/server/lib/auth.ts`).
+Today there is no deletion, export or disable endpoint and `user.deleteUser` is not enabled
+(`modules/app/server/lib/auth.ts`). Deactivating an account is not deletion and is not offered
+as a substitute.
 
-- [ ] Endpoint: Better Auth `user.deleteUser` (no new route)
-- [ ] **Password required.** 1.6.9 verifies it only when sent, and otherwise accepts a session
-      younger than `freshAge`: a `hooks.before` on `/delete-user` rejects a request without
-      `password`. Test: fresh session without password is refused
-- [ ] In `beforeDelete`, in this order: refuse an admin; null `invites.email` for this user
-      (the FK only nulls `used_by_user_id`); remove `auth.verifications` rows for the e-mail
+**Page and export**
+
+- [ ] `/compte` in `modules/app`, on every instance, signed in: download my data, delete or
+      request deletion
+- [ ] "Download my data": one JSON file with the profile (name, e-mail, role, creation date),
+      rules (personal rules and proposals) and call history of the signed-in user only; no
+      password hash, session token or number hash
+- [ ] Android: settings entry "Mon compte et mes données" opens `<server>/compte` in the
+      browser; no native deletion screen. When the server answers that the session or account
+      is gone, the app signs out (cookies, e-mail, event queue, consent). Local rules and
+      journal stay on the phone, and `/compte` says so
+
+**Deletion mode, per instance**
+
+- [ ] Setting `account_deletion_mode` in `schema_meta`: `request` (default, also when unset) or
+      `immediate`. Only the admin changes it, in the admin UI
+- [ ] `request`: the user confirms with their password; store `users.deletion_requested_at`.
+      `/compte` shows the pending state: request date, processing deadline (one month, GDPR
+      Art. 12(3)), what will be deleted and what is kept, and that the account keeps working
+      and recording calls until processed (sign out to stop)
+- [ ] Admin UI: pending requests with their date and deadline, count on the overview, and a
+      confirmed "delete" action, admin only, limited to accounts with a pending request. No
+      e-mail notice exists: `doc/deployment.md` tells the admin to check
+- [ ] `immediate`: the user confirms with their password and the account is deleted at once.
+      Requests already pending stay visible to the admin after a mode change
+
+**Deletion itself (both modes, one cleanup function)**
+
+- [ ] Self-service uses Better Auth `user.deleteUser`; a `hooks.before` on `/delete-user`
+      rejects it unless the mode is `immediate` **and** `password` is sent. Without this the
+      endpoint bypasses the request mode, and 1.6.9 otherwise accepts a session younger than
+      `freshAge` with no password
+- [ ] The request endpoint verifies the password server-side too
+- [ ] Before the row is removed: refuse an admin; null `invites.email` for this user (the FK
+      only nulls `used_by_user_id`); remove `auth.verifications` rows for the e-mail
 - [ ] FKs already cascade sessions, accounts, `call_events`, `personal_rules`, `proposals`;
       `number_reveals` and `reviewed_by` are set to null
-- [ ] **Admin account: no self-deletion.** An instance has one admin (only the first account
-      gets the role, nothing promotes another) and deleting it would reopen `/setup`. The
-      admin deletes their data by erasing the instance: `doc/deployment.md` documents it
-      (drop the database volume, `docker compose down -v`). App and `/compte` show an admin
-      that instruction instead of the button. A second-admin path was rejected: more code
-- [ ] Web page `/compte` in `modules/app`: sign in, confirm with password, delete
+- [ ] **Sole admin**: an instance has one admin (only the first account gets the role, nothing
+      promotes another); it cannot file a request to itself, and deleting it would reopen
+      `/setup`. In both modes `/compte` offers the admin the export and, instead of deletion,
+      says to erase the instance (`doc/deployment.md`: `docker compose down -v` drops the
+      database), or to ask the operator who can. A second-admin path was rejected: more code
+
+**Public side and checks**
+
 - [ ] **Web deletion URL for Play**: public static page `/account-deletion` on the published
       site (`https://nmcc.neomatix.ltd/account-deletion`), server-rendered, no sign-in, FR
       and EN like `/privacy`. It names the app (nomorecallcenter) and the developer (Neo Matix
-      Limited), gives the steps (in the app, on `<instance>/compte`, or ask the instance
-      operator; contact address of the privacy page), and lists what is deleted and what is kept
-- [ ] **Retained after deletion**, said on that page and in the confirmation: reveal records
-      (date, prefix, event id; no user id), approved shared-list entries (number or prefix, no
-      user reference), and the operator's logs and backups for their own retention
-- [ ] Android: settings entry and confirmation; then clear cookies, e-mail and event queue
-      (the sign-out path). Local rules and journal stay on the phone, and the dialog says so
-- [ ] `doc/api.md`; acceptance check for the cascade, the password and the admin refusal
+      Limited), explains how to request deletion without reinstalling the app
+      (`<instance>/compte`, or ask the instance operator; contact address of the privacy page),
+      both modes, the one-month deadline, and what is deleted and kept
+- [ ] **Retained after deletion**, said there, on `/compte` and in the pending state: reveal
+      records (date, prefix, event id; no user id), approved shared-list entries (number or
+      prefix, no user reference), and the operator's logs and backups for their own retention
+- [ ] `doc/api.md`, `design/parity.json` for the new admin screens (ADR-013)
+- [ ] Acceptance check: export holds only own data; `/delete-user` refused in `request` mode
+      and without password; request then admin deletion empties every user table; admin refused
 
 ## Slice 2b — Disclosure and consent (#151)
 
@@ -131,7 +164,7 @@ Today: `compileSdk` and `targetSdk` 35, AGP 8.7.3, Gradle 8.9.
 | Rules and proposals | `/api/rules`, `/api/proposals` | May contain numbers |
 | IP address, user agent | Sessions table | Server side |
 | Contacts | Read on device only | Not declared as collected; contact **calls** are reported as events |
-| Deletion | In app and web (slice 2) | Events also expire after 90 days by default; retained data listed in slice 2 |
+| Deletion | Users can request it: in app (link to `/compte`) and web (slice 2) | Processed within one month, or at once if the instance allows; events also expire after 90 days by default |
 
 - [ ] Listing FR and EN: name (30), short (80), full (4000). The `play` texts do not mention SMS
 - [ ] Graphics: icon 512×512, feature graphic 1024×500, 2 to 8 phone screenshots (4 or more at
@@ -143,7 +176,8 @@ Today: `compileSdk` and `targetSdk` 35, AGP 8.7.3, Gradle 8.9.
       of the repo
 - [ ] Content rating questionnaire, target audience (adults), no ads, category
 - [ ] Privacy policy URL and in-app link: delivered by PR #149 (`/privacy`, About screen
-      link); must be merged and deployed first. Check it states the retained data of slice 2
+      link); must be merged and deployed first. Check it agrees with slice 2 (export, request
+      mode, one month, retained data)
 - [ ] App content page, check each declaration the console shows: privacy policy, ads, sign-in
       details, target audience, content rating, data safety, sensitive permissions (none
       expected for `play`), and any other listed
@@ -168,7 +202,7 @@ Today: `compileSdk` and `targetSdk` 35, AGP 8.7.3, Gradle 8.9.
 
 ## Test plan
 
-- [ ] Deletion: every user table checked, password required, admin refused
+- [ ] Deletion: both modes, every user table checked, password required, admin refused; export
 - [ ] No event queued or sent without consent
 - [ ] Merged manifests of both variants
 - [ ] `github` APK updates a 0.4.0 install and keeps the SMS filter
