@@ -142,6 +142,10 @@ demarchage prefixes into `list_entries`, and bumps `schema_meta.lists.revision`.
 Use `ARCEP_SEED_FIXTURE=1` or `--fixture` offline. Attribution text lives in
 [`NOTICE`](../NOTICE) and per-row `attribution` / `source_date`.
 
+**Upgrading to named lists:** run `pnpm lists:seed` once after `pnpm db:migrate`. The migration
+moves the existing MAJNUM tranches into `fr-premium-0892`, and phones use that list instead of their
+bundled `0892` prefix. Until the seed adds the whole prefix, only those tranches are blocked.
+
 Services: Postgres 17 + API image from `modules/app/Dockerfile`. Ports and env
 defaults match `.env.example`. Busy ports: `API_PORT=3017 POSTGRES_PORT=5437 …`.
 
