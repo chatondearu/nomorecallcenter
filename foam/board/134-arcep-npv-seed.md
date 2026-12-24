@@ -1,8 +1,8 @@
 ---
 title: "feat(lists): seed the ARCEP NPV prefixes and generate the Android bundle from one source"
-status: ready
+status: in-progress
 priority: P1
-updated: 2026-12-23
+updated: 2026-12-24
 github_issue: 134
 blocked_by: [132, 133]
 ---
