@@ -38,10 +38,11 @@ NPV: `0162 0163 02688 02689 0270 0271 0377 0378 0424 0425 0568 0569 05987 05988 
 ## Tasks
 
 - [ ] **First:** verify how overseas NPV callers are spelled, from the ARCEP text or a real call (`0…`, `+262`, `+590`, `+594`, `+596`), and record the result here. Add `02688 02689 05987 05988 05989` only then, with the extra spellings if needed. The other tasks do not wait for it
-- [ ] Source file; re-check the prefixes and the source date on the ARCEP page
-- [ ] Seed from the file: lists and entries, stale ARCEP entries (MAJNUM `0892…` tranches) tombstoned, switches untouched; remove the MAJNUM download, parser, its test and env variable
-- [ ] Generate the Android bundle from the file (revision bumped, one spelling per prefix); a test fails when the committed bundle is stale
-- [ ] `0892` as premium-rate everywhere it is described; `NOTICE`, operator docs (run `lists:seed` after upgrade), lists acceptance
+- [x] Source file (`modules/db/data/arcep-lists.json`)
+- [ ] Re-check the prefixes and the source date on the ARCEP page. Not done (2026-12-24): the worker was denied access to `arcep.fr`. The prefixes are the ones listed above; the source date in the file (2026-10-16) is the day they were first copied into the repository
+- [x] Seed from the file: lists and entries, stale ARCEP entries (MAJNUM `0892…` tranches) tombstoned, switches untouched; remove the MAJNUM download, parser, its test and env variable
+- [x] Generate the Android bundle from the file (revision bumped, one spelling per prefix); a test fails when the committed bundle is stale
+- [x] `0892` as premium-rate everywhere it is described; `NOTICE`, operator docs (run `lists:seed` after upgrade), lists acceptance
 
 ## Risks & mitigations
 
@@ -54,6 +55,7 @@ NPV: `0162 0163 02688 02689 0270 0271 0377 0378 0424 0425 0568 0569 05987 05988 
 ## Test plan
 
 Seams: the seed against a database (lists acceptance), the generator output, the matcher.
+`modules/db/src/arcep-majnum.test.ts` is deleted with the parser it tests (see Tasks).
 
 - [ ] Seed twice: same active set; both lists enabled; a disabled list stays disabled
 - [ ] A number of each prefix is blocked in national and `33` spelling; `0269…` and `0590…` outside the ranges are not

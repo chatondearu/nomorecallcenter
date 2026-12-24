@@ -19,6 +19,8 @@ design/shots/
 coverage
 *.tsbuildinfo
 data/
+# Source of the ARCEP lists, not runtime data.
+!modules/db/data/
 # Signing material is committed only sops-encrypted (secrets/, ADR-015).
 *.jks
 *.keystore

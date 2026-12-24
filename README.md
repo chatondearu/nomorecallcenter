@@ -77,7 +77,7 @@ Then on Android (see [`android/README.md`](android/README.md)):
 2. Set **Instance URL** to the API (`http://10.0.2.2:3000` on emulator, or your LAN IP).
 3. Sign in with the invited account.
 4. Grant **Call Screening** — the app does not claim “protected” until the role is held.
-5. Sync; a seeded `0892*` prefix should silent-reject when the role is held.
+5. Sync; a seeded prefix (NPV such as `0162`, or premium-rate `0892`) should silent-reject when the role is held.
 
 Or run bundled scripts:
 
@@ -104,7 +104,7 @@ Default credentials match [`.env.example`](.env.example). Change Postgres passwo
 | Area | Pointer |
 | ---- | ------- |
 | Auth bootstrap / invites | First account (admin `/setup` page) = admin; then invite-only (`POST /api/invites`) |
-| Shared lists | `pnpm lists:seed` (ARCEP LO 2.0); `GET /api/lists/sync` |
+| Shared lists | `pnpm lists:seed` (ARCEP prefixes, no network); `GET /api/lists/sync` |
 | Personal rules / proposals | `POST /api/rules`, `POST /api/proposals`, admin approve/reject |
 | OCI + admin process | [`doc/deployment.md`](doc/deployment.md) |
 
@@ -145,6 +145,6 @@ See [`design/README.md`](design/README.md).
 Copyright (C) 2026 nomorecallcenter contributors.
 
 This program is free software under the [GNU Affero General Public License v3.0](LICENSE)
-(AGPL-3.0-only). Default list data is **derived** from ARCEP / data.gouv MAJNUM under
-**Licence Ouverte 2.0**; our published list policy is **CC BY-SA**. Full attribution:
-[`NOTICE`](NOTICE) (ADR-001 / ADR-002).
+(AGPL-3.0-only). Default list data is copied from the **ARCEP** French numbering plan; our
+published list policy is **CC BY-SA**. Full attribution:
+[`NOTICE`](NOTICE) (ADR-001 / ADR-002 / ADR-016).

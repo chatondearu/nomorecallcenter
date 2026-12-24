@@ -69,12 +69,17 @@ if [[ "$HTTP_UNAUTH" != "401" ]]; then
 fi
 echo "[lists] unauthenticated sync rejected (HTTP 401)"
 
-echo "[lists] seed ARCEP demarchage prefixes"
-# Prefer live MAJNUM; fall back to fixture if fetch fails (offline CI)
-if ! DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed; then
-  echo "[lists] live seed failed — using fixture"
-  DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed -- --fixture
-fi
+echo "[lists] seed the ARCEP lists twice: same active set, a stale MAJNUM tranche is tombstoned"
+psql_in nmcc -c "insert into list_entries (list_slug, pattern, source, attribution, source_date, revision)
+  values ('fr-premium-0892', '089299', 'arcep-majnum', 'x', '2026-01-01', 0)"
+active_set() { psql_in nmcc -tAc "select string_agg(list_slug || ':' || pattern, ',' order by list_slug, pattern) from list_entries where active"; }
+DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed
+FIRST_SET="$(active_set)"
+DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed
+[[ "$(active_set)" == "$FIRST_SET" ]] || { echo "[lists] a second seed changed the active set"; exit 1; }
+[[ "$(psql_in nmcc -tAc "select active from list_entries where pattern = '089299'")" == "f" ]] || { echo "[lists] stale tranche still active"; exit 1; }
+[[ "$(psql_in nmcc -tAc "select string_agg(slug, ',' order by slug) from lists where enabled")" == "fr-npv,fr-premium-0892,proposals" ]] \
+  || { echo "[lists] expected every list enabled"; exit 1; }
 
 echo "[lists] authenticated sync"
 SYNC_JSON="$(curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
@@ -90,13 +95,13 @@ if (!Array.isArray(j.entries) || j.entries.length < 1) {
   console.error("expected >= 1 entries", j);
   process.exit(1);
 }
-const hit = j.entries.find((e) => typeof e.pattern === "string" && e.pattern.startsWith("0892") && e.active === true);
-if (!hit) {
-  console.error("expected active 0892* demarchage prefix", j.entries.slice(0, 5));
+const hit = j.entries.find((e) => e.pattern === "0892" && e.active === true);
+if (!hit || !j.entries.some((e) => e.pattern === "0162" && e.active === true)) {
+  console.error("expected the active 0892 and 0162 prefixes", j.entries.slice(0, 5));
   process.exit(1);
 }
-if (!hit.attribution || !String(hit.attribution).includes("Licence Ouverte")) {
-  console.error("expected LO 2.0 attribution", hit);
+if (!hit.attribution || !String(hit.attribution).includes("ARCEP")) {
+  console.error("expected ARCEP attribution", hit);
   process.exit(1);
 }
 if (!hit.sourceDate) {
@@ -220,7 +225,7 @@ done
 curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "${BASE_URL}/api/admin/lists" | node -e '
 const rows = JSON.parse(require("fs").readFileSync(0, "utf8")).lists;
 const hit = rows.find((l) => l.slug === "fr-premium-0892");
-if (rows.length !== 2 || !hit?.enabled || hit.entryCount < 1 || !hit.licence || !hit.attribution || !hit.sourceDate) { console.error(rows); process.exit(2); }
+if (rows.length !== 3 || !hit?.enabled || hit.entryCount < 1 || !hit.licence || !hit.attribution || !hit.sourceDate) { console.error(rows); process.exit(2); }
 '
 [[ "$(switch_list true)" == "null" ]] || { echo "[lists] same value must change nothing"; exit 1; }
 BEFORE="$(sync_since 0 | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).revision))')"
@@ -228,7 +233,7 @@ OFF_REVISION="$(switch_list false)"
 [[ "$OFF_REVISION" == "$((BEFORE + 1))" ]] || { echo "[lists] expected one revision bump, got ${OFF_REVISION}"; exit 1; }
 expect_premium "$(sync_since "$BEFORE")" off
 expect_premium "$(sync_since 0)" absent
-DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed -- --fixture >/dev/null
+DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed >/dev/null
 expect_premium "$(sync_since 0)" absent
 switch_list true >/dev/null
 expect_premium "$(sync_since "$OFF_REVISION")" on

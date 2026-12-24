@@ -46,8 +46,8 @@ fun AboutScreen() {
         )
         NavRow(
             "Liste ARCEP",
-            "Liste dérivée des données ARCEP (Licence Ouverte 2.0).",
-            { open("https://www.data.gouv.fr/datasets/ressources-en-numerotation-telephonique") },
+            "Préfixes du plan de numérotation ARCEP (CC BY-SA).",
+            { open("https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html") },
             NmccIcons.Open,
         )
         HorizontalDivider()

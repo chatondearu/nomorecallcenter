@@ -22,7 +22,7 @@ cp .env.example .env   # change POSTGRES_PASSWORD, BETTER_AUTH_SECRET, NUMBER_HA
 docker compose up -d --build
 curl -fsS http://127.0.0.1:3000/api/health
 
-# 3. Schema + default FR list seed (ARCEP LO 2.0 → CC BY-SA; see NOTICE)
+# 3. Schema + default FR lists seed (ARCEP prefixes, CC BY-SA; see NOTICE)
 DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm db:migrate
 DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm lists:seed
 
@@ -137,14 +137,19 @@ DATABASE_URL=postgresql://nmcc:nmcc@localhost:5432/nmcc pnpm lists:seed
 
 Database backups include **clear caller numbers** on `call_events.caller_number` (ADR-010). Treat dumps as sensitive. Retention still deletes old events.
 
-`pnpm lists:seed` fetches ARCEP MAJNUM (Licence Ouverte 2.0), writes `0892*`
-demarchage prefixes into `list_entries`, and bumps `schema_meta.lists.revision`.
-Use `ARCEP_SEED_FIXTURE=1` or `--fixture` offline. Attribution text lives in
-[`NOTICE`](../NOTICE) and per-row `attribution` / `source_date`.
+`pnpm lists:seed` writes the lists of
+[`modules/db/data/arcep-lists.json`](../modules/db/data/arcep-lists.json) (`fr-npv`, automated
+callers; `fr-premium-0892`, premium-rate numbers) and bumps `schema_meta.lists.revision`. It needs no
+network. A new list starts switched on; a later run keeps the admin's choice. Attribution text lives
+in [`NOTICE`](../NOTICE) and per-row `attribution` / `source_date`.
 
-**Upgrading to named lists:** run `pnpm lists:seed` once after `pnpm db:migrate`. The migration
-moves the existing MAJNUM tranches into `fr-premium-0892`, and phones use that list instead of their
-bundled `0892` prefix. Until the seed adds the whole prefix, only those tranches are blocked.
+**After an upgrade:** run `pnpm lists:seed` once after `pnpm db:migrate`, so the instance holds the
+current prefixes. Entries no longer in the file (the MAJNUM `0892` tranches of earlier versions) are
+removed from phones at their next sync. Until the seed runs after the named-lists migration, only
+those tranches are blocked on a synced phone, not the whole `0892` prefix.
+
+The file is updated by hand when ARCEP amends its plan: edit it, raise `bundleRevision`, run
+`pnpm lists:bundle` for the Android asset, then seed again.
 
 Switching a list off fully applies only to phones on the new app: 0.3.0 ignores lists and keeps
 blocking its bundled `0892` prefix (it still drops the synced entries of a switched-off list at its

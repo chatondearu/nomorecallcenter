@@ -99,7 +99,7 @@ class ListSnapshotsTest {
             join(instance)
             start()
 
-            assertTrue(blocked().containsAll(listOf("33111", "33222", "0162", "33892")))
+            assertTrue(blocked().containsAll(listOf("33111", "33222", "0162", "0892")))
             app.sync.syncAll().getOrThrow()
             assertEquals(listOf(0L, 2L), instance.asked)
         }
@@ -133,7 +133,7 @@ class ListSnapshotsTest {
 
             assertTrue("33111" in blocked())
             start()
-            assertTrue(blocked().containsAll(listOf("33111", "33162")))
+            assertTrue(blocked().containsAll(listOf("33111", "0163")))
             assertTrue("a switch of the member stays", "0162" !in blocked())
 
             app.sync.syncAll().getOrThrow()
@@ -148,7 +148,7 @@ class ListSnapshotsTest {
             join(instance)
             // One row on the rules screen, one entry in each snapshot.
             val row = listRows(app.store.loadAllListEntries()).single { "npv-0162" in it.ids }
-            assertEquals(listOf("npv-0162", "npv-33162", "a"), row.ids)
+            assertEquals(listOf("npv-0162", "a"), row.ids)
             row.ids.forEach { app.store.setListEntryActive(it, false) }
             assertTrue("0162" !in blocked())
 
@@ -162,19 +162,18 @@ class ListSnapshotsTest {
         FakeInstance(3, listOf(Entry("a", "0892", 1))).use { instance ->
             instance.lists = listOf("fr-premium-0892")
             join(instance)
-            assertTrue("33892" !in blocked())
-            assertTrue("0892" in blocked())
+            assertEquals("the server's entry only", 1, app.store.loadListEntries().count { it.pattern == "0892" })
 
             instance.revision = 4
             instance.entries = listOf(Entry("a", "0892", 4, active = false))
             app.sync.syncAll().getOrThrow()
             start()
 
-            assertTrue("0892" !in blocked() && "33892" !in blocked())
+            assertTrue("0892" !in blocked())
             assertTrue("a list the server does not name stays", "0162" in blocked())
 
             app.prefs.setBaseUrl("http://other.invalid")
-            assertTrue("another instance: the bundle is whole again", "33892" in blocked())
+            assertTrue("another instance: the bundle is whole again", "0892" in blocked())
         }
     }
 
@@ -183,7 +182,7 @@ class ListSnapshotsTest {
         FakeInstance(1, listOf(Entry("a", "33111", 1))).use { instance ->
             join(instance)
 
-            assertTrue(blocked().containsAll(listOf("33111", "0892", "33892", "0162")))
+            assertTrue(blocked().containsAll(listOf("33111", "0892", "0162")))
         }
     }
 

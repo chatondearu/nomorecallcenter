@@ -25,9 +25,9 @@ const links = [
         </Button>
       </nav>
       <p class="max-w-[62ch] lg:col-span-2">
-        La liste ARCEP est dérivée des «&nbsp;Ressources en numérotation téléphonique&nbsp;» (MAJNUM) publiées par l’ARCEP
-        sur <a class="site-link" href="https://www.data.gouv.fr/datasets/ressources-en-numerotation-telephonique">data.gouv.fr</a>
-        sous Licence Ouverte 2.0. Elle est diffusée sous licence CC&nbsp;BY-SA.
+        La liste ARCEP reprend des préfixes du
+        <a class="site-link" href="https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html">plan de numérotation</a>
+        publié par l’ARCEP. Elle est diffusée sous licence CC&nbsp;BY-SA.
       </p>
     </div>
   </footer>

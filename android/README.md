@@ -24,6 +24,8 @@ apart, each with its own revision (ADR-016). Screening, the SMS filter, the numb
 test and the rules screen read both.
 
 - A newer asset replaces only the bundled list; what was switched off stays off.
+- The asset is generated: edit `modules/db/data/arcep-lists.json`, raise `bundleRevision`,
+  run `pnpm lists:bundle` (a test fails while the committed asset differs).
 - Sync asks for the whole server list (`since=0`) when the phone holds none.
 - Changing the instance address drops the server list until the next sync.
 
@@ -47,7 +49,7 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetool
 # Copy also landed at ../dist/nmcc-debug.apk when built for local validation
 ```
 
-Offline validation: open the app → enable Call Screening role → optionally allow SMS → add a personal rule or rely on bundled `0892` / `33892` prefixes. No login required.
+Offline validation: open the app → enable Call Screening role → optionally allow SMS → add a personal rule or rely on the bundled ARCEP prefixes (NPV and premium-rate `0892`). No login required.
 
 ## GitHub Release (APK / AAB)
 

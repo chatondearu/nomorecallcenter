@@ -63,11 +63,10 @@ pnpm smoke
 # compose up --build → wait for health → drizzle migrate
 ```
 
-Seed the default FR demarchage list (needs network unless you use a fixture):
+Seed the default FR lists (from the file in the repository, no network):
 
 ```bash
 pnpm lists:seed
-# or: ARCEP_SEED_FIXTURE=1 pnpm lists:seed
 ```
 
 Verify:
@@ -144,8 +143,8 @@ Pre-built debug APK: [GitHub Releases](https://github.com/chatondearu/nomorecall
 
 ### Offline filtering (no backend)
 
-Install the APK → grant **Call Screening** → test bundled prefixes (`0892*`, `33892`)
-or personal rules. No login required. See [android/README.md](../android/README.md).
+Install the APK → grant **Call Screening** → test bundled prefixes (NPV such as `0162`,
+premium-rate `0892`) or personal rules. No login required. See [android/README.md](../android/README.md).
 
 ### Android on a physical device (sync + login)
 
