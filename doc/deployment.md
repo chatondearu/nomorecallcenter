@@ -146,6 +146,10 @@ Use `ARCEP_SEED_FIXTURE=1` or `--fixture` offline. Attribution text lives in
 moves the existing MAJNUM tranches into `fr-premium-0892`, and phones use that list instead of their
 bundled `0892` prefix. Until the seed adds the whole prefix, only those tranches are blocked.
 
+Switching a list off fully applies only to phones on the new app: 0.3.0 ignores lists and keeps
+blocking its bundled `0892` prefix (it still drops the synced entries of a switched-off list at its
+next sync).
+
 Services: Postgres 17 + API image from `modules/app/Dockerfile`. Ports and env
 defaults match `.env.example`. Busy ports: `API_PORT=3017 POSTGRES_PORT=5437 …`.
 

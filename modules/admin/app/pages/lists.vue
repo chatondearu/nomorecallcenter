@@ -73,7 +73,7 @@ async function apply(list: BlockList, enabled: boolean) {
   <div class="flex flex-col gap-lg max-w-5xl">
     <PageHeader
       title="Listes"
-      description="Listes de blocage de l’instance. Une liste désactivée n’est plus bloquée sur le téléphone des membres après leur prochaine synchronisation."
+      description="Listes de blocage de l’instance. Une liste désactivée n’est plus bloquée sur le téléphone des membres après leur prochaine synchronisation. L’application 0.3.0 ignore les listes et continue de bloquer son préfixe 0892 intégré."
     />
 
     <Banner v-if="actionFailure" tone="error">
