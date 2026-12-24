@@ -23,9 +23,12 @@ target API 36.
 4. **Same package id (`fr.chatondearu.nmcc`) and same app signing key** for both: the key of
    [[ADR-015-android-release-signing|ADR-015]] is given to Play App Signing. A phone can move
    between the two without reinstalling, if the version code does not go down.
-5. **Member accounts can be deleted** by their owner, with their password, in the app and on
-   the web, on every instance. The admin account has no self-deletion: the operator erases
-   the instance data.
+5. **Every instance has a `/compte` page** where a user downloads their data (JSON) and asks
+   for deletion with their password; the app opens it. A per-instance setting picks the mode:
+   `request` (default: an admin processes it within one month) or `immediate` (the admin opts
+   in). Company or managed instances must not lose accounts on a single tap; Play asks that
+   users can request deletion, not that it is instant. Deactivation is not deletion. The sole
+   admin has no self-deletion: the operator erases the instance data.
 6. **Nothing is sent to an instance without in-app disclosure and consent**, in both variants;
    no event is queued before it.
 
