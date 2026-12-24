@@ -10,7 +10,7 @@ Android APK. Operators following a production-like install should still read
 | ---- | ---- |
 | **Docker + Compose** | Postgres + API (`nmcc-api` image built from `modules/app/Dockerfile`) |
 | **Node 22 + pnpm 10** | Migrations, seeds, `pnpm dev:admin`, acceptance scripts |
-| **JDK 17 + Android SDK 35** | Only for `android/` builds (optional for API-only work) |
+| **JDK 17 + Android SDK 36** | Only for `android/` builds (optional for API-only work) |
 
 **Recommended:** [Mise](../mise.toml) for Node + pnpm (`mise install`, then
 `mise exec -- …`), and `nix develop -c …` for the Android toolchain. Without them,
@@ -184,7 +184,7 @@ In `pnpm auth:acceptance` a variable set on the command line
 
 ## UI parity (Android and web)
 
-Needs JDK 17, Android SDK 35 and a Chromium, all in the Nix shell ([ADR-013](../foam/decisions/ADR-013-ui-parity-gate.md)).
+Needs JDK 17, Android SDK 36 and a Chromium, all in the Nix shell ([ADR-013](../foam/decisions/ADR-013-ui-parity-gate.md)).
 
 ```bash
 nix develop -c pnpm ui:parity             # the three layers below
