@@ -43,6 +43,7 @@ Index: [[decisions/index|All ADRs]]
 - [[decisions/ADR-014-incoming-calls-and-keyed-hash|ADR-014]] — Incoming calls only, keyed number hash (accepted)
 - [[decisions/ADR-015-android-release-signing|ADR-015]] — Android release signing with a sops-encrypted key (accepted)
 - [[decisions/ADR-016-named-block-lists|ADR-016]] — Named block lists and ARCEP NPV source (accepted)
+- [[decisions/ADR-017-google-play-distribution|ADR-017]] — Google Play as a distribution channel (accepted)
 
 ## PRDs & plans
 
@@ -89,6 +90,8 @@ Index: [[decisions/index|All ADRs]]
 | [[archive/plans/PLAN-132-android-list-snapshots\|PLAN-132]] Android: separate list snapshots | draft |
 | [[archive/plans/PLAN-133-named-block-lists\|PLAN-133]] Named lists with an admin switch | draft |
 | [[plans/PLAN-134-arcep-npv-seed\|PLAN-134]] ARCEP NPV from one source | draft |
+| [[prd/PRD-143-google-play-release\|PRD-143]] First Google Play release | approved |
+| [[plans/PLAN-143-google-play-release\|PLAN-143]] First Google Play release | draft |
 
 Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
 
