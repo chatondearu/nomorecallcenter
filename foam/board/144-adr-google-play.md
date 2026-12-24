@@ -1,6 +1,6 @@
 ---
 title: "docs(adr): allow Google Play as a distribution channel (amends ADR-008)"
-status: in-review
+status: done
 priority: P1
 updated: 2026-12-24
 github_issue: 144
