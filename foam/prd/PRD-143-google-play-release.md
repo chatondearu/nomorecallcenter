@@ -14,10 +14,11 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 - [ ] First version published on Google Play by Neo Matix Limited
 - [ ] The GitHub APK keeps working as today, SMS filter included
 - [ ] A user can delete their account and its data
+- [ ] Nothing leaves the phone before the user has read what is sent and agreed
 
 ## Non-goals
 
-- Privacy policy page (handled separately)
+- Privacy policy page and in-app link (PR #149; the release depends on it)
 - F-Droid submission, iOS, a hosted public instance
 - Play-only features (billing, ads, analytics, Play services)
 
@@ -25,7 +26,9 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 
 ### Functional
 
-- [ ] Account deletion in the app and on the web (#145)
+- [ ] Account deletion in the app and on the web, password required, with a public deletion
+      page naming the app and Neo Matix Limited (#145)
+- [ ] In-app disclosure and consent before collection and before the contacts prompt (#151)
 - [ ] `play` AAB without SMS permissions or SMS UI (#147)
 - [ ] Play Console checklist: Data safety, listing FR+EN, screenshots, app access, content
       rating, Play App Signing (#148)
@@ -39,6 +42,8 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 | Topic | Fact | Source |
 | ----- | ---- | ------ |
 | Account deletion | In-app path and web link when an account can be created in the app, or through a web flow the app sends to | [13327111](https://support.google.com/googleplay/android-developer/answer/13327111) |
+| Disclosure | In-app, during normal use, before the consent and the runtime permission; affirmative action; leaving the screen is not consent | [10144311](https://support.google.com/googleplay/android-developer/answer/10144311), [11150561](https://support.google.com/googleplay/android-developer/answer/11150561) |
+| Deletion page | Loads, names the app or developer as on the listing, usable without reinstalling; retention is disclosed | [13327111](https://support.google.com/googleplay/android-developer/answer/13327111) |
 | Target API | New apps and updates target 36 since 2026-08-31 | [11926878](https://support.google.com/googleplay/android-developer/answer/11926878) |
 | SMS | Spam blocking is an exception subject to review; otherwise remove the permissions | [10208820](https://support.google.com/googleplay/android-developer/answer/10208820) |
 | Contacts | `READ_CONTACTS` declaration applies to apps targeting API 37, from 2027-01-27; call screening is a listed use case | [16935362](https://support.google.com/googleplay/android-developer/answer/16935362) |
@@ -54,21 +59,30 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
   [[../decisions/ADR-011-admin-reveal-is-recorded|ADR-011]],
   [[../decisions/ADR-015-android-release-signing|ADR-015]]
 
+## Decided
+
+| Question | Decision |
+| -------- | -------- |
+| Invitation button in the `play` build | Kept, so account deletion (in app and web) is required |
+| Public server | None run by Neo Matix; accounts exist only on self-hosted instances |
+| Web deletion URL | `https://nmcc.neomatix.ltd/account-deletion`, a static page |
+| Reviewer access | A dedicated demo instance, never `nmcc.neomatix.ltd` |
+| Admin deleting their account | No self-deletion; the operator erases the instance data |
+| Upload key | Separate, in the same sops file; ADR-015 amendment in #147 |
+
+The admin rule is a residual review risk: the admin account is created on the web `/setup`,
+not from the app, and has no delete button.
+
 ## Open questions
 
 The plan assumes the recommendation until the maintainer says otherwise.
 
 | # | Question | Recommendation |
 | - | -------- | -------------- |
-| 1 | Which URL does Play get for web account deletion, when every instance is self-hosted? | A static page on a Neo Matix or project domain: delete in the app, on `<instance>/compte`, or ask the instance admin |
-| 2 | Which instance and account do reviewers get? | A dedicated demo instance with a member account, not the production one |
-| 3 | May the only admin delete their account? | No; the instance would reopen first-admin setup |
-| 4 | Does the `play` variant allow cleartext HTTP? | No: HTTPS only, so Data safety can say "encrypted in transit". LAN HTTP stays on the GitHub APK |
-| 5 | Separate upload key for Play? | Yes, stored in the same sops file; amends ADR-015 for uploads only |
-| 6 | Is data sent to a user-chosen server "collected" for Data safety? | Declare it as collected; Play does not address self-hosting |
+| 1 | Does the `play` variant allow cleartext HTTP? | No: HTTPS only, so Data safety can say "encrypted in transit". LAN HTTP stays on the GitHub APK |
+| 2 | Is data sent to a user-chosen server "collected" for Data safety? | Declare it as collected; Play does not address self-hosting |
 
-Also outside this plan: Play requires the privacy policy link **inside the app**, not only on
-the listing. It belongs to the privacy policy work and blocks submission.
+The privacy policy and its in-app link are delivered by PR #149; they block submission.
 
 ## Success metrics
 

@@ -16,6 +16,8 @@ A user can delete their account and its data, from the Android app and from the 
 ## Acceptance
 
 - [ ] Password-checked deletion removes the account data listed in the plan
-- [ ] The only admin cannot delete itself
+- [ ] A request without the password is refused, even with a fresh session
+- [ ] The admin cannot delete itself; instance erasure is documented
 - [ ] Android settings entry and web page `/compte`
+- [ ] Public page `/account-deletion` naming the app and Neo Matix Limited, with retained data
 - [ ] Acceptance check for the cascade
