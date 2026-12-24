@@ -4,12 +4,14 @@ import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import org.json.JSONArray
 
 internal val keyBundleRevision = longPreferencesKey("bundle_list_revision")
 internal val keyBundleJson = stringPreferencesKey("bundle_list_json")
 internal val keyServerRevision = longPreferencesKey("server_list_revision")
 internal val keyServerJson = stringPreferencesKey("server_list_json")
+internal val keyServerManaged = stringSetPreferencesKey("server_list_managed")
 
 /** Ids the bundled asset uses; the server's are UUIDs. */
 private val bundleIdPrefixes = listOf("npv-", "sva-")

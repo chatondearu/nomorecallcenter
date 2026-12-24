@@ -34,6 +34,12 @@
   },
   {
     "surface": "admin",
+    "route": "/lists",
+    "prototype": "admin/08-lists.html",
+    "state": "lists"
+  },
+  {
+    "surface": "admin",
     "route": "/invites",
     "prototype": "admin/04-members.html",
     "state": "members"

@@ -23,7 +23,7 @@ const candidate = ref<Entry | null>(null)
 const busy = ref(false)
 const actionFailure = ref('')
 
-const { data, failure, load } = usePolledApi<{ memberCount: number, entries: Entry[] }>(
+const { data, failure, load } = usePolledApi<{ memberCount: number, listEnabled: boolean, entries: Entry[] }>(
   '/api/admin/list-entries',
   () => dialogOpen.value,
 )
@@ -40,7 +40,10 @@ const summary = computed(() => {
   const n = data.value?.entries.length ?? 0
   const m = data.value?.memberCount ?? 0
   const who = m > 1 ? `des ${m} membres` : 'du membre'
-  return `${n} ${n > 1 ? 'motifs' : 'motif'} · appliqués sur le téléphone ${who} à chaque synchronisation`
+  const count = `${n} ${n > 1 ? 'motifs' : 'motif'}`
+  return data.value?.listEnabled === false
+    ? `${count} · liste désactivée`
+    : `${count} · appliqués sur le téléphone ${who} à chaque synchronisation`
 })
 
 const effect = computed(() => {
@@ -85,7 +88,7 @@ async function remove() {
   <div class="flex flex-col gap-lg max-w-5xl">
     <PageHeader
       title="Liste partagée"
-      description="Motifs approuvés en modération, bloqués sur le téléphone de tous les membres. La Liste ARCEP fournie avec l’application ne se modifie pas ici."
+      description="Motifs approuvés en modération, bloqués sur le téléphone de tous les membres. Une liste entière s’active ou se désactive sur la page Listes."
     >
       <template #action>
         <Button variant="outlined" to="/proposals">
@@ -102,6 +105,14 @@ async function remove() {
       <template #action>
         <Button variant="text" size="sm" @click="load">
           Réessayer
+        </Button>
+      </template>
+    </Banner>
+    <Banner v-if="data && !data.listEnabled" tone="watch">
+      La liste « Propositions des membres » est désactivée : ces motifs ne sont pas bloqués.
+      <template #action>
+        <Button variant="text" size="sm" to="/lists">
+          Voir les listes
         </Button>
       </template>
     </Banner>

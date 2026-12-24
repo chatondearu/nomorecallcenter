@@ -31,6 +31,8 @@ class ListSnapshotsTest {
 
     /** Answers `/api/lists/sync` as doc/api.md says: all active at 0, else what changed after. */
     private class FakeInstance(@Volatile var revision: Long, @Volatile var entries: List<Entry>) : AutoCloseable {
+        /** Named lists of the answer; null is an older server, which sends no `lists`. */
+        @Volatile var lists: List<String>? = null
         val asked = CopyOnWriteArrayList<Long>()
         private val server = ServerSocket(0)
         val url = "http://127.0.0.1:${server.localPort}"
@@ -64,7 +66,10 @@ class ListSnapshotsTest {
                 .joinToString(",") {
                     """{"id":"${it.id}","pattern":"${it.pattern}","active":${it.active},"revision":${it.revision}}"""
                 }
-            return """{"revision":$revision,"entries":[$rows]}"""
+            val named = lists?.let { slugs ->
+                slugs.joinToString(",", "\"lists\":[", "],") { """{"slug":"$it","name":"$it","enabled":false}""" }
+            }.orEmpty()
+            return """{"revision":$revision,$named"entries":[$rows]}"""
         }
 
         override fun close() = server.close()
@@ -149,6 +154,36 @@ class ListSnapshotsTest {
 
             app.store.applyListSync(instance.url, 1, 0, listOf(SyncListEntry("a", "0162", true, 1)))
             assertTrue("0162" !in blocked())
+        }
+    }
+
+    @Test
+    fun aListSwitchedOffStopsBlockingBundledTwinIncluded() = runBlocking<Unit> {
+        FakeInstance(3, listOf(Entry("a", "0892", 1))).use { instance ->
+            instance.lists = listOf("fr-premium-0892")
+            join(instance)
+            assertTrue("33892" !in blocked())
+            assertTrue("0892" in blocked())
+
+            instance.revision = 4
+            instance.entries = listOf(Entry("a", "0892", 4, active = false))
+            app.sync.syncAll().getOrThrow()
+            start()
+
+            assertTrue("0892" !in blocked() && "33892" !in blocked())
+            assertTrue("a list the server does not name stays", "0162" in blocked())
+
+            app.prefs.setBaseUrl("http://other.invalid")
+            assertTrue("another instance: the bundle is whole again", "33892" in blocked())
+        }
+    }
+
+    @Test
+    fun anInstanceWithoutNamedListsKeepsTheWholeBundle() = runBlocking<Unit> {
+        FakeInstance(1, listOf(Entry("a", "33111", 1))).use { instance ->
+            join(instance)
+
+            assertTrue(blocked().containsAll(listOf("33111", "0892", "33892", "0162")))
         }
     }
 

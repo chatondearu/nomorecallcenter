@@ -1,8 +1,8 @@
-import { countMatchingCalls, db, isFullNumber, listEntries, patternKey, proposals } from '@nmcc/db'
+import { PROPOSALS_LIST_SLUG, countMatchingCalls, db, isFullNumber, listEntries, patternKey, proposals } from '@nmcc/db'
 import { and, eq } from 'drizzle-orm'
 import { requireAdminSession } from '../../utils/auth-session'
 import { recentCallGroups, userEmails } from '../../utils/list-evidence'
-import { PROPOSAL_SOURCE } from '../../utils/list-revision'
+import { PROPOSAL_SOURCE, isListEnabled } from '../../utils/list-revision'
 
 /**
  * Admin: list proposals (default pending), with the evidence a decision needs.
@@ -42,6 +42,8 @@ export default defineEventHandler(async (event) => {
 
   return {
     memberCount: emails.size,
+    /** False: the proposals list is switched off, so an approval would not block. */
+    listEnabled: await isListEnabled(db, PROPOSALS_LIST_SLUG),
     proposals: rows.map((row) => {
       const matching = row.status === 'pending'
         ? countMatchingCalls(row.pattern, row.matchType, calls)

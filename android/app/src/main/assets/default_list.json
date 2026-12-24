@@ -1,219 +1,255 @@
 {
-  "revision": 3,
+  "revision": 4,
   "attribution": "ARCEP verified multipurpose numbers (NPV) for automated calling/messaging + 0892 demarchage-style band. Source: https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html (plan national de num\u00e9rotation).",
   "entries": [
     {
       "id": "npv-0162",
+      "list": "fr-npv",
       "pattern": "0162",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33162",
+      "list": "fr-npv",
       "pattern": "33162",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0163",
+      "list": "fr-npv",
       "pattern": "0163",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33163",
+      "list": "fr-npv",
       "pattern": "33163",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0270",
+      "list": "fr-npv",
       "pattern": "0270",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33270",
+      "list": "fr-npv",
       "pattern": "33270",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0271",
+      "list": "fr-npv",
       "pattern": "0271",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33271",
+      "list": "fr-npv",
       "pattern": "33271",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0377",
+      "list": "fr-npv",
       "pattern": "0377",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33377",
+      "list": "fr-npv",
       "pattern": "33377",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0378",
+      "list": "fr-npv",
       "pattern": "0378",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33378",
+      "list": "fr-npv",
       "pattern": "33378",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0424",
+      "list": "fr-npv",
       "pattern": "0424",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33424",
+      "list": "fr-npv",
       "pattern": "33424",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0425",
+      "list": "fr-npv",
       "pattern": "0425",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33425",
+      "list": "fr-npv",
       "pattern": "33425",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0568",
+      "list": "fr-npv",
       "pattern": "0568",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33568",
+      "list": "fr-npv",
       "pattern": "33568",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0569",
+      "list": "fr-npv",
       "pattern": "0569",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33569",
+      "list": "fr-npv",
       "pattern": "33569",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0948",
+      "list": "fr-npv",
       "pattern": "0948",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33948",
+      "list": "fr-npv",
       "pattern": "33948",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-0949",
+      "list": "fr-npv",
       "pattern": "0949",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-33949",
+      "list": "fr-npv",
       "pattern": "33949",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-09475",
+      "list": "fr-npv",
       "pattern": "09475",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-339475",
+      "list": "fr-npv",
       "pattern": "339475",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-09476",
+      "list": "fr-npv",
       "pattern": "09476",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-339476",
+      "list": "fr-npv",
       "pattern": "339476",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-09477",
+      "list": "fr-npv",
       "pattern": "09477",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-339477",
+      "list": "fr-npv",
       "pattern": "339477",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-09478",
+      "list": "fr-npv",
       "pattern": "09478",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-339478",
+      "list": "fr-npv",
       "pattern": "339478",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-09479",
+      "list": "fr-npv",
       "pattern": "09479",
       "active": true,
       "revision": 3
     },
     {
       "id": "npv-339479",
+      "list": "fr-npv",
       "pattern": "339479",
       "active": true,
       "revision": 3
     },
     {
       "id": "sva-0892",
+      "list": "fr-premium-0892",
       "pattern": "0892",
       "active": true,
       "revision": 3
     },
     {
       "id": "sva-33892",
+      "list": "fr-premium-0892",
       "pattern": "33892",
       "active": true,
       "revision": 3

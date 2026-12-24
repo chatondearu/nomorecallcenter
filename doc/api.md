@@ -40,6 +40,8 @@ Admin only (`403` for members).
 
 - `since=0`: full snapshot of **active** shared list entries.
 - `since>0`: entries with `revision > since`, including **inactive** tombstones (`active: false`).
+- An entry is active only when the entry is **and** its named list is enabled (ADR-016).
+- `lists`: the lists the server manages, on or off (those holding at least one entry, removed ones included). The Android app drops its bundled entries of those lists; a server that sends no `lists` leaves the whole bundle in place.
 
 Response:
 
@@ -47,6 +49,7 @@ Response:
 {
   "revision": 3,
   "since": 0,
+  "lists": [{ "slug": "fr-premium-0892", "name": "Numéros surtaxés 0892", "enabled": true }],
   "entries": [
     {
       "id": "uuid",
@@ -99,7 +102,9 @@ Members receive `403` on approve/reject/reopen/list.
 
 **Call counts** come from the event prefix (8 digits at most), and from the number hash for a full number; no clear number is read. `matchingCalls30d` is `null` when nothing certain matched and some events cannot be told apart; `matchingCallsExact: false` with a number means "at least".
 
-**Reopen** of an approval deactivates the shared entry (tombstone, new revision) unless another approval of the same pattern still holds it. The response is `{ proposal, listRevision }`, `listRevision` being `null` when the list did not change. An approved pattern that was also an ARCEP entry had become a proposal entry, so undoing it removes it until the next seed.
+**Reopen** of an approval deactivates the shared entry (tombstone, new revision) unless another approval of the same pattern still holds it. The response is `{ proposal, listRevision }`, `listRevision` being `null` when the list did not change. A pattern is unique per named list: approving one that is also an ARCEP entry adds a second entry in the `proposals` list, and undoing it leaves the ARCEP one.
+
+`GET /api/proposals` and `GET /api/admin/list-entries` also return `listEnabled`: `false` when the `proposals` list is switched off (an approval is stored but does not block).
 
 ## Shared list (admin)
 
@@ -109,6 +114,17 @@ Members receive `403` on approve/reject/reopen/list.
 | `DELETE` | `/api/admin/list-entries/:id` | tombstone + new revision → `{ ok, listRevision }`; `404` unknown, `409` when not an active proposal entry |
 
 Admin only (`403` for members). The proposals keep their `approved` status.
+
+## Named lists (admin)
+
+Every shared entry belongs to one list: `proposals` (approved member proposals) or `fr-premium-0892` (ARCEP seed). The switch applies to every member; there is no per-member choice.
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| `GET` | `/api/admin/lists` | `{ memberCount, lists }`: each with `slug`, `name`, `licence`, `attribution`, `sourceDate`, `enabled`, `entryCount` (active entries) |
+| `PATCH` | `/api/admin/lists/:slug` | `{ enabled }` → `{ ok, enabled, listRevision }`, `listRevision` being `null` when the list already had that value; `400` not a boolean, `404` unknown list |
+
+Admin only (`403` for members). A switch bumps the list revision once; entries removed one by one stay removed. A seed run never changes `enabled`.
 
 ## Call events + stats
 
