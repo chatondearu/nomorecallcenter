@@ -42,7 +42,7 @@ const h3 = 'text-title-md mt-md'
         <p>
           Éditeur de l’application&nbsp;: Neo Matix Limited, société immatriculée en Irlande sous le numéro 653828,
           Pod 2, The Old Station House, 15A Main Street, Blackrock, Co. Dublin, Irlande.
-          Neo Matix ne reçoit aucune donnée de l’application et n’exploite aucun serveur destiné au public.
+          Neo Matix ne reçoit aucune donnée de l’application et ne propose au public aucun compte NoMoreCallCenter.
         </p>
         <p>
           <strong>Sans serveur connecté, l’application n’envoie rien.</strong> Un compte n’existe que si vous la connectez à un serveur hébergé par vous ou par quelqu’un d’autre&nbsp;:
@@ -51,6 +51,15 @@ const h3 = 'text-title-md mt-md'
         <p>
           Pour les questions sur l’application ou cette page&nbsp;: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
           Si vous nous écrivez, Neo Matix traite votre adresse et votre message pour vous répondre (intérêt légitime).
+        </p>
+
+        <h3 :class="h3">
+          Visiteurs du site nmcc.neomatix.ltd
+        </h3>
+        <p>
+          Le site nmcc.neomatix.ltd est hébergé sur un serveur exploité par Neo Matix. Quand vous le visitez, ce serveur enregistre des journaux techniques de requêtes, tels que votre adresse IP, la date et l’adresse (URL) demandée.
+          Neo Matix est responsable de ce traitement, fondé sur son intérêt légitime à la sécurité du site (article 6(1)(f)), et ne conserve ces journaux que le temps nécessaire à la sécurité.
+          Consulter cette page ne dépose aucun cookie. Les droits décrits plus bas s’exercent pour ces journaux auprès de <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
         </p>
 
         <h3 :class="h3">
@@ -173,7 +182,7 @@ const h3 = 'text-title-md mt-md'
         <p>
           Publisher of the app: Neo Matix Limited, incorporated in Ireland, company number 653828,
           Pod 2, The Old Station House, 15A Main Street, Blackrock, Co. Dublin, Ireland.
-          Neo Matix receives no data from the app and runs no server for the public.
+          Neo Matix receives no data from the app and offers no NoMoreCallCenter accounts to the public.
         </p>
         <p>
           <strong>Without a connected server, the app sends nothing.</strong> An account exists only if you connect the app to a server hosted by you or by someone else:
@@ -182,6 +191,15 @@ const h3 = 'text-title-md mt-md'
         <p>
           For questions about the app or this page: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
           If you write to us, Neo Matix processes your address and message to answer you (legitimate interest).
+        </p>
+
+        <h3 :class="h3">
+          Visitors of nmcc.neomatix.ltd
+        </h3>
+        <p>
+          The website nmcc.neomatix.ltd is hosted on a server run by Neo Matix. When you visit it, that server records technical request logs, such as your IP address, the date and the address (URL) requested.
+          Neo Matix is the controller of this processing, based on its legitimate interest in the security of the website (Article 6(1)(f)), and keeps these logs only as long as needed for security.
+          Reading this page sets no cookie. For these logs, exercise the rights described below by writing to <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
         </p>
 
         <h3 :class="h3">

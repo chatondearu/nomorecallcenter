@@ -6,7 +6,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -184,10 +183,7 @@ fun NmccNav(
                     onOpenRules = { nav.openTab("rules") },
                 )
             }
-            composable("about") {
-                val baseUrl by app.prefs.baseUrl.collectAsState(initial = "")
-                AboutScreen(baseUrl)
-            }
+            composable("about") { AboutScreen() }
             composable("login") {
                 LoginScreen(
                     onLoggedIn = {

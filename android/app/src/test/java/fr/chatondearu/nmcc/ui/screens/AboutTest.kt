@@ -5,8 +5,7 @@ import org.junit.Test
 
 class AboutTest {
     @Test
-    fun privacyUrlFollowsTheInstance() {
-        assertEquals("https://nmcc.neomatix.ltd/privacy", privacyUrl(""))
-        assertEquals("https://appels.example.org/privacy", privacyUrl("https://appels.example.org/"))
+    fun privacyLinkIsThePublishersPolicy() {
+        assertEquals("https://nmcc.neomatix.ltd/privacy", PRIVACY_URL)
     }
 }

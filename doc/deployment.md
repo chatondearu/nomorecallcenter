@@ -177,13 +177,15 @@ Acceptance (alternate ports; wipes compose volumes): `pnpm admin:acceptance`.
 ## Privacy policy page
 
 The API app serves a public policy at `/privacy` (French and English, no sign-in). The
-Android “About” screen links to it on the connected instance, or on
-`https://nmcc.neomatix.ltd` when none is set (that URL is also the Google Play policy URL).
+Android “About” screen always links to the publisher’s copy,
+`https://nmcc.neomatix.ltd/privacy` (also the Google Play policy URL), whatever the
+connected instance.
 
-The text names Neo Matix Limited as publisher of the app only, with `contact@neomatix.ltd`
-for questions about it. It runs no instance for the public: as operator of your server you
-are the controller of your members’ data, and they send their access and deletion requests
-to you. Update the page when the app or server starts collecting something else.
+The text names Neo Matix Limited as publisher of the app, with `contact@neomatix.ltd`
+for questions about it, and as the operator of the `nmcc.neomatix.ltd` website (visitor
+request logs). It offers no accounts to the public: as operator of your server you are the
+controller of your members’ data, and they send their access and deletion requests to
+you. Update the page when the app or server starts collecting something else.
 
 ## Android client
 

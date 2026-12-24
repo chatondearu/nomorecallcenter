@@ -21,13 +21,12 @@ import fr.chatondearu.nmcc.ui.brand.NmccIcons
 import fr.chatondearu.nmcc.ui.components.NavRow
 import fr.chatondearu.nmcc.ui.components.SectionTitle
 
-/** The connected instance's policy, or the one of the publisher's instance. */
-fun privacyUrl(baseUrl: String): String =
-    baseUrl.ifBlank { "https://nmcc.neomatix.ltd" }.trimEnd('/') + "/privacy"
+/** The publisher's policy, whatever the connected instance (older ones have no `/privacy`). */
+const val PRIVACY_URL = "https://nmcc.neomatix.ltd/privacy"
 
 /** Version, licence, source, list attribution and what an instance receives (AND-25). */
 @Composable
-fun AboutScreen(baseUrl: String = "") {
+fun AboutScreen() {
     val context = LocalContext.current
     val version = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
@@ -41,7 +40,7 @@ fun AboutScreen(baseUrl: String = "") {
             headlineContent = { BrandLogo(markSize = 48.dp) },
             supportingContent = { Text("Version $version") },
         )
-        NavRow("Confidentialité", "Politique de confidentialité", { open(privacyUrl(baseUrl)) }, NmccIcons.Open)
+        NavRow("Confidentialité", "Politique de confidentialité", { open(PRIVACY_URL) }, NmccIcons.Open)
         NavRow("Licence", "GNU AGPL, version 3", { open("https://www.gnu.org/licenses/agpl-3.0.html") }, NmccIcons.Open)
         NavRow(
             "Code source",
