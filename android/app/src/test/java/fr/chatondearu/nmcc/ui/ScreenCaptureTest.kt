@@ -134,7 +134,7 @@ class ScreenCaptureTest {
                         signedIn = true,
                         email = "camille@example.com",
                         baseUrl = "https://appels.example.org",
-                        version = "0.3.0",
+                        version = "0.4.0",
                     ),
                     SettingsActions(),
                 )
