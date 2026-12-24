@@ -14,7 +14,7 @@ is out of MVP (ADR-008).
 ## Prerequisites
 
 - JDK 17+
-- Android SDK (`ANDROID_HOME`) with platform 35 for assemble
+- Android SDK (`ANDROID_HOME`) with platform 36 for assemble
 - Optional: self-hosted API for sync/stats (`doc/api.md`) — **not required** for call/SMS filtering (offline bundled FR list + local rules)
 
 ## Block lists on the phone
@@ -83,7 +83,7 @@ For an F-Droid recipe (own repo or upstream submission):
 
 - Build: `cd android && ./gradlew :app:assembleRelease`
 - `applicationId`: `fr.chatondearu.nmcc`
-- Min SDK 29; target/compile SDK 35
+- Min SDK 29; target/compile SDK 36
 - AntiFeatures to expect: needs a reachable self-hosted API (Network)
 - Do not add Play Billing, SafetyNet/Play Integrity, or GMS-only push for MVP
 

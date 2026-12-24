@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "fr.chatondearu.nmcc"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "fr.chatondearu.nmcc"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 5
         versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

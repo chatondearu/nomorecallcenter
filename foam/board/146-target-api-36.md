@@ -1,6 +1,6 @@
 ---
 title: "build(android): target API 36"
-status: backlog
+status: in-progress
 priority: P1
 updated: 2026-12-24
 github_issue: 146

@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 AVD_NAME="${ANDROID_AVD_NAME:-nmcc_design}"
-SYSTEM_IMAGE="${ANDROID_SYSTEM_IMAGE:-system-images;android-34;google_apis;x86_64}"
+SYSTEM_IMAGE="${ANDROID_SYSTEM_IMAGE:-system-images;android-36;google_apis;x86_64}"
 EMULATOR_GPU="${ANDROID_EMULATOR_GPU:-swiftshader_indirect}"
 HEADLESS="${ANDROID_EMULATOR_HEADLESS:-0}"
 

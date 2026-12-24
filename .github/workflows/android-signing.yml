@@ -34,7 +34,7 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
 
       - name: Debug build and matcher tests, without secrets
         run: ./android/gradlew -p android :matcher:test :app:assembleDebug
