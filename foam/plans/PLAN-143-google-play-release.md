@@ -112,22 +112,22 @@ permission prompt. Today: `EventReporter` queues calls before any sign-in (200 a
 sends them after it; `SettingsScreen.kt` asks `READ_CONTACTS` with no disclosure. Same code in
 both variants.
 
-- [ ] Disclosure screen before the first sign-in: caller numbers (**including contacts** once
+- [x] Disclosure screen before the first sign-in: caller numbers (**including contacts** once
       contacts access is granted), action and time of each call, blocked SMS senders
       (`github` only), rules and proposals, e-mail and password; sent to the server the user
       typed, run by its operator, visible to its admin as ADR-011 describes; link to the
       privacy policy. Buttons "J'accepte" and "Refuser"; back or dismiss is a refusal
-- [ ] Refusal: no sign-in, the app keeps filtering locally
-- [ ] Nothing is queued without consent: drop the pre-sign-in queue, and delete an existing
+- [x] Refusal: no sign-in, the app keeps filtering locally
+- [x] Nothing is queued without consent: drop the pre-sign-in queue, and delete an existing
       one on upgrade. A signed-in 0.4.0 user sees the disclosure at next launch; nothing is
       sent until accepted
-- [ ] Consent is stored with the server URL it was given for: connecting to another server asks
+- [x] Consent is stored with the server URL it was given for: connecting to another server asks
       again, and events queued for the previous server are never sent to the new one
-- [ ] Contacts disclosure right before the `READ_CONTACTS` prompt: what is read (the address
+- [x] Contacts disclosure right before the `READ_CONTACTS` prompt: what is read (the address
       book, on the phone, never uploaded), why, and that contacts' calls are reported when an
       instance is connected. Same two buttons; refusing leaves the switch off
-- [ ] Onboarding, About and settings texts agree with this; FR wording, plain language
-- [ ] `design/parity.json` and `ScreenCaptureTest` (ADR-013); tests: nothing queued or sent
+- [x] Onboarding, About and settings texts agree with this; FR wording, plain language
+- [x] `design/parity.json` and `ScreenCaptureTest` (ADR-013); tests: nothing queued or sent
       without consent
 
 ## Slice 3 — API 36 (#146)

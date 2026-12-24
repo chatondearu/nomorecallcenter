@@ -3,6 +3,7 @@ package fr.chatondearu.nmcc.screening
 import android.net.Uri
 import android.telecom.Call
 import fr.chatondearu.nmcc.NmccApp
+import fr.chatondearu.nmcc.sync.fakeInstance
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -32,7 +33,13 @@ class OutgoingCallTest {
     @Test
     fun onlyIncomingCallsAreQueuedForTheInstance() = runBlocking {
         val app = NmccApp.instance
-        app.prefs.setBaseUrl("")
+        // Signed in and consented, then offline: what gets queued stays in the queue.
+        fakeInstance().use { server ->
+            val base = "http://127.0.0.1:${server.localPort}"
+            app.prefs.setBaseUrl(base)
+            app.api.signIn(base, "a@example.com", "password")
+            app.prefs.giveConsent(base)
+        }
         val service = Robolectric.buildService(NmccCallScreeningService::class.java).create().get()
 
         service.onScreenCall(call("+33612000107", Call.Details.DIRECTION_OUTGOING))
@@ -45,5 +52,9 @@ class OutgoingCallTest {
         delay(200)
         assertFalse("33612000107" in app.prefs.getEventQueueJson())
         assertFalse("33612000107" in app.prefs.getLastScreenJson())
+
+        app.prefs.clearSessionLocal()
+        app.api.clearCookies()
+        app.prefs.setBaseUrl("")
     }
 }

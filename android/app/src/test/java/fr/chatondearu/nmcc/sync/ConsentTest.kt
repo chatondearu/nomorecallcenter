@@ -24,43 +24,44 @@ import java.io.File
 import java.net.ServerSocket
 import kotlin.concurrent.thread
 
+/** Answers any request with 200 and a session cookie; [received] collects the request lines. */
+internal fun fakeInstance(received: MutableList<String> = mutableListOf()): ServerSocket {
+    val server = ServerSocket(0)
+    thread(isDaemon = true) {
+        runCatching {
+            while (true) {
+                server.accept().use { socket ->
+                    val input = socket.getInputStream().bufferedReader(Charsets.ISO_8859_1)
+                    val request = input.readLine()
+                    var length = 0
+                    while (true) {
+                        val line = input.readLine()
+                        if (line.isEmpty()) break
+                        if (line.startsWith("Content-Length:", true)) length = line.substringAfter(':').trim().toInt()
+                    }
+                    repeat(length) { input.read() }
+                    received += request
+                    val body = if (request.startsWith("GET /api/health ")) """{"service":"nmcc-api"}""" else "{}"
+                    socket.getOutputStream().write(
+                        (
+                            "HTTP/1.1 200 OK\r\nSet-Cookie: session=1; Path=/\r\n" +
+                                "Content-Type: application/json\r\nContent-Length: ${body.length}\r\n" +
+                                "Connection: close\r\n\r\n$body"
+                            ).toByteArray(),
+                    )
+                }
+            }
+        }
+    }
+    return server
+}
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ConsentTest {
 
     /** Request lines received by the fake instance. */
     private val received = java.util.concurrent.CopyOnWriteArrayList<String>()
-
-    private fun fakeInstance(): ServerSocket {
-        val server = ServerSocket(0)
-        thread(isDaemon = true) {
-            runCatching {
-                while (true) {
-                    server.accept().use { socket ->
-                        val input = socket.getInputStream().bufferedReader(Charsets.ISO_8859_1)
-                        val request = input.readLine()
-                        var length = 0
-                        while (true) {
-                            val line = input.readLine()
-                            if (line.isEmpty()) break
-                            if (line.startsWith("Content-Length:", true)) length = line.substringAfter(':').trim().toInt()
-                        }
-                        repeat(length) { input.read() }
-                        received += request
-                        val body = if (request.startsWith("GET /api/health ")) """{"service":"nmcc-api"}""" else "{}"
-                        socket.getOutputStream().write(
-                            (
-                                "HTTP/1.1 200 OK\r\nSet-Cookie: session=1; Path=/\r\n" +
-                                    "Content-Type: application/json\r\nContent-Length: ${body.length}\r\n" +
-                                    "Connection: close\r\n\r\n$body"
-                                ).toByteArray(),
-                        )
-                    }
-                }
-            }
-        }
-        return server
-    }
 
     private val call = decideScreen("33600000001", emptyList(), emptyList())
 
@@ -73,7 +74,7 @@ class ConsentTest {
         val app = NmccApp.instance
         app.api.clearCookies()
         app.prefs.clearSessionLocal()
-        fakeInstance().use { server ->
+        fakeInstance(received).use { server ->
             val base = "http://127.0.0.1:${server.localPort}"
             app.prefs.setBaseUrl(base)
 
