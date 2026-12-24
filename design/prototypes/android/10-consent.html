@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accord avant envoi · Android · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Disclosure and consent (PLAN-143 slice 2b, Google Play User Data policy).
+    1 before the first sign-in to a server, and at the first launch of a session opened by 0.4.0.
+    2 right before the Android contacts prompt.
+    Two buttons each; back or dismiss is a refusal.
+  -->
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <h1 class="text-title-sm">Android · Accord avant envoi</h1>
+  </header>
+
+  <section class="states">
+    <figure class="state">
+      <figcaption class="state__label">Avant la connexion à une instance</figcaption>
+      <div class="device android">
+        <div class="device__content device__content--padded" style="gap: var(--space-md)">
+          <h2 class="text-headline-md">Ce que recevra votre instance</h2>
+          <p>Si vous acceptez, l’application envoie ces données au serveur que vous avez saisi, https://appels.example.org, géré par son exploitant :</p>
+          <p>• Pour chaque appel reçu et analysé : le numéro, l’heure et le résultat (bloqué ou autorisé). Si vous autorisez l’accès aux contacts, les appels de vos contacts aussi.</p>
+          <p>• Pour chaque SMS bloqué par le filtre SMS : le numéro de l’expéditeur et l’heure, jamais le texte.</p>
+          <p>• Vos règles et vos propositions à la liste partagée.</p>
+          <p>• Votre adresse e-mail et votre mot de passe, pour vous connecter.</p>
+          <p>L’administrateur du serveur voit le début des numéros et peut en révéler un en entier ; chaque révélation est consignée. La personne qui gère le serveur a accès à toutes les données.</p>
+          <p>Si vous refusez, l’application n’est pas connectée et continue de filtrer les appels sur ce téléphone.</p>
+          <a class="btn btn--text" style="align-self: flex-start" href="https://nmcc.neomatix.ltd/privacy">Politique de confidentialité</a>
+        </div>
+        <div class="stack" style="--gap: var(--space-sm); padding: var(--space-md) var(--space-lg)">
+          <button type="button" class="btn btn--filled btn--block">J’accepte</button>
+          <button type="button" class="btn btn--text btn--block">Refuser</button>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption class="state__label">Avant l’autorisation Contacts (Paramètres)</figcaption>
+      <div class="device android">
+        <div class="scrim">
+          <div class="dialog" role="alertdialog" aria-labelledby="contacts-title">
+            <h2 class="dialog__title" id="contacts-title">Accès à vos contacts</h2>
+            <div class="dialog__body stack" style="--gap: var(--space-12)">
+              <p>L’application lit votre carnet d’adresses, sur ce téléphone, pour reconnaître les appels de vos contacts et ne laisser passer qu’eux. Le carnet n’est jamais envoyé.</p>
+              <p>Si une instance est connectée, les appels de vos contacts lui sont envoyés comme les autres : numéro, heure et résultat.</p>
+            </div>
+            <div class="dialog__actions">
+              <button type="button" class="btn btn--text">Refuser</button>
+              <button type="button" class="btn btn--text">J’accepte</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </section>
+</body>
+</html>

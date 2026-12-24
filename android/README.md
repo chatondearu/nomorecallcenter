@@ -28,6 +28,10 @@ test and the rules screen read both.
   run `pnpm lists:bundle` (a test fails while the committed asset differs).
 - Sync asks for the whole server list (`since=0`) when the phone holds none.
 - Changing the instance address drops the server list until the next sync.
+- Nothing is sent to an instance before the user accepts the disclosure for that server
+  URL; refusing keeps the app local. Calls are queued only while signed in with that
+  consent, and never sent to another server. Signing out forgets the consent. The
+  contacts prompt has its own disclosure.
 
 ## Verify (no Android SDK required)
 
