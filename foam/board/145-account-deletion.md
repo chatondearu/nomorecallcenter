@@ -16,7 +16,8 @@ opened by the Android app.
 
 ## Acceptance
 
-- [ ] `/compte`: JSON export (profile, rules, call history) and deletion with password
+- [ ] `/compte`: JSON export (profile, rules, call history: prefix, time, action) and deletion
+      with password
 - [ ] Mode setting: `request` (default, admin processes it, pending state) or `immediate`
 - [ ] `/delete-user` refused in `request` mode and without password
 - [ ] The admin cannot delete itself; instance erasure is documented

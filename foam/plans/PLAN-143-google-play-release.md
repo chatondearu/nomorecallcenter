@@ -48,9 +48,14 @@ as a substitute.
       request deletion
 - [ ] "Download my data": one JSON file with the profile (name, e-mail, role, creation date),
       rules (personal rules and proposals) and call history of the signed-in user only; no
-      password hash, session token or number hash
-- [ ] Android: settings entry "Mon compte et mes données" opens `<server>/compte` in the
-      browser; no native deletion screen. When the server answers that the session or account
+      password hash or session token
+- [ ] Call history in the export holds only number prefix, time and action: no full number, no
+      hash, as member surfaces never show clear numbers
+      ([[../decisions/ADR-010-caller-number-storage|ADR-010]]). `/compte` says a full GDPR
+      access request goes to the instance operator
+- [ ] Android: settings entry "Mon compte et mes données", with a subtitle that mentions
+      account deletion (e.g. "Télécharger mes données ou supprimer mon compte"), opens
+      `<server>/compte` in the browser; no native deletion screen. When the server answers that the session or account
       is gone, the app signs out (cookies, e-mail, event queue, consent). Local rules and
       journal stay on the phone, and `/compte` says so
 
@@ -116,7 +121,8 @@ both variants.
 - [ ] Nothing is queued without consent: drop the pre-sign-in queue, and delete an existing
       one on upgrade. A signed-in 0.4.0 user sees the disclosure at next launch; nothing is
       sent until accepted
-- [ ] Consent cleared on sign-out (so a new instance asks again)
+- [ ] Consent is stored with the server URL it was given for: connecting to another server asks
+      again, and events queued for the previous server are never sent to the new one
 - [ ] Contacts disclosure right before the `READ_CONTACTS` prompt: what is read (the address
       book, on the phone, never uploaded), why, and that contacts' calls are reported when an
       instance is connected. Same two buttons; refusing leaves the switch off
