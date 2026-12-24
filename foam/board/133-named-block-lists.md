@@ -1,8 +1,8 @@
 ---
 title: "feat(lists): named block lists the instance admin switches on or off"
-status: in-progress
+status: done
 priority: P1
-updated: 2026-12-23
+updated: 2026-12-24
 github_issue: 133
 blocked_by: [132]
 ---
@@ -14,7 +14,7 @@ Named lists the instance admin switches on or off for everyone.
 Blocked by: #132
 
 - PRD: [[../prd/PRD-132-block-lists|PRD-132]]
-- Plan: [[../plans/PLAN-133-named-block-lists]]
+- Plan: [[../archive/plans/PLAN-133-named-block-lists]]
 
 ## Acceptance
 

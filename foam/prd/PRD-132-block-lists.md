@@ -58,4 +58,4 @@ ARCEP automated-caller prefix (NPV), and an admin cannot switch a set of numbers
 ## Implementation pointer
 
 In order: [[../archive/plans/PLAN-132-android-list-snapshots|PLAN-132]] →
-[[../plans/PLAN-133-named-block-lists|PLAN-133]] → [[../plans/PLAN-134-arcep-npv-seed|PLAN-134]]
+[[../archive/plans/PLAN-133-named-block-lists|PLAN-133]] → [[../plans/PLAN-134-arcep-npv-seed|PLAN-134]]

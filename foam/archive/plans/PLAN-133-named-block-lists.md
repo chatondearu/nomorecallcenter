@@ -1,7 +1,7 @@
 # PLAN-133 — Named block lists with an admin switch
 
 - **Status**: draft
-- **PRD**: [[../prd/PRD-132-block-lists|PRD-132]]
+- **PRD**: [[../../prd/PRD-132-block-lists|PRD-132]]
 - **GitHub**: [#133](https://github.com/chatondearu/nomorecallcenter/issues/133) (blocked by #132)
 - **Date**: 2026-12-23
 
@@ -14,10 +14,10 @@ active entries.
 
 | ADR | Constraint |
 | --- | ---------- |
-| [[../decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Only moderated proposals add member entries |
-| [[../decisions/ADR-009-design-system\|ADR-009]] | Kit components, role colours |
-| [[../decisions/ADR-013-ui-parity-gate\|ADR-013]] | The new admin screen is registered in the parity and design routes |
-| [[../decisions/ADR-016-named-block-lists\|ADR-016]] | Effective active = entry and list; the response names managed lists |
+| [[../../decisions/ADR-001-mvp-product-constraints\|ADR-001]] | Only moderated proposals add member entries |
+| [[../../decisions/ADR-009-design-system\|ADR-009]] | Kit components, role colours |
+| [[../../decisions/ADR-013-ui-parity-gate\|ADR-013]] | The new admin screen is registered in the parity and design routes |
+| [[../../decisions/ADR-016-named-block-lists\|ADR-016]] | Effective active = entry and list; the response names managed lists |
 
 ## Scope
 

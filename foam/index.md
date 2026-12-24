@@ -87,7 +87,7 @@ Index: [[decisions/index|All ADRs]]
 | [[archive/plans/PLAN-86-first-run-admin-setup\|PLAN-86]] First-run admin setup | in review |
 | [[prd/PRD-132-block-lists\|PRD-132]] Default block lists | approved |
 | [[archive/plans/PLAN-132-android-list-snapshots\|PLAN-132]] Android: separate list snapshots | draft |
-| [[plans/PLAN-133-named-block-lists\|PLAN-133]] Named lists with an admin switch | draft |
+| [[archive/plans/PLAN-133-named-block-lists\|PLAN-133]] Named lists with an admin switch | draft |
 | [[plans/PLAN-134-arcep-npv-seed\|PLAN-134]] ARCEP NPV from one source | draft |
 
 Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
