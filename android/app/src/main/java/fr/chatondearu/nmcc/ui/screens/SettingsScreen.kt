@@ -100,6 +100,7 @@ fun SettingsScreen(
         contactsAccess = hasContactsPermission(activity)
     }
     var testing by rememberSaveable { mutableStateOf(false) }
+    var disclosingContacts by rememberSaveable { mutableStateOf(false) }
 
     fun refused(message: String) = snackbars.show(message, "Ouvrir les réglages") { activity.openAppSettings() }
 
@@ -136,7 +137,7 @@ fun SettingsScreen(
         actions = SettingsActions(
             onContactsOnly = { on ->
                 if (on && !contactsAccess) {
-                    contactsRequest.launch(Manifest.permission.READ_CONTACTS)
+                    disclosingContacts = true
                 } else {
                     scope.launch { app.prefs.setContactsOnly(on) }
                 }
@@ -167,6 +168,16 @@ fun SettingsScreen(
             onAbout = onOpenAbout,
         ),
     )
+
+    if (disclosingContacts) {
+        ContactsDisclosure(
+            onAccept = {
+                disclosingContacts = false
+                contactsRequest.launch(Manifest.permission.READ_CONTACTS)
+            },
+            onRefuse = { disclosingContacts = false },
+        )
+    }
 
     if (testing) {
         ModalBottomSheet(
@@ -218,7 +229,7 @@ fun SettingsContent(state: SettingsState, actions: SettingsActions) {
         }
         SettingsSection("Instance") {
             if (!state.signedIn) {
-                NavRow("Connecter une instance", "Liste partagée et statistiques communes. Facultatif.", actions.onConnect)
+                NavRow("Connecter une instance", "Liste partagée et statistiques communes. Facultatif ; vos appels analysés lui sont alors envoyés, avec votre accord.", actions.onConnect)
             } else {
                 ListItem(
                     headlineContent = { Text(state.email) },

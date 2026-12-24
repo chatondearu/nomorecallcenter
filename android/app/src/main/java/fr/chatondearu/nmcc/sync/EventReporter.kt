@@ -23,23 +23,41 @@ class EventReporter(
 ) {
     fun enqueueAfterScreen(decision: ScreenDecision) {
         scope.launch(Dispatchers.IO) {
-            val action = when (decision.action) {
-                ScreenAction.BLOCK -> "blocked"
-                ScreenAction.ALLOW -> "allowed"
-            }
-            val number = decision.normalizedNumber
-            val prefix = number?.take(8)?.takeIf { it.length >= 2 }
-            appendQueue(prefix, action, Instant.now().toString(), number)
+            record(decision)
             flush()
+        }
+    }
+
+    /** Queued only when signed in to a server the user consented to: nothing is kept otherwise. */
+    suspend fun record(decision: ScreenDecision) {
+        val base = prefs.getBaseUrl()
+        if (!api.hasSessionCookie(base)) return
+        val action = when (decision.action) {
+            ScreenAction.BLOCK -> "blocked"
+            ScreenAction.ALLOW -> "allowed"
+        }
+        val number = decision.normalizedNumber
+        val item = JSONObject()
+            .put("prefix", number?.take(8)?.takeIf { it.length >= 2 })
+            .put("action", action)
+            .put("occurredAt", Instant.now().toString())
+            .put("number", number)
+        prefs.updateEventQueue(base) { json ->
+            val arr = JSONArray(json).put(item)
+            // Cap queue to avoid unbounded growth offline
+            while (arr.length() > 200) {
+                arr.remove(0)
+            }
+            arr.toString()
         }
     }
 
     suspend fun flush() {
         val base = prefs.getBaseUrl()
-        if (base.isBlank() || !api.hasSessionCookie(base)) return
+        if (!api.hasSessionCookie(base)) return
 
-        val remaining = JSONArray()
-        val queue = JSONArray(prefs.getEventQueueJson())
+        val sent = mutableSetOf<String>()
+        val queue = JSONArray(prefs.eventQueueFor(base) ?: return)
         for (i in 0 until queue.length()) {
             val item = queue.getJSONObject(i)
             try {
@@ -50,32 +68,16 @@ class EventReporter(
                     occurredAt = if (item.isNull("occurredAt")) null else item.optString("occurredAt"),
                     number = if (item.isNull("number")) null else item.optString("number"),
                 )
+                sent += item.toString()
             } catch (_: Exception) {
-                remaining.put(item)
+                // Stays queued.
             }
         }
-        prefs.setEventQueueJson(remaining.toString())
-    }
-
-    private suspend fun appendQueue(
-        prefix: String?,
-        action: String,
-        occurredAt: String,
-        number: String?,
-    ) {
-        val arr = JSONArray(prefs.getEventQueueJson())
-        arr.put(
-            JSONObject()
-                .put("prefix", prefix)
-                .put("action", action)
-                .put("occurredAt", occurredAt)
-                .put("number", number),
-        )
-        // Cap queue to avoid unbounded growth offline
-        while (arr.length() > 200) {
-            arr.remove(0)
+        // Removes what was sent rather than rewriting: a queue cleared meanwhile stays cleared.
+        prefs.updateEventQueue(base) { json ->
+            val now = JSONArray(json)
+            JSONArray((0 until now.length()).map { now.getJSONObject(it) }.filterNot { it.toString() in sent }).toString()
         }
-        prefs.setEventQueueJson(arr.toString())
     }
 }
 

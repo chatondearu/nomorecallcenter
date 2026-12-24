@@ -97,5 +97,11 @@
     "screen": "stats",
     "prototype": "android/06-stats.html",
     "selector": "figure.state >> nth=0"
+  },
+  {
+    "surface": "android",
+    "screen": "consent",
+    "prototype": "android/10-consent.html",
+    "selector": "figure.state >> nth=0"
   }
 ]

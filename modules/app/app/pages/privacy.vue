@@ -68,7 +68,7 @@ const h3 = 'text-title-md mt-md'
         <ul>
           <li>Un journal des 100 derniers appels analysés (numéro, règle appliquée, heure, résultat) et le dernier appel analysé.</li>
           <li>Vos règles, les listes de blocage, vos réglages, l’adresse de l’instance, votre e-mail et le cookie de session.</li>
-          <li>Une file d’au plus 200 appels et SMS bloqués en attente d’envoi. <strong>Ceux analysés avant que vous soyez connecté à une instance y sont gardés et envoyés à la connexion.</strong> La déconnexion vide cette file.</li>
+          <li>Une file d’au plus 200 appels et SMS bloqués en attente d’envoi. La déconnexion vide cette file. <strong>Après la version 0.4.0, elle n’est remplie que si vous êtes connecté à une instance et avez accepté l’envoi&nbsp;; jusqu’à la 0.4.0, les appels analysés avant la connexion y sont aussi gardés, puis envoyés à la connexion.</strong></li>
           <li>La sauvegarde Android, si vous l’avez activée, peut copier les règles, listes, réglages, adresse de l’instance et e-mail. Elle ne copie ni le journal, ni la file d’envoi, ni le cookie de session.</li>
         </ul>
 
@@ -208,7 +208,7 @@ const h3 = 'text-title-md mt-md'
         <ul>
           <li>A journal of the last 100 screened calls (number, rule applied, time, result) and the last screened call.</li>
           <li>Your rules, the block lists, your settings, the instance address, your e-mail and the session cookie.</li>
-          <li>A queue of at most 200 calls and blocked SMS waiting to be sent. <strong>Those screened before you are signed in to an instance are kept there and sent when you sign in.</strong> Signing out empties this queue.</li>
+          <li>A queue of at most 200 calls and blocked SMS waiting to be sent. Signing out empties this queue. <strong>After version 0.4.0, it only fills while you are signed in to an instance and have agreed to sending; up to 0.4.0, calls screened before sign-in are kept there too and sent when you sign in.</strong></li>
           <li>Android backup, if you enabled it, may copy rules, lists, settings, instance address and e-mail. It does not copy the journal, the send queue or the session cookie.</li>
         </ul>
 

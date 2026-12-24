@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -27,6 +28,8 @@ import fr.chatondearu.nmcc.screening.ScreeningRole
 import fr.chatondearu.nmcc.ui.components.Snackbars
 import fr.chatondearu.nmcc.ui.screens.AboutScreen
 import fr.chatondearu.nmcc.ui.screens.AddRuleFab
+import fr.chatondearu.nmcc.ui.screens.ConsentScreen
+import fr.chatondearu.nmcc.ui.screens.consentToAsk
 import fr.chatondearu.nmcc.ui.screens.RuleFormScreen
 import fr.chatondearu.nmcc.ui.screens.HomeScreen
 import fr.chatondearu.nmcc.ui.screens.JournalScreen
@@ -76,12 +79,38 @@ fun NmccNav(
     // Step of the first run when the inactive card asks for it again.
     var firstRunAgain by rememberSaveable { mutableStateOf(false) }
 
+    // Set once per launch, before [firstRunDone]: nothing else is drawn until it is answered.
+    var consentFor by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(Unit) {
+        consentFor = consentToAsk(app.api, app.prefs)
         // A member who already granted the role before this version has nothing to set up.
         firstRunDone = app.prefs.firstRunDone.first() || ScreeningRole.holdsCallScreeningRole(activity)
     }
 
     val done = firstRunDone ?: return
+    consentFor?.let { url ->
+        Surface(Modifier.fillMaxSize()) {
+            ConsentScreen(
+                serverUrl = url,
+                modifier = Modifier.safeDrawingPadding(),
+                onAccept = {
+                    scope.launch {
+                        app.prefs.giveConsent(url)
+                        consentFor = null
+                    }
+                },
+                onRefuse = {
+                    scope.launch {
+                        app.api.clearCookies()
+                        app.prefs.clearSessionLocal()
+                        consentFor = null
+                    }
+                },
+            )
+        }
+        return
+    }
     val showFirstRun = when {
         designRoute != null -> designRoute == "onboarding"
         eventKey != null -> false
