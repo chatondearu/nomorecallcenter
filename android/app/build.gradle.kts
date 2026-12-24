@@ -30,6 +30,22 @@ android {
         }
     }
 
+    // ADR-017: same id and app signing key; the SMS filter only exists in `github`.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+            buildConfigField("boolean", "SMS_FILTER", "true")
+            buildConfigField("boolean", "HTTPS_ONLY", "false")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SMS_FILTER", "false")
+            buildConfigField("boolean", "HTTPS_ONLY", "true")
+        }
+    }
+
     buildTypes {
         debug {
             // Installs next to the release app, which is signed with another key.
@@ -56,6 +72,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
