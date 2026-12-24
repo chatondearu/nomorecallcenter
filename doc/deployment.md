@@ -180,10 +180,10 @@ The API app serves a public policy at `/privacy` (French and English, no sign-in
 Android “About” screen links to it on the connected instance, or on
 `https://nmcc.neomatix.ltd` when none is set (that URL is also the Google Play policy URL).
 
-The text names Neo Matix Limited as publisher and as controller of its own instance only:
-as operator of another instance you are the controller, and may want to edit
-`modules/app/app/pages/privacy.vue` to give your own contact. Update the page when the app or
-server starts collecting something else.
+The text names Neo Matix Limited as publisher of the app only, with `contact@neomatix.ltd`
+for questions about it. It runs no instance for the public: as operator of your server you
+are the controller of your members’ data, and they send their access and deletion requests
+to you. Update the page when the app or server starts collecting something else.
 
 ## Android client
 

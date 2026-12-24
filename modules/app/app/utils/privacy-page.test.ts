@@ -8,7 +8,7 @@ describe('/privacy', () => {
     const page = read('../pages/privacy.vue')
     expect(page).toContain('<article id="fr" lang="fr"')
     expect(page).toContain('<article id="en" lang="en"')
-    expect(page).toContain('contact@neomatixlimited.eu')
+    expect(page).toContain('contact@neomatix.ltd')
   })
 
   it('is linked from the site footer', () => {

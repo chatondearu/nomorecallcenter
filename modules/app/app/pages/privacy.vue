@@ -7,7 +7,7 @@ useHead({
   title: 'Politique de confidentialité / Privacy policy · NoMoreCallCenter',
 })
 
-const contact = 'contact@neomatixlimited.eu'
+const contact = 'contact@neomatix.ltd'
 const dpcUrl = 'https://www.dataprotection.ie'
 const h2 = 'text-headline-md'
 const h3 = 'text-title-md mt-md'
@@ -40,13 +40,17 @@ const h3 = 'text-title-md mt-md'
           Éditeur, responsable du traitement et contact
         </h3>
         <p>
-          Éditeur&nbsp;: Neo Matix Limited, société immatriculée en Irlande sous le numéro 653828,
+          Éditeur de l’application&nbsp;: Neo Matix Limited, société immatriculée en Irlande sous le numéro 653828,
           Pod 2, The Old Station House, 15A Main Street, Blackrock, Co. Dublin, Irlande.
-          Contact pour la vie privée&nbsp;: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          Neo Matix ne reçoit aucune donnée de l’application et n’exploite aucun serveur destiné au public.
         </p>
         <p>
-          Neo Matix exploite l’instance <span translate="no">https://nmcc.neomatix.ltd</span> (comptes sur invitation) et est responsable de ses données.
-          Le logiciel peut aussi être hébergé par d’autres&nbsp;: sur une autre instance, son exploitant est responsable des données, et vos demandes lui sont adressées.
+          <strong>Sans serveur connecté, l’application n’envoie rien.</strong> Un compte n’existe que si vous la connectez à un serveur hébergé par vous ou par quelqu’un d’autre&nbsp;:
+          l’exploitant de ce serveur est le responsable du traitement de vos données. C’est à lui (en général la personne qui vous a invité) qu’il faut adresser vos demandes.
+        </p>
+        <p>
+          Pour les questions sur l’application ou cette page&nbsp;: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          Si vous nous écrivez, Neo Matix traite votre adresse et votre message pour vous répondre (intérêt légitime).
         </p>
 
         <h3 :class="h3">
@@ -70,7 +74,7 @@ const h3 = 'text-title-md mt-md'
         </ul>
 
         <h3 :class="h3">
-          Ce que l’instance enregistre
+          Ce que votre serveur enregistre
         </h3>
         <ul>
           <li>Compte&nbsp;: nom, adresse e-mail, mot de passe (stocké haché), rôle, dates de création et de modification.</li>
@@ -87,6 +91,7 @@ const h3 = 'text-title-md mt-md'
         <h3 :class="h3">
           Finalités et bases légales (RGPD, article 6)
         </h3>
+        <p>L’exploitant de votre serveur, responsable du traitement, détermine ces bases. Pour les usages prévus par le logiciel&nbsp;:</p>
         <ul>
           <li>Compte, invitations, synchronisation des règles et des listes, historique et statistiques&nbsp;: exécution du service que vous demandez (article 6(1)(b)).</li>
           <li>Traitement des numéros d’appelants et d’expéditeurs (blocage du démarchage, statistiques, modération de la liste partagée)&nbsp;: intérêt légitime à se protéger des appels et messages non désirés (article 6(1)(f)).</li>
@@ -107,8 +112,8 @@ const h3 = 'text-title-md mt-md'
           Hébergement et partage
         </h3>
         <p>
-          L’application n’échange qu’avec l’instance dont vous saisissez l’adresse. Le logiciel ne contient ni publicité ni outil de mesure d’audience, et ne vend pas de données.
-          Pour toute question sur l’hébergement de l’instance de Neo Matix, ses prestataires ou d’éventuels transferts hors de l’Espace économique européen, écrivez au contact ci-dessus.
+          L’application n’échange qu’avec le serveur dont vous saisissez l’adresse. Le logiciel ne contient ni publicité ni outil de mesure d’audience, et ne vend pas de données.
+          L’hébergement, ses prestataires, les sauvegardes et d’éventuels transferts hors de l’Espace économique européen dépendent de l’exploitant de votre serveur&nbsp;: interrogez-le.
           Les liens vers d’autres sites (GitHub, ARCEP) sont soumis à leurs propres politiques.
         </p>
 
@@ -139,8 +144,8 @@ const h3 = 'text-title-md mt-md'
           Vos droits
         </h3>
         <p>
-          Vous pouvez demander l’accès, la rectification, l’effacement, la limitation et la portabilité de vos données, et vous opposer aux traitements fondés sur l’intérêt légitime,
-          en écrivant à <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          Vous pouvez demander à l’exploitant de votre serveur l’accès, la rectification, l’effacement, la limitation et la portabilité de vos données,
+          et vous opposer aux traitements fondés sur l’intérêt légitime.
           Vous pouvez aussi saisir la <a class="site-link" :href="dpcUrl">Data Protection Commission</a> irlandaise, ou l’autorité de protection des données de votre pays (en France, la CNIL).
         </p>
 
@@ -148,10 +153,10 @@ const h3 = 'text-title-md mt-md'
           Supprimer votre compte et vos données
         </h3>
         <p>
-          Il n’y a pas encore de suppression depuis l’application. Envoyez votre demande par e-mail à <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>,
-          depuis l’adresse du compte&nbsp;: elle est traitée sous un mois.
+          Il n’y a pas encore de suppression depuis l’application. Demandez-la à l’exploitant de votre serveur, depuis l’adresse du compte&nbsp;: le RGPD lui donne un mois pour répondre.
           Peuvent subsister, sans lien avec le compte, la trace d’une révélation (début du numéro, 12 mois), l’adresse e-mail portée sur votre invitation et un numéro déjà publié dans la liste partagée&nbsp;; demandez aussi leur retrait si besoin.
-          Désinstaller l’application efface les données du téléphone, pas celles de l’instance.
+          Désinstaller l’application efface les données du téléphone, pas celles du serveur.
+          Pour une question sur l’application&nbsp;: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
         </p>
         <p><a class="site-link" :href="repoUrl">Le code source est public.</a></p>
       </article>
@@ -166,13 +171,17 @@ const h3 = 'text-title-md mt-md'
           Publisher, data controller and contact
         </h3>
         <p>
-          Publisher: Neo Matix Limited, incorporated in Ireland, company number 653828,
+          Publisher of the app: Neo Matix Limited, incorporated in Ireland, company number 653828,
           Pod 2, The Old Station House, 15A Main Street, Blackrock, Co. Dublin, Ireland.
-          Privacy contact: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          Neo Matix receives no data from the app and runs no server for the public.
         </p>
         <p>
-          Neo Matix operates the instance <span translate="no">https://nmcc.neomatix.ltd</span> (accounts by invitation) and is the controller of its data.
-          Other people can self-host the software: on another instance, its operator is responsible for the data and receives your requests.
+          <strong>Without a connected server, the app sends nothing.</strong> An account exists only if you connect the app to a server hosted by you or by someone else:
+          the operator of that server is the controller of your data. Send your requests to them (usually the person who invited you).
+        </p>
+        <p>
+          For questions about the app or this page: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          If you write to us, Neo Matix processes your address and message to answer you (legitimate interest).
         </p>
 
         <h3 :class="h3">
@@ -196,7 +205,7 @@ const h3 = 'text-title-md mt-md'
         </ul>
 
         <h3 :class="h3">
-          What the instance records
+          What your server records
         </h3>
         <ul>
           <li>Account: name, e-mail address, password (stored hashed), role, creation and update dates.</li>
@@ -213,6 +222,7 @@ const h3 = 'text-title-md mt-md'
         <h3 :class="h3">
           Purposes and legal bases (GDPR, Article 6)
         </h3>
+        <p>The operator of your server, as controller, determines these bases. For the uses the software is built for:</p>
         <ul>
           <li>Account, invitations, rule and list synchronisation, history and statistics: performance of the service you ask for (Article 6(1)(b)).</li>
           <li>Processing of caller and sender numbers (blocking unwanted calls, statistics, moderation of the shared list): legitimate interest in protection from unwanted calls and messages (Article 6(1)(f)).</li>
@@ -233,8 +243,8 @@ const h3 = 'text-title-md mt-md'
           Hosting and sharing
         </h3>
         <p>
-          The app only talks to the instance whose address you enter. The software contains no advertising or analytics tool and does not sell data.
-          For questions about the hosting of the Neo Matix instance, its providers or any transfer outside the European Economic Area, write to the contact above.
+          The app only talks to the server whose address you enter. The software contains no advertising or analytics tool and does not sell data.
+          Hosting, providers, backups and any transfer outside the European Economic Area depend on the operator of your server: ask them.
           Links to other sites (GitHub, ARCEP) are subject to their own policies.
         </p>
 
@@ -265,8 +275,8 @@ const h3 = 'text-title-md mt-md'
           Your rights
         </h3>
         <p>
-          You can ask for access, rectification, erasure, restriction and portability of your data, and object to processing based on legitimate interest,
-          by writing to <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          You can ask the operator of your server for access, rectification, erasure, restriction and portability of your data,
+          and object to processing based on legitimate interest.
           You can also lodge a complaint with the Irish <a class="site-link" :href="dpcUrl">Data Protection Commission</a>, or with the data protection authority of your country.
         </p>
 
@@ -274,10 +284,10 @@ const h3 = 'text-title-md mt-md'
           Deleting your account and data
         </h3>
         <p>
-          There is no in-app deletion yet. Send your request by e-mail to <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>,
-          from the account’s address: it is handled within one month.
+          There is no in-app deletion yet. Ask the operator of your server, from the account’s address: the GDPR gives them one month to respond.
           What may remain, no longer linked to the account: a reveal record (start of the number, 12 months), the e-mail address written on your invitation and a number already published in the shared list; ask for their removal too if needed.
-          Uninstalling the app deletes the data on the phone, not on the instance.
+          Uninstalling the app deletes the data on the phone, not on the server.
+          For a question about the app: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
         </p>
         <p><a class="site-link" :href="repoUrl">The source code is public.</a></p>
       </article>
