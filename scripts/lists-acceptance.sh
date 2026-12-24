@@ -39,6 +39,19 @@ done
 echo "[lists] drizzle migrate"
 DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db drizzle:migrate
 
+echo "[lists] rows from before named lists are migrated into them (scratch database)"
+# $1 database, rest psql arguments
+psql_in() { local name="$1"; shift; docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -q -U nmcc -d "$name" "$@"; }
+psql_in nmcc -c 'create database premigration'
+for file in modules/db/drizzle/migrations/000[0-7]_*.sql; do
+  psql_in premigration <"$file" >/dev/null
+done
+psql_in premigration -c "insert into list_entries (pattern, source, attribution, source_date, revision) values
+  ('089299', 'arcep-majnum', 'x', '2026-01-01', 1), ('019988', 'proposal', 'x', '2026-01-02', 1)"
+cat modules/db/drizzle/migrations/0008_*.sql | psql_in premigration -1 >/dev/null
+MIGRATED="$(psql_in premigration -tAc "select string_agg(pattern || '=' || list_slug, ',' order by pattern) from list_entries")"
+[[ "$MIGRATED" == "019988=proposals,089299=fr-premium-0892" ]] || { echo "[lists] bad migration: ${MIGRATED}"; exit 1; }
+
 echo "[lists] register bootstrap admin (member session)"
 curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
   -H 'content-type: application/json' \
@@ -176,5 +189,55 @@ decide "$INTL_ID" approve >/dev/null
 [[ "$(decide "$NATIONAL_ID" reopen)" == "null" ]] || { echo "[lists] removed while the other spelling holds"; exit 1; }
 [[ "$(decide "$INTL_ID" reopen)" != "null" ]] || { echo "[lists] last undo left an entry"; exit 1; }
 echo "[lists] spellings OK"
+
+echo "[lists] named lists: switch off and on, members refused, a seed keeps the choice"
+LIST_URL="${BASE_URL}/api/admin/lists/fr-premium-0892"
+# $1 true|false → the list revision, "null" when nothing changed
+switch_list() {
+  curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -H 'content-type: application/json' -X PATCH "$LIST_URL" \
+    -d "{\"enabled\":$1}" \
+    | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).listRevision))'
+}
+# $1 since → sync body
+sync_since() { curl -fsS -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" "${BASE_URL}/api/lists/sync?since=$1"; }
+# $1 sync body, $2 expected: on | off | absent (the 0892 entry)
+expect_premium() {
+  node -e '
+  const [body, expected] = process.argv.slice(1);
+  const j = JSON.parse(body);
+  const hit = j.entries.find((e) => e.pattern === "0892");
+  const state = !hit ? "absent" : hit.active ? "on" : "off";
+  const named = j.lists.find((l) => l.slug === "fr-premium-0892");
+  if (state !== expected || !named) { console.error(expected, state, j.lists, hit); process.exit(2); }
+  ' "$1" "$2"
+}
+for request in "GET ${BASE_URL}/api/admin/lists" "PATCH ${LIST_URL}"; do
+  read -r method url <<<"$request"
+  status="$(curl -sS -o /dev/null -w '%{http_code}' -c "$COOKIE_MEMBER" -b "$COOKIE_MEMBER" \
+    -H 'content-type: application/json' -X "$method" -d '{"enabled":false}' "$url" || true)"
+  [[ "$status" == "403" ]] || { echo "[lists] expected 403 for member ${request}, got ${status}"; exit 1; }
+done
+curl -fsS -c "$COOKIE_JAR" -b "$COOKIE_JAR" "${BASE_URL}/api/admin/lists" | node -e '
+const rows = JSON.parse(require("fs").readFileSync(0, "utf8")).lists;
+const hit = rows.find((l) => l.slug === "fr-premium-0892");
+if (rows.length !== 2 || !hit?.enabled || hit.entryCount < 1 || !hit.licence || !hit.attribution || !hit.sourceDate) { console.error(rows); process.exit(2); }
+'
+[[ "$(switch_list true)" == "null" ]] || { echo "[lists] same value must change nothing"; exit 1; }
+BEFORE="$(sync_since 0 | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).revision))')"
+OFF_REVISION="$(switch_list false)"
+[[ "$OFF_REVISION" == "$((BEFORE + 1))" ]] || { echo "[lists] expected one revision bump, got ${OFF_REVISION}"; exit 1; }
+expect_premium "$(sync_since "$BEFORE")" off
+expect_premium "$(sync_since 0)" absent
+DATABASE_URL="$DATABASE_URL" pnpm --filter @nmcc/db lists:seed -- --fixture >/dev/null
+expect_premium "$(sync_since 0)" absent
+switch_list true >/dev/null
+expect_premium "$(sync_since "$OFF_REVISION")" on
+expect_premium "$(sync_since 0)" on
+sync_since 0 | node -e '
+if (JSON.parse(require("fs").readFileSync(0, "utf8")).entries.some((e) => e.pattern === "019900")) {
+  console.error("a removed entry came back"); process.exit(2);
+}
+'
+echo "[lists] named lists OK"
 
 echo "[lists] done"
