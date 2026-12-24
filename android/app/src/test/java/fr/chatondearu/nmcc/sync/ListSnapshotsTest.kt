@@ -158,6 +158,36 @@ class ListSnapshotsTest {
     }
 
     @Test
+    fun aSwitchMadeOnTheBundleHoldsOnceTheServerReplacesIt() = runBlocking<Unit> {
+        app.store.setListEntryActive("npv-0162", false)
+        FakeInstance(1, listOf(Entry("a", "0162", 1))).use { instance ->
+            instance.lists = listOf("fr-npv")
+            join(instance)
+            assertTrue("0162" !in blocked())
+
+            app.store.setListEntryActive("a", true)
+            assertTrue("0162" in blocked())
+            app.prefs.setBaseUrl("http://other.invalid")
+            assertTrue("switched back on in the bundle too", "0162" in blocked())
+        }
+    }
+
+    @Test
+    fun theDeviceSwitchOutlivesAnIncrementalSync() = runBlocking<Unit> {
+        FakeInstance(1, listOf(Entry("a", "33111", 1))).use { instance ->
+            join(instance)
+            app.store.setListEntryActive("a", false)
+
+            instance.revision = 2
+            instance.entries = listOf(Entry("a", "33111", 2))
+            app.sync.syncAll().getOrThrow()
+
+            assertEquals(listOf(0L, 1L), instance.asked)
+            assertTrue("33111" !in blocked())
+        }
+    }
+
+    @Test
     fun aListSwitchedOffStopsBlockingBundledTwinIncluded() = runBlocking<Unit> {
         FakeInstance(3, listOf(Entry("a", "0892", 1))).use { instance ->
             instance.lists = listOf("fr-premium-0892")
