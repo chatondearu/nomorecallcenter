@@ -15,7 +15,7 @@ The user reads what the app sends, and agrees, before anything is collected.
 
 ## Acceptance
 
-- [ ] Disclosure with accept and refuse before the first sign-in and before the contacts prompt
-- [ ] No event queued or sent without consent, including after an upgrade from 0.4.0
-- [ ] Consent is tied to the server URL: another server asks again
-- [ ] Parity registration and a test
+- [x] Disclosure with accept and refuse before the first sign-in and before the contacts prompt
+- [x] No event queued or sent without consent, including after an upgrade from 0.4.0
+- [x] Consent is tied to the server URL: another server asks again
+- [x] Parity registration and a test
