@@ -57,6 +57,13 @@
       "when": 1798033848200,
       "tag": "0007_cultured_tomas",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798069613696,
+      "tag": "0008_wise_sir_ram",
+      "breakpoints": true
     }
   ]
 }

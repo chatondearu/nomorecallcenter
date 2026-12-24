@@ -28,6 +28,15 @@ data class SyncListEntry(
     val pattern: String,
     val active: Boolean,
     val revision: Long,
+    /** Slug of its named list, set on bundled entries only (ADR-016). */
+    val list: String? = null,
+)
+
+/** [managedLists]: the lists the server names, on or off; an older server names none. */
+data class ListSync(
+    val revision: Long,
+    val entries: List<SyncListEntry>,
+    val managedLists: Set<String>,
 )
 
 data class SyncRule(
@@ -160,7 +169,7 @@ class ApiClient(private val cookieFile: File? = null) {
         }
     }
 
-    fun syncLists(baseUrl: String, since: Long): Pair<Long, List<SyncListEntry>> {
+    fun syncLists(baseUrl: String, since: Long): ListSync {
         val req = Request.Builder()
             .url("$baseUrl/api/lists/sync?since=$since")
             .get()
@@ -184,7 +193,9 @@ class ApiClient(private val cookieFile: File? = null) {
                     )
                 }
             }
-            return revision to list
+            val lists = root.optJSONArray("lists") ?: JSONArray()
+            val managed = List(lists.length()) { lists.getJSONObject(it).getString("slug") }.toSet()
+            return ListSync(revision, list, managed)
         }
     }
 

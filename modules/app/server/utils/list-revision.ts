@@ -1,5 +1,5 @@
 import type { db } from '@nmcc/db'
-import { LISTS_REVISION_KEY, listEntries, patternKey, proposals, schemaMeta } from '@nmcc/db'
+import { LISTS_REVISION_KEY, PROPOSALS_LIST_SLUG, listEntries, lists, patternKey, proposals, schemaMeta } from '@nmcc/db'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 
 export const PROPOSAL_SOURCE = 'proposal'
@@ -29,9 +29,13 @@ export async function applyProposalToSharedList(tx: Transaction, pattern: string
   // The revision row is always locked before any entry, so list writers cannot deadlock.
   const revision = await bumpRevision(tx, now)
 
+  // Never `enabled`: an approval does not switch the list back on.
+  await tx.update(lists).set({ sourceDate, updatedAt: now }).where(eq(lists.slug, PROPOSALS_LIST_SLUG))
+
   await tx
     .insert(listEntries)
     .values({
+      listSlug: PROPOSALS_LIST_SLUG,
       pattern,
       source: PROPOSAL_SOURCE,
       attribution: PROPOSAL_ATTRIBUTION,
@@ -42,7 +46,7 @@ export async function applyProposalToSharedList(tx: Transaction, pattern: string
       updatedAt: now,
     })
     .onConflictDoUpdate({
-      target: listEntries.pattern,
+      target: [listEntries.listSlug, listEntries.pattern],
       set: {
         source: PROPOSAL_SOURCE,
         attribution: PROPOSAL_ATTRIBUTION,
@@ -56,6 +60,37 @@ export async function applyProposalToSharedList(tx: Transaction, pattern: string
       },
     })
 
+  return revision
+}
+
+export async function isListEnabled(executor: typeof db | Transaction, slug: string): Promise<boolean> {
+  const [list] = await executor.select({ enabled: lists.enabled }).from(lists).where(eq(lists.slug, slug))
+  return list?.enabled ?? true
+}
+
+/**
+ * Switch a named list for every member (ADR-016). Stamps its active entries with a new revision, so
+ * the next sync carries the change; entries removed one by one stay removed.
+ * Returns the new revision, null when the list already had that value, undefined when unknown.
+ */
+export async function setListEnabled(tx: Transaction, slug: string, enabled: boolean): Promise<number | null | undefined> {
+  const now = new Date()
+  // The revision row first, as every list writer does. Created if absent: nothing to lock otherwise.
+  await tx.insert(schemaMeta).values({ key: LISTS_REVISION_KEY, value: '0', updatedAt: now }).onConflictDoNothing()
+  await tx.select().from(schemaMeta).where(eq(schemaMeta.key, LISTS_REVISION_KEY)).for('update')
+
+  const [list] = await tx.select({ enabled: lists.enabled }).from(lists).where(eq(lists.slug, slug))
+  if (!list)
+    return undefined
+  if (list.enabled === enabled)
+    return null
+
+  const revision = await bumpRevision(tx, now)
+  await tx.update(lists).set({ enabled, updatedAt: now }).where(eq(lists.slug, slug))
+  await tx
+    .update(listEntries)
+    .set({ revision, updatedAt: now })
+    .where(and(eq(listEntries.listSlug, slug), eq(listEntries.active, true)))
   return revision
 }
 

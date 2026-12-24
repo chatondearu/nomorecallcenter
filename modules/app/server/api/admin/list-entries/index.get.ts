@@ -1,8 +1,8 @@
-import { countMatchingCalls, db, isFullNumber, listEntries, patternKey, proposals } from '@nmcc/db'
+import { PROPOSALS_LIST_SLUG, countMatchingCalls, db, isFullNumber, listEntries, patternKey, proposals } from '@nmcc/db'
 import { and, desc, eq } from 'drizzle-orm'
 import { requireAdminSession } from '../../../utils/auth-session'
 import { recentCallGroups, userEmails } from '../../../utils/list-evidence'
-import { PROPOSAL_SOURCE } from '../../../utils/list-revision'
+import { PROPOSAL_SOURCE, isListEnabled } from '../../../utils/list-revision'
 
 /**
  * Admin: active shared entries that came from proposals. The ARCEP entries are not listed.
@@ -36,6 +36,7 @@ export default defineEventHandler(async (event) => {
 
   return {
     memberCount: emails.size,
+    listEnabled: await isListEnabled(db, PROPOSALS_LIST_SLUG),
     entries: entries.map((entry) => {
       const proposal = latest.get(patternKey(entry.pattern))
       const matchType = proposal?.matchType ?? 'prefix'

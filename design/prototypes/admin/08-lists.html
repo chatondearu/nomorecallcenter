@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listes · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Listes (ADR-016). States (also #lists, #off-dialog): lists · switch-off confirmation.
+    Switching a list off removes a protection, so it is confirmed; switching it on is immediate.
+  -->
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Listes</strong>
+    <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-go="lists">Listes</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="off-dialog">Dialogue de désactivation</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="shell__nav" id="admin-nav">
+      <p class="shell__brand"><span class="text-body-sm muted">Administration</span></p>
+      <nav class="stack" style="--gap: var(--space-xs)" aria-label="Administration">
+        <a class="nav-item" href="02-overview.html">Vue d'ensemble</a>
+        <a class="nav-item" href="03-moderation.html">Modération</a>
+        <a class="nav-item" href="06-shared-list.html">Liste partagée</a>
+        <a class="nav-item" href="08-lists.html" aria-current="page">Listes</a>
+        <a class="nav-item" href="04-members.html">Membres et invitations</a>
+        <a class="nav-item" href="05-events.html">Événements</a>
+      </nav>
+    </aside>
+
+    <main class="shell__main" id="contenu">
+      <header class="page-header">
+        <div style="flex: 1 1 20rem">
+          <h1 class="page-header__title">Listes</h1>
+          <p class="page-header__description" style="max-width: 72ch">Listes de blocage de l'instance. Une liste désactivée n'est plus bloquée sur le téléphone des membres après leur prochaine synchronisation.</p>
+        </div>
+      </header>
+
+      <div class="stack">
+        <section class="card">
+          <h2 class="text-title-md">Numéros surtaxés 0892</h2>
+          <p>Activée · <span class="num">1 motif</span></p>
+          <p class="muted">Licence Ouverte 2.0, redistribuée en CC BY-SA · date de la source : 20 déc. 2026</p>
+          <p class="muted" lang="en">Derived from ARCEP MAJNUM — Licence Ouverte 2.0.</p>
+          <button type="button" class="btn btn--outlined" data-go="off-dialog">Désactiver<span class="visually-hidden"> la liste Numéros surtaxés 0892</span></button>
+        </section>
+        <section class="card">
+          <h2 class="text-title-md">Propositions des membres</h2>
+          <p>Désactivée · <span class="num">5 motifs</span></p>
+          <p class="muted">CC BY-SA · date de la source : 20 déc. 2026</p>
+          <p class="muted" lang="en">Member proposal approved by instance admin (ADR-001).</p>
+          <button type="button" class="btn btn--tonal">Activer<span class="visually-hidden"> la liste Propositions des membres</span></button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="dialog" data-open="off-dialog" data-back="lists" aria-labelledby="off-title" aria-describedby="off-body">
+    <h2 class="dialog__title" id="off-title">Désactiver la liste Numéros surtaxés 0892 ?</h2>
+    <div class="dialog__body stack" id="off-body">
+      <p>Ses <span class="num">1 motif</span> ne seront plus bloqués sur le téléphone des 6 membres, dès leur prochaine synchronisation.</p>
+      <p>Les règles personnelles des membres ne changent pas. Vous pourrez réactiver la liste.</p>
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--text" data-go="lists">Annuler</button>
+      <button type="button" class="btn btn--danger" data-go="lists">Désactiver la liste</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Prototype scaffolding, not product code: state switch mirrored in the URL hash.
+    const chips = [...document.querySelectorAll('#states [data-go]')]
+    function show(state) {
+      document.body.dataset.state = state
+      for (const chip of chips)
+        chip.setAttribute('aria-checked', String(chip.dataset.go === state))
+      for (const dialog of document.querySelectorAll('dialog')) {
+        if (dialog.dataset.open === state && !dialog.open)
+          dialog.showModal()
+        else if (dialog.dataset.open !== state && dialog.open)
+          dialog.close()
+      }
+      history.replaceState(null, '', `#${state}`)
+    }
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-go]')
+      if (trigger)
+        show(trigger.dataset.go)
+    })
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('close', () => {
+        if (document.body.dataset.state === dialog.dataset.open)
+          show(dialog.dataset.back)
+      })
+    }
+    const fromHash = () => show(chips.find(chip => chip.dataset.go === location.hash.slice(1))?.dataset.go ?? 'lists')
+    addEventListener('hashchange', fromHash)
+    fromHash()
+  </script>
+</body>
+</html>

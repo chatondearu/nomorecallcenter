@@ -23,9 +23,15 @@ class LocalRuleStore(private val prefs: AppPrefs) {
             .map { ListEntry(pattern = it.pattern, active = true) }
     }
 
-    /** The bundled and the server list together (ADR-016). */
-    suspend fun loadAllListEntries(): List<SyncListEntry> =
-        decodeList(prefs.getBundleList().json) + decodeList(prefs.getServerList().json)
+    /**
+     * The bundled and the server list together (ADR-016). The server's replaces the bundled entries
+     * of the lists it manages, on or off.
+     */
+    suspend fun loadAllListEntries(): List<SyncListEntry> {
+        val server = prefs.getServerList()
+        val bundled = decodeList(prefs.getBundleList().json).filterNot { it.list in server.managedLists }
+        return bundled + decodeList(server.json)
+    }
 
     suspend fun setListEntryActive(id: String, active: Boolean) {
         val toggle = { list: ListSnapshot ->
@@ -81,7 +87,13 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         }
     }
 
-    suspend fun applyListSync(baseUrl: String, revision: Long, since: Long, incoming: List<SyncListEntry>) {
+    suspend fun applyListSync(
+        baseUrl: String,
+        revision: Long,
+        since: Long,
+        incoming: List<SyncListEntry>,
+        managedLists: Set<String> = emptySet(),
+    ) {
         prefs.updateServerList(from = baseUrl) { stored ->
             val old = decodeList(stored.json)
             val entries = if (since == 0L) {
@@ -93,7 +105,7 @@ class LocalRuleStore(private val prefs: AppPrefs) {
                 }
                 current.values.toList()
             }
-            ListSnapshot(revision, encodeList(entries))
+            ListSnapshot(revision, encodeList(entries), managedLists)
         }
     }
 
@@ -216,7 +228,9 @@ class LocalRuleStore(private val prefs: AppPrefs) {
                     .put("id", e.id)
                     .put("pattern", e.pattern)
                     .put("active", e.active)
-                    .put("revision", e.revision),
+                    .put("revision", e.revision)
+                    // A null value is not written.
+                    .put("list", e.list),
             )
         }
         return arr.toString()
@@ -233,6 +247,7 @@ class LocalRuleStore(private val prefs: AppPrefs) {
                         pattern = o.getString("pattern"),
                         active = o.optBoolean("active", true),
                         revision = o.optLong("revision", 0),
+                        list = o.optString("list").ifEmpty { null },
                     ),
                 )
             }

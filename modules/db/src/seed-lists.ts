@@ -9,7 +9,7 @@ import {
   DEMARCHAGE_PREFIX,
   parseMajnumDemarchagePrefixes,
 } from './arcep-majnum.js'
-import { LISTS_REVISION_KEY, listEntries, schemaMeta } from './schema/index.js'
+import { LISTS_REVISION_KEY, PREMIUM_LIST_SLUG, listEntries, lists, schemaMeta } from './schema/index.js'
 
 function requireDatabaseUrl(): string {
   const url = process.env.DATABASE_URL
@@ -70,6 +70,11 @@ async function main() {
   const db = drizzle(sqlClient)
 
   try {
+    // The phone replaces its bundled 0892 with this list (ADR-016), so it holds the whole prefix:
+    // MAJNUM only names the allocated tranches.
+    const patterns = [...new Set([DEMARCHAGE_PREFIX, ...prefixes.map(p => p.pattern)])]
+    const now = new Date()
+
     const [meta] = await db
       .select()
       .from(schemaMeta)
@@ -77,8 +82,6 @@ async function main() {
       .limit(1)
 
     const nextRevision = (meta ? Number(meta.value) : 0) + 1
-    const patterns = prefixes.map(p => p.pattern)
-    const now = new Date()
 
     await db
       .insert(schemaMeta)
@@ -95,10 +98,17 @@ async function main() {
         },
       })
 
+    // `enabled` is the admin's choice: a seed run never writes it on an existing list.
+    await db
+      .update(lists)
+      .set({ attribution: ARCEP_ATTRIBUTION, sourceDate, updatedAt: now })
+      .where(eq(lists.slug, PREMIUM_LIST_SLUG))
+
     for (const pattern of patterns) {
       await db
         .insert(listEntries)
         .values({
+          listSlug: PREMIUM_LIST_SLUG,
           pattern,
           source: ARCEP_SOURCE_ID,
           attribution: ARCEP_ATTRIBUTION,
@@ -109,7 +119,7 @@ async function main() {
           updatedAt: now,
         })
         .onConflictDoUpdate({
-          target: listEntries.pattern,
+          target: [listEntries.listSlug, listEntries.pattern],
           set: {
             source: ARCEP_SOURCE_ID,
             attribution: ARCEP_ATTRIBUTION,
@@ -129,7 +139,7 @@ async function main() {
         updatedAt: now,
       })
       .where(and(
-        eq(listEntries.source, ARCEP_SOURCE_ID),
+        eq(listEntries.listSlug, PREMIUM_LIST_SLUG),
         eq(listEntries.active, true),
         not(inArray(listEntries.pattern, patterns)),
       ))

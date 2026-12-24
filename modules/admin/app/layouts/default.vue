@@ -11,6 +11,7 @@ const links = [
   { to: '/', label: 'Vue d’ensemble', icon: 'dashboard' },
   { to: '/proposals', label: 'Modération', icon: 'inbox' },
   { to: '/shared-list', label: 'Liste partagée', icon: 'list' },
+  { to: '/lists', label: 'Listes', icon: 'shield' },
   { to: '/invites', label: 'Membres et invitations', icon: 'group' },
   { to: '/events', label: 'Événements', icon: 'call' },
 ] as const

@@ -19,8 +19,8 @@ class SyncCoordinator(
             require(base.isNotBlank()) { "Adresse de l’instance absente" }
 
             val since = prefs.getServerList().revision
-            val (revision, entries) = api.syncLists(base, since)
-            store.applyListSync(base, revision, since, entries)
+            val (revision, entries, managed) = api.syncLists(base, since)
+            store.applyListSync(base, revision, since, entries, managed)
 
             val rules = api.syncRules(base)
             store.saveRules(rules)

@@ -28,7 +28,7 @@ const candidate = ref<Proposal | null>(null)
 const busyId = ref<string | null>(null)
 const actionFailure = ref('')
 
-const { data, updatedAt, failure, load } = usePolledApi<{ memberCount: number, proposals: Proposal[] }>(
+const { data, updatedAt, failure, load } = usePolledApi<{ memberCount: number, listEnabled: boolean, proposals: Proposal[] }>(
   '/api/proposals?status=all',
   () => dialogOpen.value,
 )
@@ -161,6 +161,14 @@ async function decide(proposal: Proposal, action: 'approve' | 'reject') {
         </Button>
       </template>
     </Banner>
+    <Banner v-if="data && !data.listEnabled" tone="watch">
+      La liste « Propositions des membres » est désactivée : un motif approuvé ne sera pas bloqué tant qu’elle reste désactivée.
+      <template #action>
+        <Button variant="text" size="sm" to="/lists">
+          Voir les listes
+        </Button>
+      </template>
+    </Banner>
 
     <p v-if="!data && !failure" class="text-system-on-surface-variant">
       Chargement…
@@ -260,12 +268,17 @@ async function decide(proposal: Proposal, action: 'approve' | 'reject') {
 
     <Dialog
       v-model:open="dialogOpen"
-      :title="`Bloquer ${formatPattern(candidate?.pattern ?? '')} pour tous les membres ?`"
-      confirm-label="Approuver et bloquer"
+      :title="`${data?.listEnabled === false ? 'Approuver' : 'Bloquer'} ${formatPattern(candidate?.pattern ?? '')} pour tous les membres ?`"
+      :confirm-label="data?.listEnabled === false ? 'Approuver sans bloquer' : 'Approuver et bloquer'"
       :busy="busyId !== null"
       @confirm="candidate && decide(candidate, 'approve')"
     >
-      <p>{{ reach }} : rejet silencieux sur le téléphone {{ members }}, dès leur prochaine synchronisation.</p>
+      <p v-if="data?.listEnabled === false">
+        La liste « Propositions des membres » est désactivée : ce motif sera ajouté mais ne bloquera aucun appel tant qu’elle reste désactivée.
+      </p>
+      <p v-else>
+        {{ reach }} : rejet silencieux sur le téléphone {{ members }}, dès leur prochaine synchronisation.
+      </p>
       <Banner v-if="broad" tone="watch" class="mt-md">
         <strong>Préfixe très large.</strong> {{ coverage }} Un préfixe plus long vise mieux.
       </Banner>

@@ -20,8 +20,11 @@ internal val Context.dataStore by preferencesDataStore(
     produceMigrations = { listOf(SplitListMigration) },
 )
 
-/** One stored block list: its entries, and the revision of whoever wrote them (0: none yet). */
-data class ListSnapshot(val revision: Long, val json: String)
+/**
+ * One stored block list: its entries, and the revision of whoever wrote them (0: none yet).
+ * [managedLists] is set on the server's only: the named lists it replaces in the bundle (ADR-016).
+ */
+data class ListSnapshot(val revision: Long, val json: String, val managedLists: Set<String> = emptySet())
 
 private val keyJournal = stringPreferencesKey("blocked_journal_json")
 /**
@@ -72,7 +75,9 @@ class AppPrefs(private val context: Context) {
     val rulesJson: Flow<String> = context.dataStore.data.map { it[keyRulesJson] ?: "[]" }
     /** Emits when either list changes. */
     val listJsons: Flow<List<String>> =
-        context.dataStore.data.map { listOf(it[keyBundleJson] ?: "[]", it[keyServerJson] ?: "[]") }
+        context.dataStore.data.map {
+            listOf(it[keyBundleJson] ?: "[]", it[keyServerJson] ?: "[]", it[keyServerManaged].orEmpty().sorted().joinToString())
+        }
 
     suspend fun getBaseUrl(): String = baseUrl.first()
     suspend fun getEmail(): String = email.first()
@@ -80,10 +85,13 @@ class AppPrefs(private val context: Context) {
         context.dataStore.data.first().snapshot(keyBundleRevision, keyBundleJson)
 
     suspend fun getServerList(): ListSnapshot =
-        context.dataStore.data.first().snapshot(keyServerRevision, keyServerJson)
+        context.dataStore.data.first().serverSnapshot()
 
     private fun Preferences.snapshot(revision: Preferences.Key<Long>, json: Preferences.Key<String>) =
         ListSnapshot(this[revision] ?: 0L, this[json] ?: "[]")
+
+    private fun Preferences.serverSnapshot() =
+        snapshot(keyServerRevision, keyServerJson).copy(managedLists = this[keyServerManaged].orEmpty())
 
     suspend fun getRulesJson(): String =
         context.dataStore.data.first()[keyRulesJson] ?: "[]"
@@ -112,6 +120,7 @@ class AppPrefs(private val context: Context) {
             if (next != (it[keyBaseUrl] ?: "")) {
                 it.remove(keyServerRevision)
                 it.remove(keyServerJson)
+                it.remove(keyServerManaged)
             }
             it[keyBaseUrl] = next
         }
@@ -133,9 +142,10 @@ class AppPrefs(private val context: Context) {
     suspend fun updateServerList(from: String? = null, transform: (ListSnapshot) -> ListSnapshot) {
         context.dataStore.edit {
             if (from != null && from != it[keyBaseUrl]) return@edit
-            val next = transform(it.snapshot(keyServerRevision, keyServerJson))
+            val next = transform(it.serverSnapshot())
             it[keyServerRevision] = next.revision
             it[keyServerJson] = next.json
+            it[keyServerManaged] = next.managedLists
         }
     }
 
