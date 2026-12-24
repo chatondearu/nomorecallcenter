@@ -1,0 +1,286 @@
+<script setup lang="ts">
+import { repoUrl } from '../utils/links'
+
+// Public policy, also the Google Play privacy policy URL: plain static text, readable without sign-in.
+// Keep it in step with `components/site/Privacy.vue` and with what the code collects.
+useHead({
+  title: 'Politique de confidentialité / Privacy policy · NoMoreCallCenter',
+})
+
+const contact = 'contact@neomatixlimited.eu'
+const dpcUrl = 'https://www.dataprotection.ie'
+const h2 = 'text-headline-md'
+const h3 = 'text-title-md mt-md'
+</script>
+
+<template>
+  <div class="site min-h-dvh bg-system-background text-system-on-background">
+    <header class="mx-auto max-w-3xl w-full flex flex-wrap items-center justify-between gap-sm px-md py-md">
+      <a href="/" class="flex" translate="no">
+        <BrandLogo />
+      </a>
+      <nav class="flex gap-md" aria-label="Langue / Language">
+        <a class="site-link" href="#fr" lang="fr">Français</a>
+        <a class="site-link" href="#en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-3xl w-full flex flex-col gap-xl px-md py-lg [&_ul]:list-disc [&_ul]:pl-lg">
+      <h1 class="text-headline-lg">
+        <span lang="fr">Politique de confidentialité</span> / <span lang="en">Privacy policy</span>
+      </h1>
+
+      <article id="fr" lang="fr" class="flex flex-col gap-sm scroll-mt-lg">
+        <h2 :class="h2">
+          Politique de confidentialité de NoMoreCallCenter
+        </h2>
+        <p>Dernière mise à jour&nbsp;: 24 décembre 2026. Application Android NoMoreCallCenter (paquet <code>fr.chatondearu.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
+
+        <h3 :class="h3">
+          Éditeur, responsable du traitement et contact
+        </h3>
+        <p>
+          Éditeur&nbsp;: Neo Matix Limited, société immatriculée en Irlande sous le numéro 653828,
+          Pod 2, The Old Station House, 15A Main Street, Blackrock, Co. Dublin, Irlande.
+          Contact pour la vie privée&nbsp;: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+        </p>
+        <p>
+          Neo Matix exploite l’instance <span translate="no">https://nmcc.neomatix.ltd</span> (comptes sur invitation) et est responsable de ses données.
+          Le logiciel peut aussi être hébergé par d’autres&nbsp;: sur une autre instance, son exploitant est responsable des données, et vos demandes lui sont adressées.
+        </p>
+
+        <h3 :class="h3">
+          Ce qui reste sur votre téléphone
+        </h3>
+        <ul>
+          <li>Un journal des 100 derniers appels analysés (numéro, règle appliquée, heure, résultat) et le dernier appel analysé.</li>
+          <li>Vos règles, les listes de blocage, vos réglages, l’adresse de l’instance, votre e-mail et le cookie de session.</li>
+          <li>Une file d’au plus 200 appels et SMS bloqués en attente d’envoi. <strong>Ceux analysés avant que vous soyez connecté à une instance y sont gardés et envoyés à la connexion.</strong> La déconnexion vide cette file.</li>
+          <li>La sauvegarde Android, si vous l’avez activée, peut copier les règles, listes, réglages, adresse de l’instance et e-mail. Elle ne copie ni le journal, ni la file d’envoi, ni le cookie de session.</li>
+        </ul>
+
+        <h3 :class="h3">
+          Autorisations Android
+        </h3>
+        <ul>
+          <li>Filtrage d’appels&nbsp;: l’application reçoit le numéro des appels entrants pour les autoriser ou les bloquer. Les appels que vous passez ne sont ni enregistrés ni envoyés.</li>
+          <li>Contacts (facultatif)&nbsp;: le numéro appelant est comparé à vos contacts sur le téléphone. Le carnet de contacts n’est jamais envoyé. Si vous accordez l’accès, les appels de vos contacts sont analysés, et leurs numéros envoyés comme les autres.</li>
+          <li>SMS (facultatif, réception et lecture)&nbsp;: pour chaque SMS reçu, l’application lit le numéro de l’expéditeur pour le filtrer. Elle n’enregistre ni n’envoie le contenu des messages et ne lit pas les messages déjà stockés. Seul l’expéditeur d’un SMS bloqué est transmis à l’instance.</li>
+          <li>Notifications (facultatif, pour signaler un appel bloqué) et accès à Internet (pour joindre votre instance).</li>
+        </ul>
+
+        <h3 :class="h3">
+          Ce que l’instance enregistre
+        </h3>
+        <ul>
+          <li>Compte&nbsp;: nom, adresse e-mail, mot de passe (stocké haché), rôle, dates de création et de modification.</li>
+          <li>Sessions&nbsp;: jeton, adresse IP, navigateur ou application (user-agent), dates.</li>
+          <li>Invitations&nbsp;: e-mail de la personne invitée s’il est renseigné, jeton, expiration, auteur et compte créé.</li>
+          <li>Appels entrants analysés (autorisés ou bloqués) et SMS bloqués&nbsp;: numéro complet, ses huit premiers chiffres, une empreinte à clé, le résultat, l’heure et le compte.</li>
+          <li>Règles personnelles&nbsp;: numéro ou préfixe, autorisation ou blocage, durée et expiration.</li>
+          <li>Propositions à la liste partagée&nbsp;: numéro ou préfixe, auteur, décision et personne qui a décidé.</li>
+          <li>Révélations de numéro par un administrateur&nbsp;: administrateur, membre, événement, début du numéro et heure.</li>
+          <li>L’hébergement (serveur web, proxy) peut tenir des journaux techniques (adresse IP, heure, adresse demandée).</li>
+        </ul>
+        <p>Les numéros peuvent être ceux d’autres personnes (appelants, expéditeurs). Elles disposent des mêmes droits, décrits plus bas.</p>
+
+        <h3 :class="h3">
+          Finalités et bases légales (RGPD, article 6)
+        </h3>
+        <ul>
+          <li>Compte, invitations, synchronisation des règles et des listes, historique et statistiques&nbsp;: exécution du service que vous demandez (article 6(1)(b)).</li>
+          <li>Traitement des numéros d’appelants et d’expéditeurs (blocage du démarchage, statistiques, modération de la liste partagée)&nbsp;: intérêt légitime à se protéger des appels et messages non désirés (article 6(1)(f)).</li>
+          <li>Sécurité, sessions, journaux techniques et trace des révélations&nbsp;: intérêt légitime à protéger le service et les données (article 6(1)(f)).</li>
+        </ul>
+
+        <h3 :class="h3">
+          Qui voit quoi
+        </h3>
+        <ul>
+          <li>Vous&nbsp;: vos appels, vos règles et vos statistiques.</li>
+          <li>L’administrateur de l’instance&nbsp;: les comptes (e-mail, rôle), les invitations, les propositions, et pour chaque appel le compte, l’heure, le résultat, les huit premiers chiffres et une empreinte. Il peut révéler un numéro, un à la fois, et chaque révélation est consignée. En envoyant des numéros d’essai et en comparant les empreintes, il pourrait aussi en retrouver sans trace.</li>
+          <li>La personne qui gère le serveur&nbsp;: toute la base, où les numéros sont en clair.</li>
+          <li>Les autres membres&nbsp;: des totaux, les débuts de numéro les plus fréquents et le début des appels récents, sans le compte concerné. Ce n’est pas un anonymat. Une proposition acceptée ajoute son numéro ou préfixe, en entier, à la liste partagée que reçoivent tous les membres.</li>
+        </ul>
+
+        <h3 :class="h3">
+          Hébergement et partage
+        </h3>
+        <p>
+          L’application n’échange qu’avec l’instance dont vous saisissez l’adresse. Le logiciel ne contient ni publicité ni outil de mesure d’audience, et ne vend pas de données.
+          Pour toute question sur l’hébergement de l’instance de Neo Matix, ses prestataires ou d’éventuels transferts hors de l’Espace économique européen, écrivez au contact ci-dessus.
+          Les liens vers d’autres sites (GitHub, ARCEP) sont soumis à leurs propres politiques.
+        </p>
+
+        <h3 :class="h3">
+          Cookies
+        </h3>
+        <p>Un seul type de cookie, strictement nécessaire&nbsp;: le cookie de session, déposé à la connexion. Ni cookie publicitaire ni cookie de mesure d’audience.</p>
+
+        <h3 :class="h3">
+          Sécurité
+        </h3>
+        <p>
+          Mots de passe hachés, accès protégé par compte, comptes sur invitation, droits d’administration séparés, révélations consignées.
+          Les numéros sont stockés en clair dans la base. L’application accepte une instance en HTTP non chiffré&nbsp;: n’utilisez qu’une adresse en HTTPS hors de votre réseau local.
+        </p>
+
+        <h3 :class="h3">
+          Durées de conservation
+        </h3>
+        <ul>
+          <li>Appels et SMS enregistrés&nbsp;: 90 jours par défaut (réglable sur chaque instance). La suppression est faite à la première activité sur l’instance après ce délai.</li>
+          <li>Traces des révélations&nbsp;: 12 mois, supprimées à la consultation suivante du journal par un administrateur.</li>
+          <li>Compte, règles, propositions, invitations et sessions&nbsp;: jusqu’à leur suppression ou celle du compte.</li>
+          <li>Les sauvegardes de la base, si l’exploitant en fait, contiennent les numéros en clair et peuvent les garder plus longtemps.</li>
+        </ul>
+
+        <h3 :class="h3">
+          Vos droits
+        </h3>
+        <p>
+          Vous pouvez demander l’accès, la rectification, l’effacement, la limitation et la portabilité de vos données, et vous opposer aux traitements fondés sur l’intérêt légitime,
+          en écrivant à <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          Vous pouvez aussi saisir la <a class="site-link" :href="dpcUrl">Data Protection Commission</a> irlandaise, ou l’autorité de protection des données de votre pays (en France, la CNIL).
+        </p>
+
+        <h3 :class="h3">
+          Supprimer votre compte et vos données
+        </h3>
+        <p>
+          Il n’y a pas encore de suppression depuis l’application. Envoyez votre demande par e-mail à <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>,
+          depuis l’adresse du compte&nbsp;: elle est traitée sous un mois.
+          Peuvent subsister, sans lien avec le compte, la trace d’une révélation (début du numéro, 12 mois), l’adresse e-mail portée sur votre invitation et un numéro déjà publié dans la liste partagée&nbsp;; demandez aussi leur retrait si besoin.
+          Désinstaller l’application efface les données du téléphone, pas celles de l’instance.
+        </p>
+        <p><a class="site-link" :href="repoUrl">Le code source est public.</a></p>
+      </article>
+
+      <article id="en" lang="en" class="flex flex-col gap-sm border-t border-system-outline-variant pt-xl scroll-mt-lg">
+        <h2 :class="h2">
+          NoMoreCallCenter privacy policy
+        </h2>
+        <p>Last updated: 24 December 2026. NoMoreCallCenter Android app (package <code>fr.chatondearu.nmcc</code>) and its server, the “instance”.</p>
+
+        <h3 :class="h3">
+          Publisher, data controller and contact
+        </h3>
+        <p>
+          Publisher: Neo Matix Limited, incorporated in Ireland, company number 653828,
+          Pod 2, The Old Station House, 15A Main Street, Blackrock, Co. Dublin, Ireland.
+          Privacy contact: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+        </p>
+        <p>
+          Neo Matix operates the instance <span translate="no">https://nmcc.neomatix.ltd</span> (accounts by invitation) and is the controller of its data.
+          Other people can self-host the software: on another instance, its operator is responsible for the data and receives your requests.
+        </p>
+
+        <h3 :class="h3">
+          What stays on your phone
+        </h3>
+        <ul>
+          <li>A journal of the last 100 screened calls (number, rule applied, time, result) and the last screened call.</li>
+          <li>Your rules, the block lists, your settings, the instance address, your e-mail and the session cookie.</li>
+          <li>A queue of at most 200 calls and blocked SMS waiting to be sent. <strong>Those screened before you are signed in to an instance are kept there and sent when you sign in.</strong> Signing out empties this queue.</li>
+          <li>Android backup, if you enabled it, may copy rules, lists, settings, instance address and e-mail. It does not copy the journal, the send queue or the session cookie.</li>
+        </ul>
+
+        <h3 :class="h3">
+          Android permissions
+        </h3>
+        <ul>
+          <li>Call screening: the app receives the number of incoming calls to allow or block them. Calls you make are neither recorded nor sent.</li>
+          <li>Contacts (optional): the caller’s number is compared with your contacts on the phone. Your contact list is never uploaded. If you grant access, calls from your contacts are screened, and their numbers sent like the others.</li>
+          <li>SMS (optional, receive and read): for each incoming SMS, the app reads the sender’s number to filter it. It neither stores nor sends message content and does not read stored messages. Only the sender of a blocked SMS is sent to the instance.</li>
+          <li>Notifications (optional, to tell you about a blocked call) and Internet access (to reach your instance).</li>
+        </ul>
+
+        <h3 :class="h3">
+          What the instance records
+        </h3>
+        <ul>
+          <li>Account: name, e-mail address, password (stored hashed), role, creation and update dates.</li>
+          <li>Sessions: token, IP address, browser or app (user agent), dates.</li>
+          <li>Invitations: the invited e-mail address if given, token, expiry, author and the account created.</li>
+          <li>Screened incoming calls (allowed or blocked) and blocked SMS: full number, its first eight digits, a keyed hash, the result, the time and the account.</li>
+          <li>Personal rules: number or prefix, allow or block, duration and expiry.</li>
+          <li>Proposals to the shared list: number or prefix, author, decision and who decided.</li>
+          <li>Number reveals by an administrator: administrator, member, event, start of the number and time.</li>
+          <li>The hosting (web server, proxy) may keep technical logs (IP address, time, address requested).</li>
+        </ul>
+        <p>Numbers may belong to other people (callers, senders). They have the same rights, described below.</p>
+
+        <h3 :class="h3">
+          Purposes and legal bases (GDPR, Article 6)
+        </h3>
+        <ul>
+          <li>Account, invitations, rule and list synchronisation, history and statistics: performance of the service you ask for (Article 6(1)(b)).</li>
+          <li>Processing of caller and sender numbers (blocking unwanted calls, statistics, moderation of the shared list): legitimate interest in protection from unwanted calls and messages (Article 6(1)(f)).</li>
+          <li>Security, sessions, technical logs and the reveal trace: legitimate interest in protecting the service and the data (Article 6(1)(f)).</li>
+        </ul>
+
+        <h3 :class="h3">
+          Who sees what
+        </h3>
+        <ul>
+          <li>You: your calls, rules and statistics.</li>
+          <li>The instance administrator: accounts (e-mail, role), invitations, proposals, and for each call the account, time, result, first eight digits and a hash. They can reveal numbers one at a time, and each reveal is recorded. By sending test numbers and comparing hashes, they could also find numbers without a trace.</li>
+          <li>The person running the server: the whole database, where numbers are in clear.</li>
+          <li>Other members: totals, the most frequent number prefixes and the prefix of recent calls, without the account concerned. This is not anonymity. An approved proposal adds its number or prefix, in full, to the shared list that every member receives.</li>
+        </ul>
+
+        <h3 :class="h3">
+          Hosting and sharing
+        </h3>
+        <p>
+          The app only talks to the instance whose address you enter. The software contains no advertising or analytics tool and does not sell data.
+          For questions about the hosting of the Neo Matix instance, its providers or any transfer outside the European Economic Area, write to the contact above.
+          Links to other sites (GitHub, ARCEP) are subject to their own policies.
+        </p>
+
+        <h3 :class="h3">
+          Cookies
+        </h3>
+        <p>Only one kind of cookie, strictly necessary: the session cookie, set when you sign in. No advertising or analytics cookie.</p>
+
+        <h3 :class="h3">
+          Security
+        </h3>
+        <p>
+          Hashed passwords, access by account, accounts by invitation, separate administrator rights, recorded reveals.
+          Numbers are stored in clear in the database. The app accepts an instance over unencrypted HTTP: use an HTTPS address anywhere outside your local network.
+        </p>
+
+        <h3 :class="h3">
+          Retention
+        </h3>
+        <ul>
+          <li>Recorded calls and SMS: 90 days by default (configurable on each instance). Deletion happens at the first activity on the instance after that period.</li>
+          <li>Reveal records: 12 months, deleted the next time an administrator opens the event log.</li>
+          <li>Account, rules, proposals, invitations and sessions: until they or the account are deleted.</li>
+          <li>Database backups, if the operator makes any, contain numbers in clear and may keep them longer.</li>
+        </ul>
+
+        <h3 :class="h3">
+          Your rights
+        </h3>
+        <p>
+          You can ask for access, rectification, erasure, restriction and portability of your data, and object to processing based on legitimate interest,
+          by writing to <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
+          You can also lodge a complaint with the Irish <a class="site-link" :href="dpcUrl">Data Protection Commission</a>, or with the data protection authority of your country.
+        </p>
+
+        <h3 :class="h3">
+          Deleting your account and data
+        </h3>
+        <p>
+          There is no in-app deletion yet. Send your request by e-mail to <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>,
+          from the account’s address: it is handled within one month.
+          What may remain, no longer linked to the account: a reveal record (start of the number, 12 months), the e-mail address written on your invitation and a number already published in the shared list; ask for their removal too if needed.
+          Uninstalling the app deletes the data on the phone, not on the instance.
+        </p>
+        <p><a class="site-link" :href="repoUrl">The source code is public.</a></p>
+      </article>
+    </main>
+  </div>
+</template>

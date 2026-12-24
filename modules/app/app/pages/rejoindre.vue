@@ -248,7 +248,7 @@ const link = 'text-system-primary underline underline-offset-2'
       <nav class="flex flex-wrap gap-md text-body-md" aria-label="Pied de page">
         <a :href="repoUrl" :class="link" rel="noreferrer">Code source</a>
         <a :href="`${repoUrl}/blob/main/LICENSE`" :class="link" rel="noreferrer">Licence AGPL-3.0</a>
-        <a href="/#vie-privee" :class="link">Confidentialité</a>
+        <a href="/privacy" :class="link">Confidentialité</a>
       </nav>
     </footer>
   </div>
