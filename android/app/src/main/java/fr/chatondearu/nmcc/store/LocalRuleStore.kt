@@ -4,6 +4,7 @@ import fr.chatondearu.nmcc.matcher.ListEntry
 import fr.chatondearu.nmcc.matcher.MatchType
 import fr.chatondearu.nmcc.matcher.PersonalRule
 import fr.chatondearu.nmcc.matcher.RuleEffect
+import fr.chatondearu.nmcc.matcher.normalizeNumber
 import fr.chatondearu.nmcc.network.SyncListEntry
 import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.prefs.AppPrefs
@@ -33,9 +34,12 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         return bundled + decodeList(server.json)
     }
 
+    /** The switch is per prefix: the bundled twin of a server entry follows, even while hidden. */
     suspend fun setListEntryActive(id: String, active: Boolean) {
+        val all = decodeList(prefs.getBundleList().json) + decodeList(prefs.getServerList().json)
+        val key = all.firstOrNull { it.id == id }?.let(::patternKey) ?: return
         val toggle = { list: ListSnapshot ->
-            val entries = decodeList(list.json).map { if (it.id == id) it.copy(active = active) else it }
+            val entries = decodeList(list.json).map { if (patternKey(it) == key) it.copy(active = active) else it }
             list.copy(json = encodeList(entries))
         }
         prefs.updateBundleList(toggle)
@@ -94,10 +98,11 @@ class LocalRuleStore(private val prefs: AppPrefs) {
         incoming: List<SyncListEntry>,
         managedLists: Set<String> = emptySet(),
     ) {
+        val bundled = decodeList(prefs.getBundleList().json)
         prefs.updateServerList(from = baseUrl) { stored ->
             val old = decodeList(stored.json)
             val entries = if (since == 0L) {
-                keepSwitchedOff(incoming.filter { it.active }, old)
+                incoming.filter { it.active }
             } else {
                 val current = old.associateBy { it.id }.toMutableMap()
                 for (e in incoming) {
@@ -105,15 +110,18 @@ class LocalRuleStore(private val prefs: AppPrefs) {
                 }
                 current.values.toList()
             }
-            ListSnapshot(revision, encodeList(entries), managedLists)
+            // A seed sends every entry again, and a new server entry hides its bundled twin.
+            ListSnapshot(revision, encodeList(keepSwitchedOff(entries, old + bundled)), managedLists)
         }
     }
 
-    /** A full replacement must not switch back on what the member switched off on this phone. */
+    /** A replacement must not switch back on what the member switched off on this phone. */
     private fun keepSwitchedOff(next: List<SyncListEntry>, old: List<SyncListEntry>): List<SyncListEntry> {
-        val off = old.filterNot { it.active }.map { it.id }.toSet()
-        return next.map { if (it.id in off) it.copy(active = false) else it }
+        val off = old.filterNot { it.active }.map(::patternKey).toSet()
+        return next.map { if (patternKey(it) in off) it.copy(active = false) else it }
     }
+
+    private fun patternKey(entry: SyncListEntry): String = normalizeNumber(entry.pattern) ?: entry.pattern
 
     suspend fun saveRules(rules: List<SyncRule>) {
         val arr = JSONArray()
