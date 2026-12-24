@@ -191,6 +191,6 @@ you. Update the page when the app or server starts collecting something else.
 
 See [`android/README.md`](../android/README.md) (debug/release APK/AAB, F-Droid notes).
 
-1. Build APK (JDK 17 + Android SDK 35).
+1. Build APK (JDK 17 + Android SDK 36).
 2. Install; set **Instance URL** to your API.
 3. Sign in; sync; grant **Call Screening** — UI does not claim “protected” until the role is held (ADR-008).
