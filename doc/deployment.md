@@ -174,6 +174,17 @@ address ([configuration.md](configuration.md)).
 
 Acceptance (alternate ports; wipes compose volumes): `pnpm admin:acceptance`.
 
+## Privacy policy page
+
+The API app serves a public policy at `/privacy` (French and English, no sign-in). The
+Android “About” screen links to it on the connected instance, or on
+`https://nmcc.neomatix.ltd` when none is set (that URL is also the Google Play policy URL).
+
+The text names Neo Matix Limited as publisher and as controller of its own instance only:
+as operator of another instance you are the controller, and may want to edit
+`modules/app/app/pages/privacy.vue` to give your own contact. Update the page when the app or
+server starts collecting something else.
+
 ## Android client
 
 See [`android/README.md`](../android/README.md) (debug/release APK/AAB, F-Droid notes).

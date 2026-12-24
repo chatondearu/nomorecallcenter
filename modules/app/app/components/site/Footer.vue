@@ -6,7 +6,7 @@ const links = [
   { label: 'Documentation', href: docsUrl },
   { label: 'Licence AGPL-3.0', href: `${repoUrl}/blob/main/LICENSE` },
   { label: 'Données ARCEP', href: `${repoUrl}/blob/main/NOTICE` },
-  { label: 'Confidentialité', href: '#vie-privee' },
+  { label: 'Confidentialité', href: '/privacy' },
 ]
 </script>
 
