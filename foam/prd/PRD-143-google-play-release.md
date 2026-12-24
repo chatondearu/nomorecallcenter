@@ -27,10 +27,12 @@ The app is only on GitHub Releases: installing it needs unknown sources and manu
 ### Functional
 
 - [ ] `/compte` on every instance, opened by the app: JSON export (profile, rules, call
-      history) and deletion with password; per instance `request` (default, processed by an
+      history as number prefix, time and action only, per ADR-010; a full GDPR access request
+      goes to the instance operator) and deletion with password; per instance `request` (default, processed by an
       admin within one month, pending state shown) or `immediate`; public deletion page naming
       the app and Neo Matix Limited (#145)
-- [ ] In-app disclosure and consent before collection and before the contacts prompt (#151)
+- [ ] In-app disclosure and consent before collection and before the contacts prompt; consent
+      holds for one server URL (#151)
 - [ ] `play` AAB without SMS permissions or SMS UI (#147)
 - [ ] Play Console checklist: Data safety, listing FR+EN, screenshots, app access, content
       rating, Play App Signing (#148)

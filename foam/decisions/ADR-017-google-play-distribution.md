@@ -30,7 +30,7 @@ target API 36.
    users can request deletion, not that it is instant. Deactivation is not deletion. The sole
    admin has no self-deletion: the operator erases the instance data.
 6. **Nothing is sent to an instance without in-app disclosure and consent**, in both variants;
-   no event is queued before it.
+   no event is queued before it. Consent holds for one server URL.
 
 ## Alternatives considered
 
