@@ -1,0 +1,20 @@
+---
+title: "feat(android): disclosure and consent before anything is sent to an instance"
+status: backlog
+priority: P1
+updated: 2026-12-24
+github_issue: 151
+---
+
+## Goal
+
+The user reads what the app sends, and agrees, before anything is collected.
+
+- PRD: [[../prd/PRD-143-google-play-release|PRD-143]]
+- Plan: [[../plans/PLAN-143-google-play-release]] § Slice 2b
+
+## Acceptance
+
+- [ ] Disclosure with accept and refuse before the first sign-in and before the contacts prompt
+- [ ] No event queued or sent without consent, including after an upgrade from 0.4.0
+- [ ] Parity registration and a test

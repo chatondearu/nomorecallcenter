@@ -4,7 +4,7 @@ status: backlog
 priority: P1
 updated: 2026-12-24
 github_issue: 148
-blocked_by: [145, 146, 147]
+blocked_by: [145, 146, 147, 151]
 ---
 
 ## Goal
@@ -18,3 +18,5 @@ blocked_by: [145, 146, 147]
 
 - [ ] Data safety answers traced to code; listing FR and EN; graphics list
 - [ ] App access, content rating, Play App Signing steps; no secret in the repo
+- [ ] Web deletion URL, app content declarations, organization verification
+- [ ] PR #149 (privacy policy and in-app link) merged and deployed before submission

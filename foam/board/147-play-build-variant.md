@@ -18,3 +18,4 @@ A `play` variant builds a signed AAB without SMS; the `github` APK keeps the SMS
 - [ ] `play` manifest and UI carry no SMS permission or wording
 - [ ] `github` APK unchanged in behaviour, id and key
 - [ ] Documented signed AAB command; CI and parity tasks updated
+- [ ] ADR-015 amended for a separate upload key
