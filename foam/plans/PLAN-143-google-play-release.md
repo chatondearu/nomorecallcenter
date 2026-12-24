@@ -36,7 +36,7 @@ Today there is no deletion or disable endpoint and `user.deleteUser` is not enab
 (`modules/app/server/lib/auth.ts`).
 
 - [ ] Endpoint: session plus password; prefer Better Auth `user.deleteUser` over a new route
-- [ ] Before delete: null `invites.invitee_email` for this user (`used_by_user_id` is only set
+- [ ] Before delete: null `invites.email` for this user (`used_by_user_id` is only set
       to null by the FK); remove `auth.verifications` rows for the e-mail
 - [ ] FKs already cascade sessions, accounts, `call_events`, `personal_rules`, `proposals`;
       `number_reveals` and `reviewed_by` are set to null
