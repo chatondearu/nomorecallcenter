@@ -32,6 +32,13 @@ target API 36.
 6. **Nothing is sent to an instance without in-app disclosure and consent**, in both variants;
    no event is queued before it. Consent holds for one server URL.
 
+## Amendment (2026-12-25): package id `net.neomatix.nmcc`
+
+The id of decision 4 is now `net.neomatix.nmcc`, still shared by both variants
+([[ADR-015-android-release-signing|ADR-015]] amendment). **GitHub 0.4.0 users must uninstall
+once and lose their local data**; the move between channels without reinstalling applies to
+installs of the new id.
+
 ## Alternatives considered
 
 | Alternative | Why rejected |

@@ -1,5 +1,5 @@
 {
-  "package": "fr.chatondearu.nmcc.debug",
+  "package": "net.neomatix.nmcc.debug",
   "activity": "fr.chatondearu.nmcc.MainActivity",
   "intentExtra": "NMCC_DESIGN_ROUTE",
   "outDir": "design/shots-android",

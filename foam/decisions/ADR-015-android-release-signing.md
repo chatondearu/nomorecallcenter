@@ -20,7 +20,8 @@ workstation, and be usable from any workstation now and from CI later.
 3. `pnpm android:release` is the only documented signed build. Gradle reads the key from
    environment variables; without them a release build is unsigned and debug builds and tests
    are unaffected.
-4. Debug builds use the package id `fr.chatondearu.nmcc.debug`.
+4. Debug builds use the package id `fr.chatondearu.nmcc.debug` (replaced, see the
+   2026-12-25 package id amendment).
 
 ## Amendment (2026-12-24): upload key for Google Play
 
@@ -45,6 +46,16 @@ The recipients of decision 2 are **post-quantum** age keys (`age1pq1…`) only:
 ciphertext only: what is already in public git history still opens with the old keys and holds
 the same signing key. `pnpm android:signing:play-export` is the only documented way to hand the
 app signing key to Play App Signing (PEPK).
+
+## Amendment (2026-12-25): package id `net.neomatix.nmcc`
+
+The installed package id is `net.neomatix.nmcc` (debug: `net.neomatix.nmcc.debug`, replacing
+decision 4). It was the intended id, and the Play Console app already uses it. The Kotlin
+`namespace` and source packages stay `fr.chatondearu.nmcc`. The signing keys do not change.
+
+**GitHub 0.4.0 users must uninstall the old app once and lose its local data** (rules,
+journal, settings): Android treats the new id as another app. Until they uninstall it, both
+apps are installed side by side.
 
 ## Alternatives considered
 
