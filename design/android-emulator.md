@@ -29,10 +29,10 @@ pnpm android:design:capture
 Debug builds accept an intent extra (no deep links in the manifest):
 
 ```bash
-adb shell am start -n fr.chatondearu.nmcc.debug/fr.chatondearu.nmcc.MainActivity --es NMCC_DESIGN_ROUTE rules
+adb shell am start -n net.neomatix.nmcc.debug/fr.chatondearu.nmcc.MainActivity --es NMCC_DESIGN_ROUTE rules
 ```
 
-Debug builds have the package id `fr.chatondearu.nmcc.debug` (ADR-015); class names keep the
+Debug builds have the package id `net.neomatix.nmcc.debug` (ADR-015); class names keep the
 `fr.chatondearu.nmcc` namespace.
 
 Routes are listed in [`android-routes.json`](android-routes.json). Same constant in `MainActivity.EXTRA_DESIGN_ROUTE`.

@@ -65,7 +65,7 @@ Offline validation: open the app → enable Call Screening role → optionally a
 
 Signed APK (`pnpm android:release`) and Play AAB (`pnpm android:bundle`), see
 [`doc/android-release.md`](../doc/android-release.md).
-Debug builds install as `fr.chatondearu.nmcc.debug`, next to the release app.
+Debug builds install as `net.neomatix.nmcc.debug`, next to the release app.
 
 Unsigned artifacts, without the signing key:
 
@@ -93,7 +93,7 @@ Firebase, or proprietary Google Maven-only SDKs in `app/build.gradle.kts`.
 For an F-Droid recipe (own repo or upstream submission):
 
 - Build: `cd android && ./gradlew :app:assembleGithubRelease`
-- `applicationId`: `fr.chatondearu.nmcc`
+- `applicationId`: `net.neomatix.nmcc`
 - Min SDK 29; target/compile SDK 36
 - AntiFeatures to expect: needs a reachable self-hosted API (Network)
 - Do not add Play Billing, SafetyNet/Play Integrity, or GMS-only push for MVP

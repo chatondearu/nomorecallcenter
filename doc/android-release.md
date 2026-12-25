@@ -12,6 +12,10 @@ A phone can move between the two without reinstalling, if the version code does 
 **A Play install over a GitHub install drops the SMS filter**, and an instance reached over
 `http://` stops syncing.
 
+The package id is `net.neomatix.nmcc`. GitHub 0.4.0 and earlier used `fr.chatondearu.nmcc`:
+those users uninstall the old app once and **lose its local data** (rules, journal, settings).
+Say so in the release notes.
+
 Decision and risks: [ADR-015](../foam/decisions/ADR-015-android-release-signing.md). The
 encrypted key is `secrets/android-signing.sops.yaml`. `nix develop` provides JDK, Android SDK,
 `sops` and `age`; `mise install` provides `sops` and `age` alone.

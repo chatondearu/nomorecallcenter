@@ -34,7 +34,7 @@ const h3 = 'text-title-md mt-md'
         <h2 :class="h2">
           Politique de confidentialité de NoMoreCallCenter
         </h2>
-        <p>Dernière mise à jour&nbsp;: 25 décembre 2026. Application Android NoMoreCallCenter (paquet <code>fr.chatondearu.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
+        <p>Dernière mise à jour&nbsp;: 25 décembre 2026. Application Android NoMoreCallCenter (paquet <code>net.neomatix.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
 
         <h3 :class="h3">
           Éditeur, responsable du traitement et contact
@@ -176,7 +176,7 @@ const h3 = 'text-title-md mt-md'
         <h2 :class="h2">
           NoMoreCallCenter privacy policy
         </h2>
-        <p>Last updated: 25 December 2026. NoMoreCallCenter Android app (package <code>fr.chatondearu.nmcc</code>) and its server, the “instance”.</p>
+        <p>Last updated: 25 December 2026. NoMoreCallCenter Android app (package <code>net.neomatix.nmcc</code>) and its server, the “instance”.</p>
 
         <h3 :class="h3">
           Publisher, data controller and contact

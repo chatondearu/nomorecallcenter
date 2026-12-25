@@ -9,7 +9,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "fr.chatondearu.nmcc"
+        // Installed id (ADR-015 amendment); `namespace` and source packages keep the old name.
+        applicationId = "net.neomatix.nmcc"
         minSdk = 29
         targetSdk = 36
         versionCode = 6
