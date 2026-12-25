@@ -1,5 +1,5 @@
-import { db, proposals } from '@nmcc/db'
-import { sql } from 'drizzle-orm'
+import { db, proposals, users } from '@nmcc/db'
+import { isNotNull, sql } from 'drizzle-orm'
 import { requireAuthSession } from '../../utils/auth-session'
 import { purgeExpiredEvents } from '../../utils/events-retention'
 import { buildStatsBundle, eventVolume } from '../../utils/stats-aggregate'
@@ -52,6 +52,12 @@ export default defineEventHandler(async (event) => {
 
     body.proposalFunnel = funnel
     body.eventVolume = await eventVolume(cutoff)
+
+    const [pendingDeletions] = await db
+      .select({ count: sql<number>`cast(count(*) as int)` })
+      .from(users)
+      .where(isNotNull(users.deletionRequestedAt))
+    body.pendingDeletions = Number(pendingDeletions?.count ?? 0)
   }
 
   return body

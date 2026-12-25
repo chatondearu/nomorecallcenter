@@ -29,6 +29,18 @@ vi.mock('@nmcc/db', () => {
     },
   }
 })
+const account = vi.hoisted(() => ({ mode: 'request' }))
+vi.mock('../utils/account', () => {
+  class AdminNotDeletableError extends Error {}
+  return {
+    AdminNotDeletableError,
+    getDeletionMode: async () => account.mode,
+    prepareAccountDeletion: async (id: string) => {
+      if (store.user.find(user => (user as { id?: string }).id === id)?.role === 'admin')
+        throw new AdminNotDeletableError('The instance admin cannot be deleted')
+    },
+  }
+})
 vi.mock('../utils/invites', () => ({
   countUsers: async () => store.user.length,
   getValidInviteByToken: async () => null,
@@ -64,5 +76,45 @@ describe('handleAuth', () => {
 
     expect(responses.map(response => response.status).sort()).toEqual([200, 403, 403])
     expect(store.user.map(user => user.role)).toEqual(['admin'])
+  })
+})
+
+describe('/delete-user', () => {
+  beforeEach(() => {
+    store.user.length = 0
+    account.mode = 'request'
+  })
+
+  /** A signed-in account, and its deletion attempts. */
+  async function signedIn(role: 'admin' | 'user') {
+    const created = await signUp(`${role}-${Math.random()}@example.com`)
+    Object.assign(store.user[0]!, { role })
+    const cookie = created.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
+    return (body: object) => handleAuth(new Request('http://localhost:3000/api/auth/delete-user', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'origin': 'http://localhost:3000', cookie },
+      body: JSON.stringify(body),
+    }))
+  }
+
+  it('is refused in request mode, and in immediate mode without the password', async () => {
+    const remove = await signedIn('user')
+    expect((await remove({ password: 'FirstPass123!' })).status).toBe(403)
+
+    account.mode = 'immediate'
+    // A fresh session: Better Auth alone would accept this.
+    expect((await remove({})).status).toBe(403)
+    expect((await remove({ password: 'wrong-password' })).status).toBe(400)
+    expect(store.user).toHaveLength(1)
+
+    expect((await remove({ password: 'FirstPass123!' })).status).toBe(200)
+    expect(store.user).toHaveLength(0)
+  })
+
+  it('never deletes the admin', async () => {
+    account.mode = 'immediate'
+    const remove = await signedIn('admin')
+    expect((await remove({ password: 'FirstPass123!' })).status).toBe(403)
+    expect(store.user).toHaveLength(1)
   })
 })

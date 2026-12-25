@@ -4,6 +4,7 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { accounts, db, sessions, users, verifications, withFirstUserLock } from '@nmcc/db'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { AdminNotDeletableError, getDeletionMode, prepareAccountDeletion } from '../utils/account'
 import { consumeInvite, countUsers, getValidInviteByToken } from '../utils/invites'
 
 const betterAuthUrl = process.env.BETTER_AUTH_URL || 'http://localhost:3000'
@@ -34,6 +35,20 @@ export const auth = betterAuth({
     disableSignUp: false,
   },
   user: {
+    // Self-service deletion, `immediate` mode only: see the `/delete-user` check below.
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        try {
+          await prepareAccountDeletion(user.id)
+        }
+        catch (error) {
+          if (error instanceof AdminNotDeletableError)
+            throw new APIError('FORBIDDEN', { message: error.message })
+          throw error
+        }
+      },
+    },
     additionalFields: {
       role: {
         type: 'string',
@@ -74,6 +89,17 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // Without this the endpoint skips the request mode, and Better Auth accepts a session
+      // younger than `freshAge` with no password. The callback route is never used.
+      if (ctx.path?.startsWith('/delete-user')) {
+        const password = (ctx.body as { password?: unknown } | undefined)?.password
+        if (ctx.path !== '/delete-user' || typeof password !== 'string' || !password)
+          throw new APIError('FORBIDDEN', { message: 'Password required to delete the account' })
+        if (await getDeletionMode() !== 'immediate')
+          throw new APIError('FORBIDDEN', { message: 'This instance processes deletion requests: ask for one' })
+        return
+      }
+
       if (ctx.path !== '/sign-up/email')
         return
 

@@ -18,3 +18,6 @@ export const schemaMeta = pgTable('schema_meta', {
 
 /** schema_meta key for shared list sync revision */
 export const LISTS_REVISION_KEY = 'lists.revision'
+
+/** schema_meta key: `request` (also when unset) or `immediate`, set by the instance admin. */
+export const ACCOUNT_DELETION_MODE_KEY = 'account_deletion_mode'

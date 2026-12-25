@@ -64,6 +64,13 @@
       "when": 1798069613696,
       "tag": "0008_wise_sir_ram",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798198165959,
+      "tag": "0009_crazy_bishop",
+      "breakpoints": true
     }
   ]
 }
