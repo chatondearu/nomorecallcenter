@@ -122,7 +122,7 @@ async function remove() {
           Mode
         </legend>
         <label v-for="option in MODES" :key="option.value" class="min-h-target flex cursor-pointer items-center gap-md">
-          <input v-model="mode" type="radio" name="deletion-mode" :value="option.value" class="h-5 w-5" @change="saveMode">
+          <input v-model="mode" type="radio" name="deletion-mode" :value="option.value" class="min-h-target w-5 shrink-0" @change="saveMode">
           <span class="flex flex-col">
             <span class="text-label-lg">{{ option.label }}</span>
             <span class="text-system-on-surface-variant">{{ option.description }}</span>

@@ -44,16 +44,16 @@ as a substitute.
 
 **Page and export**
 
-- [ ] `/compte` in `modules/app`, on every instance, signed in: download my data, delete or
+- [x] `/compte` in `modules/app`, on every instance, signed in: download my data, delete or
       request deletion
-- [ ] "Download my data": one JSON file with the profile (name, e-mail, role, creation date),
+- [x] "Download my data": one JSON file with the profile (name, e-mail, role, creation date),
       rules (personal rules and proposals) and call history of the signed-in user only; no
       password hash or session token
-- [ ] Call history in the export holds only number prefix, time and action: no full number, no
+- [x] Call history in the export holds only number prefix, time and action: no full number, no
       hash, as member surfaces never show clear numbers
       ([[../decisions/ADR-010-caller-number-storage|ADR-010]]). `/compte` says a full GDPR
       access request goes to the instance operator
-- [ ] Android: settings entry "Mon compte et mes données", with a subtitle that mentions
+- [x] Android: settings entry "Mon compte et mes données", with a subtitle that mentions
       account deletion (e.g. "Télécharger mes données ou supprimer mon compte"), opens
       `<server>/compte` in the browser; no native deletion screen. When the server answers that the session or account
       is gone, the app signs out (cookies, e-mail, event queue, consent). Local rules and
@@ -61,30 +61,30 @@ as a substitute.
 
 **Deletion mode, per instance**
 
-- [ ] Setting `account_deletion_mode` in `schema_meta`: `request` (default, also when unset) or
+- [x] Setting `account_deletion_mode` in `schema_meta`: `request` (default, also when unset) or
       `immediate`. Only the admin changes it, in the admin UI
-- [ ] `request`: the user confirms with their password; store `users.deletion_requested_at`.
+- [x] `request`: the user confirms with their password; store `users.deletion_requested_at`.
       `/compte` shows the pending state: request date, processing deadline (one month, GDPR
       Art. 12(3)), what will be deleted and what is kept, and that the account keeps working
       and recording calls until processed (sign out to stop)
-- [ ] Admin UI: pending requests with their date and deadline, count on the overview, and a
+- [x] Admin UI: pending requests with their date and deadline, count on the overview, and a
       confirmed "delete" action, admin only, limited to accounts with a pending request. No
       e-mail notice exists: `doc/deployment.md` tells the admin to check
-- [ ] `immediate`: the user confirms with their password and the account is deleted at once.
+- [x] `immediate`: the user confirms with their password and the account is deleted at once.
       Requests already pending stay visible to the admin after a mode change
 
 **Deletion itself (both modes, one cleanup function)**
 
-- [ ] Self-service uses Better Auth `user.deleteUser`; a `hooks.before` on `/delete-user`
+- [x] Self-service uses Better Auth `user.deleteUser`; a `hooks.before` on `/delete-user`
       rejects it unless the mode is `immediate` **and** `password` is sent. Without this the
       endpoint bypasses the request mode, and 1.6.9 otherwise accepts a session younger than
       `freshAge` with no password
-- [ ] The request endpoint verifies the password server-side too
-- [ ] Before the row is removed: refuse an admin; null `invites.email` for this user (the FK
+- [x] The request endpoint verifies the password server-side too
+- [x] Before the row is removed: refuse an admin; null `invites.email` for this user (the FK
       only nulls `used_by_user_id`); remove `auth.verifications` rows for the e-mail
-- [ ] FKs already cascade sessions, accounts, `call_events`, `personal_rules`, `proposals`;
+- [x] FKs already cascade sessions, accounts, `call_events`, `personal_rules`, `proposals`;
       `number_reveals` and `reviewed_by` are set to null
-- [ ] **Sole admin**: an instance has one admin (only the first account gets the role, nothing
+- [x] **Sole admin**: an instance has one admin (only the first account gets the role, nothing
       promotes another); it cannot file a request to itself, and deleting it would reopen
       `/setup`. In both modes `/compte` offers the admin the export and, instead of deletion,
       says to erase the instance (`doc/deployment.md`: `docker compose down -v` drops the
@@ -92,16 +92,16 @@ as a substitute.
 
 **Public side and checks**
 
-- [ ] **Web deletion URL for Play**: public static page `/account-deletion` on the published
+- [x] **Web deletion URL for Play**: public static page `/account-deletion` on the published
       site (`https://nmcc.neomatix.ltd/account-deletion`), server-rendered, no sign-in, FR
       and EN like `/privacy`. It names the app (nomorecallcenter) and the developer (Neo Matix
       Limited), explains how to request deletion without reinstalling the app
       (`<instance>/compte`, or ask the instance operator; contact address of the privacy page),
       both modes, the one-month deadline, and what is deleted and kept
-- [ ] **Retained after deletion**, said there, on `/compte` and in the pending state: reveal
+- [x] **Retained after deletion**, said there, on `/compte` and in the pending state: reveal
       records (date, prefix, event id; no user id), approved shared-list entries (number or
       prefix, no user reference), and the operator's logs and backups for their own retention
-- [ ] `doc/api.md`, `design/parity.json` for the new admin screens (ADR-013)
+- [x] `doc/api.md`, `design/parity.json` for the new admin screens (ADR-013)
 - [ ] Acceptance check: export holds only own data; `/delete-user` refused in `request` mode
       and without password; request then admin deletion empties every user table; admin refused
 
