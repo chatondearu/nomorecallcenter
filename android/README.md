@@ -1,8 +1,14 @@
 # Android client
 
 Kotlin + Jetpack Compose Call Screening app (ADR-003, minSdk 29). Distribution:
-**GitHub Releases** (APK/AAB sideload) + **F-Droid**-oriented builds — Play Store
-is out of MVP (ADR-008).
+**GitHub Releases** (APK) + **F-Droid**-oriented builds + **Google Play** (ADR-017).
+
+| Variant | Differences |
+| ------- | ----------- |
+| `github` (default) | SMS filter, `http://` instances allowed; also for F-Droid |
+| `play` | No SMS permission, receiver or wording; HTTPS only |
+
+Code that needs SMS permissions lives in `app/src/github/`.
 
 ## Modules
 
@@ -49,29 +55,30 @@ cd android
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}"
 export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
 ./gradlew :app:assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+# APKs: app/build/outputs/apk/{github,play}/debug/app-{github,play}-debug.apk
 # Copy also landed at ../dist/nmcc-debug.apk when built for local validation
 ```
 
 Offline validation: open the app → enable Call Screening role → optionally allow SMS → add a personal rule or rely on the bundled ARCEP prefixes (NPV and premium-rate `0892`). No login required.
 
-## GitHub Release (APK / AAB)
+## Release builds
 
-Signed APK: `pnpm android:release`, see [`doc/android-release.md`](../doc/android-release.md).
+Signed APK (`pnpm android:release`) and Play AAB (`pnpm android:bundle`), see
+[`doc/android-release.md`](../doc/android-release.md).
 Debug builds install as `fr.chatondearu.nmcc.debug`, next to the release app.
 
 Unsigned artifacts, without the signing key:
 
 ```bash
 cd android
-./gradlew :app:assembleRelease :app:bundleRelease
-# APK: app/build/outputs/apk/release/app-release-unsigned.apk
-# AAB: app/build/outputs/bundle/release/app-release.aab
+./gradlew :app:assembleGithubRelease :app:bundlePlayRelease
+# APK: app/build/outputs/apk/github/release/app-github-release-unsigned.apk
+# AAB: app/build/outputs/bundle/playRelease/app-play-release.aab
 ```
 
 Suggested Release checklist:
 
-1. Tag `vX.Y.Z`; attach the signed APK (and optional AAB).
+1. Tag `vX.Y.Z`; attach the signed APK (the AAB only goes to Play).
 2. Notes: instance URL is user-configured; grant **Call Screening** after install.
 3. Point operators at root README self-host smoke + this file.
 
@@ -85,7 +92,7 @@ Firebase, or proprietary Google Maven-only SDKs in `app/build.gradle.kts`.
 
 For an F-Droid recipe (own repo or upstream submission):
 
-- Build: `cd android && ./gradlew :app:assembleRelease`
+- Build: `cd android && ./gradlew :app:assembleGithubRelease`
 - `applicationId`: `fr.chatondearu.nmcc`
 - Min SDK 29; target/compile SDK 36
 - AntiFeatures to expect: needs a reachable self-hosted API (Network)
@@ -96,7 +103,7 @@ question) — not a product gate.
 
 ## Manual path (device)
 
-Local stack, LAN `BETTER_AUTH_URL`, and `adb installDebug`: [`doc/local-development.md`](../doc/local-development.md). Emulator screenshots: [`design/android-emulator.md`](../design/android-emulator.md).
+Local stack, LAN `BETTER_AUTH_URL`, and `installGithubDebug`: [`doc/local-development.md`](../doc/local-development.md). Emulator screenshots: [`design/android-emulator.md`](../design/android-emulator.md).
 
 1. Point the app at your instance base URL (emulator → `http://10.0.2.2:3000`).
 2. Sign in with email/password (Better Auth session cookie).

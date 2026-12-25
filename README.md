@@ -43,7 +43,7 @@ nix develop -c bash -c 'cd android && ./gradlew :matcher:test :app:assembleDebug
 
 If `flake.nix` / `.envrc` are new and untracked, `git add` them first so Nix
 can see the flake. Debug APK:
-`android/app/build/outputs/apk/debug/app-debug.apk`.
+`android/app/build/outputs/apk/github/debug/app-github-debug.apk`.
 
 Without Nix: install the prerequisites above yourself and keep
 `JAVA_HOME` / `ANDROID_HOME` set (see [`android/README.md`](android/README.md)).
@@ -114,7 +114,8 @@ Default credentials match [`.env.example`](.env.example). Change Postgres passwo
 cd android
 ./gradlew :matcher:test
 ./gradlew :app:assembleDebug          # needs ANDROID_HOME
-./gradlew :app:assembleRelease :app:bundleRelease   # GitHub Release artifacts
+./gradlew :app:assembleGithubRelease  # GitHub Release APK, unsigned
+./gradlew :app:bundlePlayRelease      # Google Play AAB, unsigned (no SMS)
 ```
 
 F-Droid-oriented notes (no Play-only deps): [`android/README.md`](android/README.md).

@@ -22,13 +22,29 @@ workstation, and be usable from any workstation now and from CI later.
    are unaffected.
 4. Debug builds use the package id `fr.chatondearu.nmcc.debug`.
 
+## Amendment (2026-12-24): upload key for Google Play
+
+With Google Play as a channel ([[ADR-017-google-play-distribution|ADR-017]]), a **separate
+upload key** (RSA 4096) signs the AAB sent to Play, and nothing else. This revisits the
+rejection of "two keys" below: an upload key can be reset, so a leak at upload time does not
+expose the app signing key.
+
+- The app signing key is unchanged: it signs the GitHub APK and is given to Play App Signing.
+- The upload key lives in the same sops file (`upload_*` entries), added once with
+  `pnpm android:signing:upload-key`. `pnpm android:bundle` is the only documented signed AAB
+  build; decision 3 still holds for the APK.
+- **Lost or leaked upload key**: the Play Console account owner requests an upload key reset
+  for the app (App signing page) and sends the certificate of a new key
+  ([9842756](https://support.google.com/googleplay/android-developer/answer/9842756)). Users
+  are not affected. Procedure: [`doc/android-release.md`](../../doc/android-release.md).
+
 ## Alternatives considered
 
 | Alternative | Why rejected |
 | ----------- | ------------ |
 | Keystore on one workstation | Lost machine means no more updates |
 | GitHub Actions secrets only | Cannot be read back; no local release |
-| Separate upload and app signing keys | Two keys to keep; sideload users need the app key anyway |
+| Separate upload and app signing keys | Two keys to keep; sideload users need the app key anyway (revisited for Play uploads, amendment above) |
 
 ## Consequences
 

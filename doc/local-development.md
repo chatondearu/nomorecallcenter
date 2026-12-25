@@ -126,8 +126,13 @@ Use **either** compose API **or** `pnpm dev:api` on port 3000, not both.
 
 ```bash
 nix develop -c bash -c 'cd android && ./gradlew :matcher:test :app:assembleDebug'
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
+# APK: android/app/build/outputs/apk/github/debug/app-github-debug.apk
+#      android/app/build/outputs/apk/play/debug/app-play-debug.apk
 ```
+
+Two variants ([ADR-017](../foam/decisions/ADR-017-google-play-distribution.md)): `github`
+(default, SMS filter, `http://` instances allowed) and `play` (no SMS, HTTPS only). Unit
+tests run per variant: `:app:testGithubDebugUnitTest`, `:app:testPlayDebugUnitTest`.
 
 ### Install on a device
 
@@ -135,7 +140,7 @@ USB debugging (or wireless ADB after pairing):
 
 ```bash
 adb devices
-nix develop -c bash -c 'cd android && ./gradlew :app:installDebug'
+nix develop -c bash -c 'cd android && ./gradlew :app:installGithubDebug'   # or installPlayDebug (HTTPS only)
 ```
 
 Pre-built debug APK: [GitHub Releases](https://github.com/chatondearu/nomorecallcenter/releases)

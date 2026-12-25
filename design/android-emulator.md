@@ -22,7 +22,7 @@ pnpm android:design:capture
 # → design/shots-android/{home,rules,stats,settings,login}.png
 ```
 
-`android:design:capture` runs `:app:installDebug` by default. Skip with `ANDROID_DESIGN_INSTALL=0`.
+`android:design:capture` runs `:app:installGithubDebug` by default. Skip with `ANDROID_DESIGN_INSTALL=0`.
 
 ## How navigation works
 
@@ -45,7 +45,7 @@ Routes are listed in [`android-routes.json`](android-routes.json). Same constant
 | `ANDROID_SYSTEM_IMAGE` | `system-images;android-36;google_apis;x86_64` | `sdkmanager` package |
 | `ANDROID_EMULATOR_HEADLESS` | `0` | Set `1` for `-no-window` |
 | `ANDROID_EMULATOR_DAEMON` | (set by `android:emulator:daemon`) | Exit after boot, leave emulator running |
-| `ANDROID_DESIGN_INSTALL` | `1` | Run `installDebug` before capture |
+| `ANDROID_DESIGN_INSTALL` | `1` | Run `installGithubDebug` before capture |
 
 ## Instance URL on emulator
 

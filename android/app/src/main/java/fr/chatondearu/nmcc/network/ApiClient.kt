@@ -77,6 +77,8 @@ sealed class SignInFailure(cause: Throwable? = null) : Exception(cause) {
     class Unreachable(cause: Throwable? = null) : SignInFailure(cause)
     class NotAnInstance : SignInFailure()
     class BadCredentials : SignInFailure()
+    /** An `http://` address in a build that only allows HTTPS. */
+    class Insecure : SignInFailure()
     class Other(cause: Throwable? = null) : SignInFailure(cause)
 }
 

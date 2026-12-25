@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import fr.chatondearu.nmcc.BuildConfig
 import fr.chatondearu.nmcc.network.ApiClient
 import fr.chatondearu.nmcc.prefs.AppPrefs
 
@@ -58,11 +59,13 @@ fun ConsentContent(
             Text("Ce que recevra votre instance", style = MaterialTheme.typography.headlineMedium)
             Text("Si vous acceptez, l’application envoie ces données au serveur que vous avez saisi, $serverUrl, géré par son exploitant :")
             Text("• Pour chaque appel reçu et analysé : le numéro, l’heure et le résultat (bloqué ou autorisé). Si vous autorisez l’accès aux contacts, les appels de vos contacts aussi.")
-            Text("• Pour chaque SMS bloqué par le filtre SMS : le numéro de l’expéditeur et l’heure, jamais le texte.")
+            if (BuildConfig.SMS_FILTER) {
+                Text("• Pour chaque SMS bloqué par le filtre SMS : le numéro de l’expéditeur et l’heure, jamais le texte.")
+            }
             Text("• Vos règles et vos propositions à la liste partagée.")
             Text("• Votre adresse e-mail et votre mot de passe, pour vous connecter.")
-            Text("Ces données servent à votre compte et à votre historique, à synchroniser vos règles, à des statistiques que voient aussi les autres membres (totaux et débuts de numéro, sans votre compte) et à la modération de la liste partagée, où un numéro ou préfixe proposé puis accepté est diffusé en entier à tous les membres ; l’application ne les envoie à aucun autre serveur.")
-            Text("L’administrateur du serveur voit le début des numéros et peut en révéler un en entier ; chaque révélation est consignée. La personne qui gère le serveur a accès à toutes les données.")
+            Text("Ces données servent à votre compte et à votre historique, à synchroniser vos règles, à des statistiques que voient aussi les autres membres (totaux, débuts de numéro, et heure et résultat des 50 derniers appels, sans votre compte) et à la modération de la liste partagée, où un numéro ou préfixe proposé puis accepté est diffusé en entier à tous les membres ; l’application ne les envoie à aucun autre serveur.")
+            Text("L’administrateur du serveur voit le début des numéros et peut en révéler un en entier ; chaque révélation est consignée. Ce que vous proposez à la liste partagée lui est affiché en entier, sans trace. La personne qui gère le serveur a accès à toutes les données.")
             Text("Si vous refusez, l’application n’est pas connectée et continue de filtrer les appels sur ce téléphone.")
             TextButton(onPrivacy) { Text("Politique de confidentialité") }
         }

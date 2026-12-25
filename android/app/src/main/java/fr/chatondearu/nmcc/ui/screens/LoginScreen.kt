@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import fr.chatondearu.nmcc.BuildConfig
 import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.network.SignInFailure
 import fr.chatondearu.nmcc.ui.brand.NmccIcons
@@ -62,8 +63,15 @@ fun signInMessage(failure: SignInFailure): Pair<LoginField?, String> = when (fai
             "Demandez l’adresse exacte à la personne qui vous a invité."
     is SignInFailure.BadCredentials ->
         LoginField.PASSWORD to "Adresse e-mail ou mot de passe incorrect. Vérifiez les deux, puis réessayez."
+    is SignInFailure.Insecure ->
+        LoginField.ADDRESS to "Cette version de l’application n’accepte que les adresses en https://. " +
+            "Demandez l’adresse sécurisée à la personne qui gère l’instance."
     is SignInFailure.Other -> null to "La connexion a échoué. Réessayez dans un moment."
 }
+
+/** Why [url] is refused before anything is sent to it, or null. The `play` variant is HTTPS only. */
+fun addressFailure(url: String, httpsOnly: Boolean): SignInFailure? =
+    SignInFailure.Insecure().takeIf { httpsOnly && url.toHttpUrlOrNull()?.isHttps == false }
 
 /** The instance address an invitation link points to, or null when it is not one. */
 fun invitationOrigin(link: String): String? {
@@ -91,10 +99,13 @@ data class LoginActions(
     val onInvitation: () -> Unit = {},
 )
 
-/** [onLoggedIn] closes the screen; the session is confirmed and stored by then. */
+/**
+ * [onLoggedIn] closes the screen; the session is confirmed and stored by then.
+ * [httpsOnly] is a parameter so that tests can sign in to a local `http://` server in any variant.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(onLoggedIn: () -> Unit) {
+fun LoginScreen(onLoggedIn: () -> Unit, httpsOnly: Boolean = BuildConfig.HTTPS_ONLY) {
     val app = NmccApp.instance
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -121,10 +132,11 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
     /** [accepted] is the answer to the disclosure; without it, one is asked for a new server. */
     fun submit(accepted: Boolean = false) {
         if (loading) return
+        val url = baseUrl.trim().trimEnd('/')
+        failure = addressFailure(url, httpsOnly)
+        if (failure != null) return
         loading = true
-        failure = null
         scope.launch {
-            val url = baseUrl.trim().trimEnd('/')
             if (accepted) {
                 app.prefs.giveConsent(url)
             } else if (app.prefs.getConsentUrl() != url) {
