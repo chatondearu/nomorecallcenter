@@ -161,7 +161,11 @@ function build({ task, output, key }) {
   withPrivateDir((dir) => {
     const data = decrypt(secrets)
     const entry = (name) => data[`${key.prefix}${name}`]
-    if (!entry('keystore_base64')) throw new Error(`no upload key in ${SECRETS}: pnpm android:signing:upload-key`)
+    if (!entry('keystore_base64')) {
+      throw new Error(key === UPLOAD_KEY
+        ? `no upload key in ${SECRETS}: pnpm android:signing:upload-key`
+        : `no app signing key in ${SECRETS} (doc/android-release.md)`)
+    }
     const keystore = join(dir, 'release.p12')
     writeFileSync(keystore, Buffer.from(entry('keystore_base64'), 'base64'), { mode: 0o600 })
     // No Gradle or Kotlin daemon outlives the build with the passwords in its environment.
