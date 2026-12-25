@@ -21,6 +21,13 @@ export default defineNuxtConfig({
         'cache-control': 'no-store',
       },
     },
+    // Rendered with the signed-in account.
+    '/compte': {
+      headers: {
+        'x-robots-tag': 'noindex',
+        'cache-control': 'no-store',
+      },
+    },
   },
 
   nitro: {

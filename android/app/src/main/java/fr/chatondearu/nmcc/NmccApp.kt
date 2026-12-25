@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.io.File
 
 class NmccApp : Application() {
@@ -31,7 +32,10 @@ class NmccApp : Application() {
         super.onCreate()
         instance = this
         prefs = AppPrefs(this)
-        api = ApiClient(File(noBackupFilesDir, "session_cookies.json"))
+        // Network calls never run on the main thread: blocking the calling one is safe.
+        api = ApiClient(File(noBackupFilesDir, "session_cookies.json")) {
+            runBlocking { prefs.clearSessionLocal() }
+        }
         store = LocalRuleStore(prefs)
         sync = SyncCoordinator(api, prefs, store)
         events = EventReporter(api, prefs, appScope)

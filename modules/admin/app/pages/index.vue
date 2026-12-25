@@ -14,6 +14,7 @@ interface InstanceStats {
     rejected: number
   }
   eventVolume?: number
+  pendingDeletions?: number
   counters: { '7d': Counters, '30d': Counters }
 }
 
@@ -33,6 +34,11 @@ const queueTitle = computed(() => {
   if (!n)
     return 'Aucune proposition en attente'
   return n === 1 ? '1 proposition en attente' : `${n} propositions en attente`
+})
+
+const deletionsTitle = computed(() => {
+  const n = stats.value?.pendingDeletions ?? 0
+  return n === 1 ? '1 demande de suppression de compte' : `${n} demandes de suppression de compte`
 })
 
 const isFresh = computed(() => {
@@ -74,7 +80,7 @@ async function load() {
     announcer.set('')
     updatedAt.value = new Date().toLocaleTimeString('fr-FR')
     // `retentionCutoff` moves at every call: compare what is shown only.
-    const shown = JSON.stringify([next.proposalFunnel, next.counters])
+    const shown = JSON.stringify([next.proposalFunnel, next.counters, next.pendingDeletions])
     if (signature && shown !== signature)
       announcer.repeat('Compteurs mis à jour.')
     signature = shown
@@ -133,6 +139,20 @@ onUnmounted(() => {
         </Button>
       </template>
     </Banner>
+
+    <!-- Outside the branches below: a request waits even on an instance without calls. -->
+    <section
+      v-if="stats?.pendingDeletions"
+      class="flex flex-wrap items-center justify-between gap-md rounded-card border border-system-outline-variant bg-system-surface-container p-md"
+      aria-labelledby="deletions-title"
+    >
+      <h2 id="deletions-title" class="text-title-lg num">
+        {{ deletionsTitle }}
+      </h2>
+      <Button to="/deletions" variant="tonal">
+        Traiter les demandes
+      </Button>
+    </section>
 
     <p v-if="!stats && !failure" class="text-system-on-surface-variant">
       Chargement…

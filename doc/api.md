@@ -18,6 +18,26 @@ Base URL defaults to `http://localhost:3000`. Session cookies come from Better A
 - `POST /api/invites` — admin only; create invite `{ email?, expiresInDays? }` → `{ invite, token, url }`. `url` is `<BETTER_AUTH_URL>/rejoindre?invitation=<token>`, the page where the invited person creates the account. `400` when `email` is not an address or the duration is out of range.
 - `GET /api/invites/by-token/:token` — public (the token is the right to read). Valid invite → `{ email, expiresAt }`, `email` being `null` when the invite is not bound. Unknown, used and expired tokens all answer the same `404`.
 
+## Account, export and deletion
+
+Web pages: `/compte` (signed-in account: export and deletion; shows a sign-in form otherwise, `Cache-Control: no-store`) and `/account-deletion` (public, the web deletion URL given to Google Play).
+
+The instance has one deletion mode, `request` (default, also when unset) or `immediate`, set by the admin and stored in `schema_meta.account_deletion_mode`.
+
+| Method | Path | Who | Notes |
+| ------ | ---- | --- | ----- |
+| `GET` | `/api/account` | signed in | `{ email, role, deletionMode, deletionRequestedAt, deletionDeadline }`; the last two are `null` without a request. The deadline is one month after the request. `no-store` |
+| `GET` | `/api/account/export` | signed in | JSON attachment `{ exportedAt, profile: { name, email, role, createdAt }, rules: { personal, proposals }, calls: [{ prefix, occurredAt, action }] }`, the caller's data only: no full number, hash, password or token. `no-store` |
+| `POST` | `/api/account/deletion-request` | member | `{ password }`, `request` mode: `{ ok }`, the first request date is kept. `400` wrong password, `403` admin, `409` `immediate` mode |
+| `POST` | `/api/auth/delete-user` | member | `{ password }`, `immediate` mode only: deletes the account. `403` without a password, in `request` mode, or for the admin; `400` wrong password |
+| `GET` | `/api/admin/deletion-requests` | admin | `{ mode, requests: [{ id, email, requestedAt, deadline }] }`, oldest first. Requests stay listed after a mode change |
+| `DELETE` | `/api/admin/deletion-requests/:id` | admin | deletes an account that has a pending request → `{ ok }`; `404` otherwise |
+| `PUT` | `/api/admin/deletion-mode` | admin | `{ mode }` → `{ mode }`; `400` on another value |
+
+Deletion removes the account, its sessions, call events, personal rules and proposals, its e-mail on invitations (unused invitations for the address are deleted) and its verification rows. Number reveal records and approved shared-list entries stay, without a user id. The admin account cannot be deleted.
+
+A deleted account's session answers `401`; the Android app then signs out.
+
 ## Members and invitations (admin)
 
 | Method | Path | Notes |
@@ -196,7 +216,8 @@ Admin extras on the same response:
 ```json
 {
   "proposalFunnel": { "submitted": 3, "pending": 1, "approved": 1, "rejected": 1 },
-  "eventVolume": 42
+  "eventVolume": 42,
+  "pendingDeletions": 0
 }
 ```
 

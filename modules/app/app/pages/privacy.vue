@@ -86,7 +86,7 @@ const h3 = 'text-title-md mt-md'
           Ce que votre serveur enregistre
         </h3>
         <ul>
-          <li>Compte&nbsp;: nom, adresse e-mail, mot de passe (stocké haché), rôle, dates de création et de modification.</li>
+          <li>Compte&nbsp;: nom, adresse e-mail, mot de passe (stocké haché), rôle, dates de création et de modification, et date d’une demande de suppression.</li>
           <li>Sessions&nbsp;: jeton, adresse IP, navigateur ou application (user-agent), dates.</li>
           <li>Invitations&nbsp;: e-mail de la personne invitée s’il est renseigné, jeton, expiration, auteur et compte créé.</li>
           <li>Appels entrants analysés (autorisés ou bloqués) et SMS bloqués&nbsp;: numéro complet, ses huit premiers chiffres, une empreinte à clé, le résultat, l’heure et le compte.</li>
@@ -162,8 +162,10 @@ const h3 = 'text-title-md mt-md'
           Supprimer votre compte et vos données
         </h3>
         <p>
-          Il n’y a pas encore de suppression depuis l’application. Demandez-la à l’exploitant de votre serveur, depuis l’adresse du compte&nbsp;: le RGPD lui donne un mois pour répondre.
-          Peuvent subsister, sans lien avec le compte, la trace d’une révélation (début du numéro, 12 mois), l’adresse e-mail portée sur votre invitation et un numéro déjà publié dans la liste partagée&nbsp;; demandez aussi leur retrait si besoin.
+          Ouvrez <code>&lt;adresse de votre serveur&gt;/compte</code> (dans l’application&nbsp;: Paramètres, «&nbsp;Mon compte et mes données&nbsp;») pour télécharger vos données et supprimer votre compte.
+          Selon le réglage de l’instance, il est supprimé tout de suite ou sur demande, traitée sous un mois.
+          Peuvent subsister, sans lien avec le compte, la trace d’une révélation (début du numéro, 12 mois), un numéro déjà publié dans la liste partagée, et les journaux et sauvegardes de l’exploitant.
+          Le détail est sur la page <a class="site-link" href="/account-deletion#fr">Supprimer son compte</a>.
           Désinstaller l’application efface les données du téléphone, pas celles du serveur.
           Pour une question sur l’application&nbsp;: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
         </p>
@@ -226,7 +228,7 @@ const h3 = 'text-title-md mt-md'
           What your server records
         </h3>
         <ul>
-          <li>Account: name, e-mail address, password (stored hashed), role, creation and update dates.</li>
+          <li>Account: name, e-mail address, password (stored hashed), role, creation and update dates, and the date of a deletion request.</li>
           <li>Sessions: token, IP address, browser or app (user agent), dates.</li>
           <li>Invitations: the invited e-mail address if given, token, expiry, author and the account created.</li>
           <li>Screened incoming calls (allowed or blocked) and blocked SMS: full number, its first eight digits, a keyed hash, the result, the time and the account.</li>
@@ -302,8 +304,10 @@ const h3 = 'text-title-md mt-md'
           Deleting your account and data
         </h3>
         <p>
-          There is no in-app deletion yet. Ask the operator of your server, from the account’s address: the GDPR gives them one month to respond.
-          What may remain, no longer linked to the account: a reveal record (start of the number, 12 months), the e-mail address written on your invitation and a number already published in the shared list; ask for their removal too if needed.
+          Open <code>&lt;your server address&gt;/compte</code> (in the app: Settings, “Mon compte et mes données”) to download your data and delete your account.
+          Depending on the instance setting, it is deleted at once or on request, processed within one month.
+          What may remain, no longer linked to the account: a reveal record (start of the number, 12 months), a number already published in the shared list, and the operator’s logs and backups.
+          Details are on the <a class="site-link" href="/account-deletion#en">account deletion page</a>.
           Uninstalling the app deletes the data on the phone, not on the server.
           For a question about the app: <a class="site-link" :href="`mailto:${contact}`">{{ contact }}</a>.
         </p>

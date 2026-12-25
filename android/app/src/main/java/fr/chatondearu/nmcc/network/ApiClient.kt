@@ -85,8 +85,10 @@ sealed class SignInFailure(cause: Throwable? = null) : Exception(cause) {
 /**
  * Better Auth cookie session + REST helpers (doc/api.md).
  * With a [cookieFile] the session survives a process restart: keep it out of backups.
+ * [onSessionLost] runs on the calling thread when the server refuses the session: expired, or
+ * gone with its account.
  */
-class ApiClient(private val cookieFile: File? = null) {
+class ApiClient(private val cookieFile: File? = null, private val onSessionLost: () -> Unit = {}) {
     private val cookies = SessionCookies(cookieFile)
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
@@ -100,8 +102,14 @@ class ApiClient(private val cookieFile: File? = null) {
         })
         // A refused cookie is an expired session: drop it, so no screen says "connected".
         .addInterceptor { chain ->
+            val url = chain.request().url
+            val signedIn = cookies.of(url.host).isNotEmpty()
             chain.proceed(chain.request()).also {
-                if (it.code == 401) cookies.drop(it.request.url.host)
+                if (it.code == 401) {
+                    cookies.drop(url.host)
+                    // A refused sign-in is not a lost session.
+                    if (signedIn && !url.encodedPath.contains("/api/auth/")) onSessionLost()
+                }
             }
         }
         .connectTimeout(20, TimeUnit.SECONDS)

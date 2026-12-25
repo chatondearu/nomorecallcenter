@@ -51,6 +51,12 @@
     "state": "table"
   },
   {
+    "surface": "admin",
+    "route": "/deletions",
+    "prototype": "admin/09-deletions.html",
+    "state": "empty"
+  },
+  {
     "surface": "android",
     "screen": "onboarding",
     "prototype": "android/01-onboarding.html",

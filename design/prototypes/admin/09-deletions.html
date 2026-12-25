@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Suppression de comptes · Admin · prototypes nomorecallcenter</title>
+  <script>
+    try { const t = localStorage.getItem('nmcc-proto-theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+  <!--
+    Admin · Suppression de comptes (PLAN-143, slice 2). States (also #empty, #requests,
+    #delete-dialog): no request · pending requests · confirmation. Only an account with a
+    pending request can be deleted here. No e-mail is sent: the admin reads this page.
+  -->
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="proto-bar">
+    <a class="link" href="../index.html">Prototypes</a>
+    <strong>Admin · Suppression de comptes</strong>
+    <div class="cluster" role="radiogroup" aria-label="État affiché" id="states">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-go="empty">Aucune demande</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="requests">Demandes</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-go="delete-dialog">Dialogue de suppression</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="shell__nav" id="admin-nav">
+      <p class="shell__brand"><span class="text-body-sm muted">Administration</span></p>
+      <nav class="stack" style="--gap: var(--space-xs)" aria-label="Administration">
+        <a class="nav-item" href="02-overview.html">Vue d'ensemble</a>
+        <a class="nav-item" href="03-moderation.html">Modération</a>
+        <a class="nav-item" href="06-shared-list.html">Liste partagée</a>
+        <a class="nav-item" href="08-lists.html">Listes</a>
+        <a class="nav-item" href="04-members.html">Membres et invitations</a>
+        <a class="nav-item" href="05-events.html">Événements</a>
+        <a class="nav-item" href="09-deletions.html" aria-current="page">Suppression de comptes</a>
+      </nav>
+    </aside>
+
+    <main class="shell__main" id="contenu">
+      <header class="page-header">
+        <div style="flex: 1 1 20rem">
+          <h1 class="page-header__title">Suppression de comptes</h1>
+          <p class="page-header__description" style="max-width: 72ch">Comment les membres suppriment leur compte, et les demandes à traiter. Aucun e-mail n'est envoyé : consultez cette page.</p>
+        </div>
+      </header>
+
+      <div class="stack">
+        <fieldset class="card card--outlined stack">
+          <legend class="text-title-md">Mode</legend>
+          <label class="cluster" style="flex-wrap: nowrap; min-height: 44px">
+            <input type="radio" name="deletion-mode" checked>
+            <span><strong>Sur demande</strong><br><span class="muted">Le membre demande, vous supprimez le compte dans le mois.</span></span>
+          </label>
+          <label class="cluster" style="flex-wrap: nowrap; min-height: 44px">
+            <input type="radio" name="deletion-mode">
+            <span><strong>Immédiat</strong><br><span class="muted">Le membre supprime son compte lui-même, avec son mot de passe.</span></span>
+          </label>
+        </fieldset>
+
+        <section class="stack" aria-labelledby="requests-title">
+          <h2 class="text-title-md" id="requests-title">Demandes en attente</h2>
+          <p class="muted" data-show="empty">Aucune demande en attente. Les demandes des membres apparaîtront ici.</p>
+          <div class="table-wrap" data-show="requests delete-dialog">
+            <table class="table table--stack">
+              <caption class="visually-hidden">Demandes de suppression en attente</caption>
+              <thead>
+                <tr><th scope="col">Adresse e-mail</th><th scope="col">Demandée le</th><th scope="col">À traiter avant le</th><th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Adresse e-mail">louis@example.com</td>
+                  <td data-label="Demandée le" class="num">18 nov. 2026</td>
+                  <td data-label="À traiter avant le"><span class="num">18 déc. 2026</span> <span class="pill pill--blocked">En retard</span></td>
+                  <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="delete-dialog">Supprimer<span class="visually-hidden"> le compte de louis@example.com</span></button></td>
+                </tr>
+                <tr>
+                  <td data-label="Adresse e-mail">nadia@example.com</td>
+                  <td data-label="Demandée le" class="num">20 déc. 2026</td>
+                  <td data-label="À traiter avant le" class="num">20 janv. 2027</td>
+                  <td class="table__actions"><button type="button" class="btn btn--danger btn--text btn--sm" data-go="delete-dialog">Supprimer<span class="visually-hidden"> le compte de nadia@example.com</span></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="dialog" data-open="delete-dialog" data-back="requests" aria-labelledby="delete-title" aria-describedby="delete-body">
+    <h2 class="dialog__title" id="delete-title">Supprimer le compte de louis@example.com ?</h2>
+    <div class="dialog__body stack" id="delete-body">
+      <p>Le compte, son historique d'appels, ses règles et ses propositions sont supprimés. Cette action est définitive.</p>
+      <p>Les traces de révélation et les numéros approuvés dans la liste partagée sont conservés, sans lien avec le compte.</p>
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--text" data-go="requests">Annuler</button>
+      <button type="button" class="btn btn--danger" data-go="requests">Supprimer le compte</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Prototype scaffolding, not product code: state switch mirrored in the URL hash.
+    const chips = [...document.querySelectorAll('#states [data-go]')]
+    function show(state) {
+      document.body.dataset.state = state
+      for (const chip of chips)
+        chip.setAttribute('aria-checked', String(chip.dataset.go === state))
+      for (const el of document.querySelectorAll('[data-show]'))
+        el.hidden = !el.dataset.show.split(' ').includes(state)
+      for (const dialog of document.querySelectorAll('dialog')) {
+        if (dialog.dataset.open === state && !dialog.open)
+          dialog.showModal()
+        else if (dialog.dataset.open !== state && dialog.open)
+          dialog.close()
+      }
+      history.replaceState(null, '', `#${state}`)
+    }
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-go]')
+      if (trigger)
+        show(trigger.dataset.go)
+    })
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('close', () => {
+        if (document.body.dataset.state === dialog.dataset.open)
+          show(dialog.dataset.back)
+      })
+    }
+    const fromHash = () => show(chips.find(chip => chip.dataset.go === location.hash.slice(1))?.dataset.go ?? 'empty')
+    addEventListener('hashchange', fromHash)
+    fromHash()
+  </script>
+</body>
+</html>
