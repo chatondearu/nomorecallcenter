@@ -1,8 +1,8 @@
 ---
 title: "feat(android): disclosure and consent before anything is sent to an instance"
-status: in-progress
+status: done
 priority: P1
-updated: 2026-12-24
+updated: 2026-12-25
 github_issue: 151
 ---
 
