@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Auth acceptance: compose → bootstrap admin → invite → second user → reject open signup
+# → account export and deletion, both modes
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,6 +22,10 @@ DATABASE_URL="${DATABASE_URL:-postgresql://nmcc:nmcc@localhost:${POSTGRES_PORT}/
 BASE_URL="http://127.0.0.1:${API_PORT}"
 COOKIE_JAR="$(mktemp)"
 trap 'rm -f "$COOKIE_JAR"' EXIT
+# The API refuses events without it.
+export NUMBER_HASH_SECRET="${NUMBER_HASH_SECRET:-acceptance-number-hash-secret}"
+# Better Auth refuses a signed-in request from another origin.
+ORIGIN="${BETTER_AUTH_URL:-http://localhost:3000}"
 
 ADMIN_EMAIL="${AUTH_ACCEPT_ADMIN_EMAIL:-admin@example.com}"
 ADMIN_PASSWORD="${AUTH_ACCEPT_ADMIN_PASSWORD:-AdminPass123!}"
@@ -236,5 +241,116 @@ expect_status 200 "$COOKIE_JAR" DELETE "/api/invites/${PENDING_ID}"
 expect_read "$PENDING_TOKEN" 404
 expect_status 404 "$COOKIE_JAR" DELETE "/api/invites/${PENDING_ID}"
 expect_status 409 "$COOKIE_JAR" DELETE "/api/invites/${USED_ID}"
+
+# send <status> <cookie jar> <method> <path> <json body>: the answer is left in $BODY
+send() {
+  local status
+  status="$(curl -sS -o "$BODY" -w '%{http_code}' -b "$2" -c "$2" \
+    -H 'content-type: application/json' -H "origin: ${ORIGIN}" -X "$3" "${BASE_URL}$4" -d "$5")"
+  [[ "$status" == "$1" ]] || { echo "[auth] $3 $4: expected HTTP $1, got ${status}"; cat "$BODY"; exit 1; }
+}
+
+# json <expression on j>: read from the JSON in $BODY
+json() {
+  node -e 'const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); process.stdout.write(String(eval(process.argv[2])))' "$BODY" "$1"
+}
+
+# sql <query>: one value from the instance database
+sql() {
+  docker compose exec -T postgres sh -c 'psql -qtA -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<<"$1"
+}
+
+# rows_of <user id> <email>: what the database still holds about an account
+rows_of() {
+  sql "select (select count(*) from auth.users where id = '$1')
+    + (select count(*) from auth.sessions where user_id = '$1')
+    + (select count(*) from auth.accounts where user_id = '$1')
+    + (select count(*) from auth.verifications where lower(identifier) = lower('$2'))
+    + (select count(*) from call_events where user_id = '$1')
+    + (select count(*) from personal_rules where user_id = '$1')
+    + (select count(*) from proposals where proposed_by = '$1' or reviewed_by = '$1')
+    + (select count(*) from number_reveals where member_user_id = '$1' or admin_user_id = '$1')
+    + (select count(*) from invites where used_by_user_id = '$1' or lower(email) = lower('$2'))"
+}
+
+expect_status 200 "$COOKIE_USER" GET /api/me
+USER_ID="$(json j.user.id)"
+expect_status 200 "$COOKIE_JAR" GET /api/me
+ADMIN_ID="$(json j.user.id)"
+PASSWORD_BODY="{\"password\":\"${USER_PASSWORD}\"}"
+ADMIN_PASSWORD_BODY="{\"password\":\"${ADMIN_PASSWORD}\"}"
+
+echo "[auth] account: data for the export and the cascade"
+send 200 "$COOKIE_JAR" POST /api/events '{"number":"0199000999","prefix":"33199000","action":"blocked"}'
+send 200 "$COOKIE_JAR" POST /api/rules '{"pattern":"0199000998","matchType":"exact","ttlPreset":"permanent"}'
+send 200 "$COOKIE_USER" POST /api/events '{"number":"0199000142","prefix":"33199000","action":"blocked"}'
+EVENT_ID="$(json j.event.id)"
+send 200 "$COOKIE_USER" POST /api/rules '{"pattern":"0199000143","matchType":"exact","ttlPreset":"permanent"}'
+send 200 "$COOKIE_USER" POST /api/proposals '{"pattern":"0199000144","matchType":"exact"}'
+send 200 "$COOKIE_JAR" POST "/api/admin/events/${EVENT_ID}/reveal" '{}'
+
+echo "[auth] export: own data only, no full number, hash or secret"
+expect_status 401 /dev/null GET /api/account/export
+expect_status 200 "$COOKIE_USER" GET /api/account/export
+[[ "$(json j.profile.email)" == "$USER_EMAIL" ]]
+[[ "$(json 'j.calls.length + " " + j.rules.personal.length + " " + j.rules.proposals.length')" == "1 1 1" ]]
+[[ "$(json 'Object.keys(j.calls[0]).sort().join()')" == "action,occurredAt,prefix" ]]
+if grep -qE "${ADMIN_EMAIL}|199000998|199000999|33199000142|password|token|[0-9a-f]{64}" "$BODY"; then
+  echo "[auth] export holds data it should not"
+  cat "$BODY"
+  exit 1
+fi
+
+echo "[auth] public deletion page and account page"
+expect_page /account-deletion 'Neo Matix Limited'
+expect_page /compte 'Se connecter'
+grep -qi '^cache-control: no-store' "$HEADERS"
+
+echo "[auth] request mode is the default: no self-deletion, password checked"
+expect_status 200 "$COOKIE_USER" GET /api/account
+[[ "$(json j.deletionMode)" == "request" ]]
+send 403 "$COOKIE_USER" POST /api/auth/delete-user "$PASSWORD_BODY"
+send 403 "$COOKIE_USER" PUT /api/admin/deletion-mode '{"mode":"immediate"}'
+expect_status 404 "$COOKIE_JAR" DELETE "/api/admin/deletion-requests/${USER_ID}"
+send 400 "$COOKIE_USER" POST /api/account/deletion-request '{"password":"wrong-password"}'
+send 400 "$COOKIE_USER" POST /api/account/deletion-request '{}'
+send 200 "$COOKIE_USER" POST /api/account/deletion-request "$PASSWORD_BODY"
+expect_status 200 "$COOKIE_USER" GET /api/account
+[[ "$(json 'Boolean(j.deletionRequestedAt && j.deletionDeadline)')" == "true" ]]
+
+echo "[auth] the admin cannot be deleted"
+send 403 "$COOKIE_JAR" POST /api/account/deletion-request "$ADMIN_PASSWORD_BODY"
+expect_status 404 "$COOKIE_JAR" DELETE "/api/admin/deletion-requests/${ADMIN_ID}"
+
+echo "[auth] the admin processes the request: every user table is emptied"
+expect_status 403 "$COOKIE_USER" DELETE "/api/admin/deletion-requests/${USER_ID}"
+expect_status 200 "$COOKIE_JAR" GET /api/stats/instance
+[[ "$(json j.pendingDeletions)" == "1" ]]
+expect_status 200 "$COOKIE_JAR" GET /api/admin/deletion-requests
+[[ "$(json 'j.requests.map(r => r.email).join()')" == "$USER_EMAIL" ]]
+expect_status 200 "$COOKIE_JAR" DELETE "/api/admin/deletion-requests/${USER_ID}"
+[[ "$(rows_of "$USER_ID" "$USER_EMAIL")" == "0" ]] || { echo "[auth] rows left after deletion"; exit 1; }
+[[ "$(sql "select count(*) from number_reveals where event_id = '${EVENT_ID}'")" == "1" ]] \
+  || { echo "[auth] the reveal record must be kept"; exit 1; }
+expect_status 401 "$COOKIE_USER" GET /api/account
+
+echo "[auth] immediate mode: the member deletes, with the password"
+send 200 "$COOKIE_JAR" PUT /api/admin/deletion-mode '{"mode":"immediate"}'
+send 403 "$COOKIE_JAR" POST /api/auth/delete-user "$ADMIN_PASSWORD_BODY"
+NOW_EMAIL="now@example.com"
+send 200 "$COOKIE_JAR" POST /api/invites "{\"email\":\"${NOW_EMAIL}\"}"
+NOW_TOKEN="$(json j.token)"
+: >"$COOKIE_USER"
+send 200 "$COOKIE_USER" POST /api/auth/sign-up/email \
+  "{\"name\":\"Now\",\"email\":\"${NOW_EMAIL}\",\"password\":\"${USER_PASSWORD}\",\"inviteToken\":\"${NOW_TOKEN}\"}"
+expect_status 200 "$COOKIE_USER" GET /api/me
+NOW_ID="$(json j.user.id)"
+send 200 "$COOKIE_USER" POST /api/events '{"number":"0199000145","action":"allowed"}'
+send 409 "$COOKIE_USER" POST /api/account/deletion-request "$PASSWORD_BODY"
+send 403 "$COOKIE_USER" POST /api/auth/delete-user '{}'
+send 400 "$COOKIE_USER" POST /api/auth/delete-user '{"password":"wrong-password"}'
+send 200 "$COOKIE_USER" POST /api/auth/delete-user "$PASSWORD_BODY"
+[[ "$(rows_of "$NOW_ID" "$NOW_EMAIL")" == "0" ]] || { echo "[auth] rows left after deletion"; exit 1; }
+[[ "$(sql "select count(*) from auth.users")" == "1" ]]
 
 echo "[auth] done"

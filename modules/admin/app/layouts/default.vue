@@ -14,6 +14,7 @@ const links = [
   { to: '/lists', label: 'Listes', icon: 'shield' },
   { to: '/invites', label: 'Membres et invitations', icon: 'group' },
   { to: '/events', label: 'Événements', icon: 'call' },
+  { to: '/deletions', label: 'Suppression de comptes', icon: 'close' },
 ] as const
 
 async function onSignOut() {

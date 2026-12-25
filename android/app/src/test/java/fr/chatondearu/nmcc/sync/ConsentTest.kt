@@ -15,6 +15,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,8 +25,11 @@ import java.io.File
 import java.net.ServerSocket
 import kotlin.concurrent.thread
 
-/** Answers any request with 200 and a session cookie; [received] collects the request lines. */
-internal fun fakeInstance(received: MutableList<String> = mutableListOf()): ServerSocket {
+/** Answers any request with [status] and a session cookie; [received] collects the request lines. */
+internal fun fakeInstance(
+    received: MutableList<String> = mutableListOf(),
+    status: () -> String = { "200 OK" },
+): ServerSocket {
     val server = ServerSocket(0)
     thread(isDaemon = true) {
         runCatching {
@@ -44,7 +48,7 @@ internal fun fakeInstance(received: MutableList<String> = mutableListOf()): Serv
                     val body = if (request.startsWith("GET /api/health ")) """{"service":"nmcc-api"}""" else "{}"
                     socket.getOutputStream().write(
                         (
-                            "HTTP/1.1 200 OK\r\nSet-Cookie: session=1; Path=/\r\n" +
+                            "HTTP/1.1 ${status()}\r\nSet-Cookie: session=1; Path=/\r\n" +
                                 "Content-Type: application/json\r\nContent-Length: ${body.length}\r\n" +
                                 "Connection: close\r\n\r\n$body"
                             ).toByteArray(),
@@ -110,6 +114,32 @@ class ConsentTest {
 
             app.prefs.clearSessionLocal()
             app.api.clearCookies()
+            app.prefs.setBaseUrl("")
+        }
+    }
+
+    @Test
+    fun aRefusedSessionSignsTheAppOut() = runBlocking {
+        val app = NmccApp.instance
+        app.api.clearCookies()
+        app.prefs.clearSessionLocal()
+        var deleted = false
+        fakeInstance(received) { if (deleted) "401 Unauthorized" else "200 OK" }.use { server ->
+            val base = "http://127.0.0.1:${server.localPort}"
+            app.prefs.setBaseUrl(base)
+            app.api.signIn(base, "a@example.com", "password")
+            app.prefs.setEmail("a@example.com")
+            app.prefs.giveConsent(base)
+            app.events.record(call)
+
+            // The account was deleted: the queued event is refused.
+            deleted = true
+            app.events.flush()
+
+            assertFalse(app.api.hasSessionCookie(base))
+            assertEquals("", app.prefs.getEmail())
+            assertEquals("", app.prefs.getConsentUrl())
+            assertEquals(0, queued())
             app.prefs.setBaseUrl("")
         }
     }

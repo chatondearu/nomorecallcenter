@@ -39,6 +39,7 @@ import fr.chatondearu.nmcc.ui.components.NavRow
 import fr.chatondearu.nmcc.ui.components.SettingsSection
 import fr.chatondearu.nmcc.ui.components.Snackbars
 import fr.chatondearu.nmcc.ui.components.SwitchRow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 private fun Context.granted(permission: String) =
@@ -71,6 +72,7 @@ data class SettingsActions(
     val onTestNumber: () -> Unit = {},
     val onConnect: () -> Unit = {},
     val onSignOut: () -> Unit = {},
+    val onAccount: () -> Unit = {},
     val onAbout: () -> Unit = {},
 )
 
@@ -94,6 +96,11 @@ fun SettingsScreen(
     var contactsAccess by remember { mutableStateOf(hasContactsPermission(activity)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         contactsAccess = hasContactsPermission(activity)
+        // Back from the browser, the account may be gone: a refused session signs the app out.
+        scope.launch(Dispatchers.IO) {
+            val server = app.prefs.getBaseUrl()
+            if (app.api.hasSessionCookie(server)) runCatching { app.api.me(server) }
+        }
     }
     var testing by rememberSaveable { mutableStateOf(false) }
     var disclosingContacts by rememberSaveable { mutableStateOf(false) }
@@ -150,6 +157,12 @@ fun SettingsScreen(
                     app.api.clearCookies()
                     app.prefs.clearSessionLocal()
                 }
+            },
+            // In the browser: the app has no deletion screen of its own.
+            onAccount = {
+                val url = "$baseUrl/compte"
+                runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    .onFailure { snackbars.show("Aucun navigateur : ouvrez $url.") }
             },
             onAbout = onOpenAbout,
         ),
@@ -224,6 +237,7 @@ fun SettingsContent(state: SettingsState, actions: SettingsActions) {
                     supportingContent = { Text(state.baseUrl) },
                     trailingContent = { TextButton(actions.onSignOut) { Text("Se déconnecter") } },
                 )
+                NavRow("Mon compte et mes données", "Télécharger mes données ou supprimer mon compte", actions.onAccount)
             }
         }
         SettingsSection("À propos") {

@@ -2,13 +2,13 @@
   "site": {
     "baseEnv": "DEV_URL_SITE",
     "baseDefault": "http://127.0.0.1:3000",
-    "paths": ["/", "/rejoindre"],
+    "paths": ["/", "/rejoindre", "/compte", "/account-deletion"],
     "invitationPath": "/rejoindre"
   },
   "admin": {
     "baseEnv": "DEV_URL_ADMIN",
     "baseDefault": "http://127.0.0.1:3001",
     "storageState": ".playwright/admin.json",
-    "paths": ["/setup", "/login", "/", "/proposals", "/shared-list", "/lists", "/invites", "/events"]
+    "paths": ["/setup", "/login", "/", "/proposals", "/shared-list", "/lists", "/invites", "/events", "/deletions"]
   }
 }

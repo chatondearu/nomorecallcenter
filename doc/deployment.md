@@ -174,6 +174,31 @@ address ([configuration.md](configuration.md)).
 
 Acceptance (alternate ports; wipes compose volumes): `pnpm admin:acceptance`.
 
+## Account deletion
+
+Members delete their account at `<instance>/compte` (the Android app opens it). The mode is set
+in the admin, “Suppression de comptes”:
+
+- **On request** (default): the member asks, you delete the account there. **No e-mail is
+  sent**: check that page (the overview shows the count) and process each request within one
+  month (GDPR Art. 12(3)).
+- **Immediate**: the member deletes the account alone, with their password.
+
+`/account-deletion` is the public page explaining both. A deleted account may remain in your
+database backups and server logs for as long as you keep them: say how long to your members.
+
+## Erasing an instance
+
+The administrator account cannot be deleted: an instance has one, and without it the next
+sign-up would take the role. To erase everything, remove the instance; this drops the database
+and every account in it:
+
+```bash
+docker compose down -v
+```
+
+Delete your backups and logs as well.
+
 ## Privacy policy page
 
 The API app serves a public policy at `/privacy` (French and English, no sign-in). The
