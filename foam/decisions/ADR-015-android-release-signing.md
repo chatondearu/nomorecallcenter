@@ -38,6 +38,14 @@ expose the app signing key.
   ([9842756](https://support.google.com/googleplay/android-developer/answer/9842756)). Users
   are not affected. Procedure: [`doc/android-release.md`](../../doc/android-release.md).
 
+## Amendment (2026-12-25): post-quantum recipients
+
+The recipients of decision 2 are **post-quantum** age keys (`age1pq1…`) only:
+`pnpm android:signing:rekey` replaces the X25519 ones and rotates the data key. It covers new
+ciphertext only: what is already in public git history still opens with the old keys and holds
+the same signing key. `pnpm android:signing:play-export` is the only documented way to hand the
+app signing key to Play App Signing (PEPK).
+
 ## Alternatives considered
 
 | Alternative | Why rejected |

@@ -2,7 +2,8 @@
 // Android SDK; NMCC_REQUIRE_SIGNING_TOOLS=1 (CI) turns its skip into a failure.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { generateKeyPairSync } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -49,6 +50,25 @@ test('setup never overwrites a secrets file', () => withRoot((root) => {
   assert.equal(result.status, 1)
   assert.match(result.stderr, /not overwriting/)
   assert.equal(readFileSync(secrets, 'utf8'), 'kept')
+}))
+
+const PQ_SHAPED = `age1pq1${'q'.repeat(1952)}`
+
+test('rekey accepts a post-quantum backup key only', () => withRoot((root) => {
+  const result = signing(root, ['rekey', RECIPIENT])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /age1pq1/)
+  assert.match(signing(root, ['rekey', PQ_SHAPED]).stderr, /nothing to rekey/)
+}))
+
+test('play-export refuses an output inside the repository', () => withRoot((root) => {
+  const input = join(root, 'input')
+  writeFileSync(input, '')
+  for (const dir of [root, join(import.meta.dirname, '..'), import.meta.dirname]) {
+    const result = signing(root, ['play-export', input, input, join(dir, 'out.zip')])
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /inside the repository/)
+  }
 }))
 
 const has = (command, args) => spawnSync(command, args).status === 0
@@ -108,6 +128,107 @@ test('bundle signs the AAB with the upload key, the app key is kept', { skip }, 
   const release = signing(root, ['release'], backupOnly)
   assert.equal(release.status, 0, release.stdout + release.stderr)
   assert.doesNotMatch(release.stdout, new RegExp(upload))
+}))
+
+test('rekey moves the secrets to post-quantum recipients, or changes nothing', { skip }, () => withRoot((root) => {
+  const { secrets } = setUp(root)
+  const config = join(root, '.sops.yaml')
+  const keys = join(root, 'workstation.txt')
+  const keygen = (...args) => spawnSync('age-keygen', args, { encoding: 'utf8' }).stdout
+  const env = { SOPS_AGE_KEY_FILE: keys, XDG_CONFIG_HOME: root }
+  const decrypt = (file) => spawnSync('sops', ['decrypt', secrets], {
+    encoding: 'utf8',
+    env: { ...process.env, ...env, SOPS_AGE_KEY_FILE: file },
+  })
+  const snapshot = () => [readFileSync(config, 'utf8'), readFileSync(secrets, 'utf8')]
+  const plain = decrypt(keys).stdout
+
+  const backup = join(root, 'backup-pq.txt')
+  keygen('-pq', '-o', backup)
+  const backupKey = keygen('-y', backup).trim()
+
+  const noOwn = signing(root, ['rekey', backupKey], env)
+  assert.match(noOwn.stderr, /no post-quantum key/)
+
+  writeFileSync(keys, readFileSync(keys, 'utf8') + keygen('-pq'))
+  const own = keygen('-y', keys).trim().split('\n')[1]
+
+  // A second file that sops rejects, after the first one has been rekeyed.
+  const broken = join(root, 'secrets/zz.sops.yaml')
+  writeFileSync(broken, 'not: encrypted\n')
+  const before = snapshot()
+  assert.equal(signing(root, ['rekey', backupKey], env).status, 1)
+  assert.deepEqual(snapshot(), before)
+  rmSync(broken)
+
+  const rekey = signing(root, ['rekey', backupKey], env)
+  assert.equal(rekey.status, 0, rekey.stderr)
+  assert.doesNotMatch(rekey.stdout + rekey.stderr, /AGE-SECRET-KEY/)
+  assert.match(readFileSync(config, 'utf8'), new RegExp(`age: ${own},${backupKey}\n`))
+  assert.doesNotMatch(readFileSync(secrets, 'utf8'), new RegExp(before[0].match(/age: (\w+)/)[1]))
+  assert.equal(decrypt(keys).stdout, plain)
+  assert.equal(decrypt(backup).stdout, plain)
+  assert.notEqual(decrypt(join(root, 'backup.txt')).status, 0)
+}))
+
+// Stands for `java -jar pepk.jar`: records its arguments and stdin, then writes the output.
+const FAKE_JAVA = `#!${process.execPath}
+const fs = require('node:fs')
+const argv = process.argv.slice(2)
+const value = (name) => argv.find(a => a.startsWith(name + '=')).slice(name.length + 1)
+const stdin = fs.readFileSync(0, 'utf8')
+fs.writeFileSync(process.env.FAKE_LOG, JSON.stringify({ argv, stdin, keystore: fs.existsSync(value('--keystore')) }))
+console.log('echo ' + stdin)
+fs.writeFileSync(value('--output'), 'zip')
+process.exit(Number(process.env.FAKE_STATUS || 0))
+`
+
+test('play-export feeds PEPK on stdin and removes the plaintext key', { skip }, () => withRoot((root) => {
+  const { backupOnly } = setUp(root)
+  const outside = mkdtempSync(join(tmpdir(), 'nmcc-export-test-'))
+  try {
+    writeFileSync(join(root, 'java'), FAKE_JAVA, { mode: 0o755 })
+    const input = join(root, 'input')
+    writeFileSync(input, '')
+    const log = join(root, 'log.json')
+    const out = join(outside, 'out.zip')
+    const env = { ...backupOnly, FAKE_LOG: log, PATH: `${root}:${process.env.PATH}` }
+
+    for (const status of ['1', '0']) {
+      const result = signing(root, ['play-export', input, input, out], { ...env, FAKE_STATUS: status })
+      assert.equal(result.status, Number(status), result.stderr)
+      const { argv, stdin, keystore } = JSON.parse(readFileSync(log, 'utf8'))
+      const password = stdin.split('\n')[0]
+      assert.ok(password.length > 20 && keystore)
+      assert.ok(!`${argv.join(' ')}${result.stdout}${result.stderr}`.includes(password))
+      assert.ok(argv.includes('--alias=nmcc'))
+      const path = argv.find(a => a.startsWith('--keystore=')).slice('--keystore='.length)
+      assert.ok(!existsSync(path))
+      assert.equal(existsSync(out), status === '0')
+    }
+  }
+  finally {
+    rmSync(outside, { recursive: true, force: true })
+  }
+}))
+
+// Optional: NMCC_PEPK_JAR=<Google's pepk.jar> checks the real tool reads the passwords on stdin.
+const pepk = process.env.NMCC_PEPK_JAR
+test('the real PEPK exports a throwaway key', { skip: skip || (!pepk && 'NMCC_PEPK_JAR unset') }, () => withRoot((root) => {
+  const { backupOnly } = setUp(root)
+  const outside = mkdtempSync(join(tmpdir(), 'nmcc-export-test-'))
+  try {
+    const pem = join(root, 'public.pem')
+    const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 4096 })
+    writeFileSync(pem, publicKey.export({ type: 'spki', format: 'pem' }))
+    const out = join(outside, 'out.zip')
+    const result = signing(root, ['play-export', pem, pepk, out], backupOnly)
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+    assert.ok(statSync(out).size > 1000)
+  }
+  finally {
+    rmSync(outside, { recursive: true, force: true })
+  }
 }))
 
 test('post-quantum age keys encrypt and decrypt', { skip }, () => withRoot((root) => {

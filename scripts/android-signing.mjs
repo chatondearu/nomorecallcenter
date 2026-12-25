@@ -1,11 +1,12 @@
 // Android release signing (ADR-015): `setup <backup-age-public-key>` once, then `release`
-// (GitHub APK, app signing key). For Google Play, `upload-key` once, then `bundle` (AAB).
+// (GitHub APK, app signing key). For Google Play, `upload-key` and `play-export` once, then
+// `bundle` (AAB). `rekey` moves the secrets to post-quantum age keys.
 // No secret is ever printed or passed in argv; plaintext only lives in a private temp dir.
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 const REPO = join(import.meta.dirname, '..')
 // NMCC_SIGNING_ROOT: the tests keep their throwaway secrets out of the repository.
@@ -16,6 +17,7 @@ const APP_KEY = { alias: 'nmcc', prefix: '', name: 'No More Call Center' }
 const UPLOAD_KEY = { alias: 'upload', prefix: 'upload_', name: 'No More Call Center upload' }
 // X25519 (`age1…`) or post-quantum (`age1pq1…`, the `age-keygen` default since age 1.4).
 const AGE_RECIPIENT = /^age1(?:[02-9ac-hj-np-z]{58}|pq1[02-9ac-hj-np-z]{1952})$/
+const PQ_RECIPIENT = /^age1pq1[02-9ac-hj-np-z]{1952}$/
 
 const keyFile = process.env.SOPS_AGE_KEY_FILE || join(homedir(), '.config/sops/age/keys.txt')
 // sops looks elsewhere by default on macOS: give it the same file everywhere.
@@ -35,9 +37,16 @@ function run(command, args, options = {}) {
   return result.stdout
 }
 
-function withPrivateDir(callback) {
-  // With a handler, Ctrl-C stops the child and lets `finally` remove the plaintext.
+/** With a handler, Ctrl-C stops the child and lets `catch` / `finally` clean up. */
+function holdSignals() {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => {})
+}
+
+const sopsConfig = (recipients) =>
+  `creation_rules:\n  - path_regex: ^secrets/.*\\.sops\\.yaml$\n    age: ${recipients.join(',')}\n`
+
+function withPrivateDir(callback) {
+  holdSignals()
   const dir = mkdtempSync(join(process.env.XDG_RUNTIME_DIR || tmpdir(), 'nmcc-signing-'))
   try {
     return callback(dir)
@@ -96,7 +105,7 @@ function setup(backup) {
   withPrivateDir((dir) => {
     const entries = newKey(dir, APP_KEY)
     try {
-      writeFileSync(config, `creation_rules:\n  - path_regex: ^secrets/.*\\.sops\\.yaml$\n    age: ${own[0]},${backup}\n`, { flag: 'wx' })
+      writeFileSync(config, sopsConfig([own[0], backup]), { flag: 'wx' })
       created = true
       const encrypted = encrypt(dir, config, entries)
       mkdirSync(join(ROOT, 'secrets'), { recursive: true })
@@ -139,6 +148,104 @@ function uploadKey() {
 
   console.log(`Added an upload key to ${SECRETS}`)
   console.log('Commit the file.')
+}
+
+/** Re-encrypts every secret to the post-quantum keys of the key file and a new backup key. */
+function rekey(backup) {
+  if (!PQ_RECIPIENT.test(backup ?? '')) {
+    throw new Error('usage: pnpm android:signing:rekey <new backup age public key, age1pq1...>')
+  }
+  const config = join(ROOT, '.sops.yaml')
+  const dir = join(ROOT, 'secrets')
+  const secrets = existsSync(dir)
+    ? readdirSync(dir).filter(name => name.endsWith('.sops.yaml')).map(name => `secrets/${name}`)
+    : []
+  if (!existsSync(config) || !secrets.length) throw new Error('nothing to rekey: run setup first (doc/android-release.md)')
+  if (!existsSync(keyFile)) throw new Error(`no age key at ${keyFile}`)
+  // Older identities stay in the file to decrypt, but are not recipients any more.
+  const own = run('age-keygen', ['-y', keyFile]).trim().split('\n').filter(key => PQ_RECIPIENT.test(key))
+  if (!own.length) throw new Error(`no post-quantum key in ${keyFile}: age-keygen -pq >> ${keyFile}`)
+  if (own.includes(backup)) throw new Error('the backup key must differ from the workstation key')
+
+  // Ctrl-C stops sops and reaches the `catch` instead of leaving files half rekeyed.
+  holdSignals()
+  const originals = [config, ...secrets.map(file => join(ROOT, file))].map(file => [file, readFileSync(file)])
+  try {
+    writeFileSync(config, sopsConfig([...own, backup]))
+    for (const file of secrets) {
+      run('sops', ['--config', config, 'updatekeys', '--yes', file])
+      // A new data key: the old recipients cannot open what is written from now on.
+      run('sops', ['--config', config, 'rotate', '--in-place', file])
+      decrypt(file)
+    }
+  }
+  catch (error) {
+    for (const [file, content] of originals) writeFileSync(file, content)
+    throw error
+  }
+
+  console.log(`Rekeyed ${secrets.join(', ')}`)
+  console.log(`Recipients:\n${own.map(key => `  ${key} (this workstation)`).join('\n')}\n  ${backup} (backup)`)
+  console.log('Commit .sops.yaml and secrets/.')
+}
+
+// PEPK prompts through `System.console()`, which is null without a terminal, and argv is
+// public. This reads the passwords from stdin and adds them to PEPK's arguments inside the JVM.
+const PEPK_LAUNCHER = `public class PepkLauncher {
+  public static void main(String[] args) throws Exception {
+    var in = new java.io.BufferedReader(new java.io.InputStreamReader(System.in, "UTF-8"));
+    var all = new java.util.ArrayList<>(java.util.List.of(args));
+    all.add("--keystore-pass=" + in.readLine());
+    all.add("--key-pass=" + in.readLine());
+    Class.forName("com.google.wireless.android.vending.developer.signing.tools.extern.export.ExportEncryptedPrivateKeyTool")
+        .getMethod("main", String[].class)
+        .invoke(null, (Object) all.toArray(new String[0]));
+  }
+}
+`
+
+/** Exports the app signing key, encrypted for Play App Signing, with Google's PEPK tool. */
+function playExport(...args) {
+  if (args.length !== 3) {
+    throw new Error('usage: pnpm android:signing:play-export <encryption_public_key.pem> <pepk.jar> <out.zip>')
+  }
+  // pnpm runs scripts from the package root: paths are relative to where the user typed them.
+  const [publicKey, jar, out] = args.map(path => resolve(process.env.INIT_CWD || '.', path))
+  for (const file of [publicKey, jar]) {
+    if (!existsSync(file)) throw new Error(`no file at ${file}`)
+  }
+  if (lstatSync(out, { throwIfNoEntry: false })) throw new Error(`${out} already exists, not overwriting it`)
+  const parent = realpathSync(dirname(out))
+  for (const repo of [realpathSync(REPO), ROOT]) {
+    const path = relative(repo, parent)
+    if (path !== '..' && !path.startsWith(`..${sep}`)) throw new Error(`${out} is inside the repository`)
+  }
+  const secrets = join(ROOT, SECRETS)
+  if (!existsSync(secrets)) throw new Error(`${secrets} is missing: run setup first (doc/android-release.md)`)
+
+  withPrivateDir((dir) => {
+    const data = decrypt(secrets)
+    if (!data.keystore_base64) throw new Error(`no app signing key in ${SECRETS} (doc/android-release.md)`)
+    const keystore = join(dir, 'app.p12')
+    writeFileSync(keystore, Buffer.from(data.keystore_base64, 'base64'), { mode: 0o600 })
+    const launcher = join(dir, 'PepkLauncher.java')
+    writeFileSync(launcher, PEPK_LAUNCHER)
+    const result = spawnSync('java', [
+      '-cp', jar, launcher, `--keystore=${keystore}`, `--alias=${APP_KEY.alias}`, `--output=${out}`,
+      '--include-cert', '--rsa-aes-encryption', `--encryption-key-path=${publicKey}`,
+    ], { cwd: dir, encoding: 'utf8', input: `${data.store_password}\n${data.key_password}\n` })
+    const report = `${result.stdout ?? ''}${result.stderr ?? ''}`
+      .replaceAll(data.store_password, '***').replaceAll(data.key_password, '***')
+    process.stderr.write(report)
+    if (result.error || result.status !== 0 || !existsSync(out)) {
+      rmSync(out, { force: true })
+      if (result.error?.code === 'ENOENT') throw new Error('java not found: run inside `nix develop`')
+      throw new Error(`PEPK failed (${result.error?.code ?? result.signal ?? `exit ${result.status}`})`)
+    }
+  })
+
+  console.log(`Wrote ${out}`)
+  console.log('Upload it in the Play Console, then delete it.')
 }
 
 function findApksigner() {
@@ -208,13 +315,15 @@ function bundle() {
   console.log(`Upload certificate SHA-256: ${digest.replaceAll(':', '').toLowerCase()}`)
 }
 
-const [command, argument] = process.argv.slice(2)
+const [command, ...args] = process.argv.slice(2)
 try {
-  if (command === 'setup') setup(argument)
+  if (command === 'setup') setup(args[0])
+  else if (command === 'rekey') rekey(args[0])
+  else if (command === 'play-export') playExport(...args)
   else if (command === 'release') release()
   else if (command === 'upload-key') uploadKey()
   else if (command === 'bundle') bundle()
-  else throw new Error('usage: android-signing.mjs setup <backup-age-public-key> | release | upload-key | bundle')
+  else throw new Error('usage: android-signing.mjs setup <backup-age-public-key> | rekey <backup-age1pq1-key> | release | upload-key | bundle | play-export <pem> <pepk.jar> <out.zip>')
 }
 catch (error) {
   console.error(`[android:signing] ${error.message}`)
