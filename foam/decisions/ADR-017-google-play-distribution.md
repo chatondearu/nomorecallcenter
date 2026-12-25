@@ -20,7 +20,8 @@ target API 36.
 2. **The GitHub Releases APK stays**, with the SMS filter. F-Droid stays as ADR-008 says.
 3. **Two build variants**: `github` (also for F-Droid) and `play`. The `play` variant has no
    `RECEIVE_SMS`, no `READ_SMS` and no SMS UI.
-4. **Same package id (`fr.chatondearu.nmcc`) and same app signing key** for both: the key of
+4. **Same package id (`fr.chatondearu.nmcc`, replaced by `net.neomatix.nmcc`: see the
+   2026-12-25 amendment) and same app signing key** for both: the key of
    [[ADR-015-android-release-signing|ADR-015]] is given to Play App Signing. A phone can move
    between the two without reinstalling, if the version code does not go down.
 5. **Every instance has a `/compte` page** where a user downloads their data (JSON) and asks

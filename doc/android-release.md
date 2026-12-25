@@ -14,7 +14,8 @@ A phone can move between the two without reinstalling, if the version code does 
 
 The package id is `net.neomatix.nmcc`. GitHub 0.4.0 and earlier used `fr.chatondearu.nmcc`:
 those users uninstall the old app once and **lose its local data** (rules, journal, settings).
-Say so in the release notes.
+In the new app they grant the call screening role and the permissions (SMS included) again, and
+sign in again. Say so in the release notes.
 
 Decision and risks: [ADR-015](../foam/decisions/ADR-015-android-release-signing.md). The
 encrypted key is `secrets/android-signing.sops.yaml`. `nix develop` provides JDK, Android SDK,
