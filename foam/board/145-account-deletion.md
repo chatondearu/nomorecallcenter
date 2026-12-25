@@ -1,8 +1,8 @@
 ---
 title: "feat(account): delete an account and its data from the app and the web"
-status: backlog
+status: in-progress
 priority: P1
-updated: 2026-12-24
+updated: 2026-12-25
 github_issue: 145
 ---
 
