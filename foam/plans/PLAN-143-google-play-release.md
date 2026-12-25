@@ -211,7 +211,8 @@ Today: `compileSdk` and `targetSdk` 35, AGP 8.7.3, Gradle 8.9.
 - [ ] Deletion: both modes, every user table checked, password required, admin refused; export
 - [ ] No event queued or sent without consent
 - [ ] Merged manifests of both variants
-- [ ] `github` APK updates a 0.4.0 install and keeps the SMS filter
+- [ ] `github` APK (`net.neomatix.nmcc`) installs beside 0.4.0; uninstall the old app, then grant
+  the call screening role and SMS again (ADR-015 amendment)
 
 ## Verification
 
