@@ -31,8 +31,8 @@ SETTLE_MS="$(node -e "console.log(JSON.parse(require('fs').readFileSync('$CONFIG
 mkdir -p "$OUT_DIR"
 
 if [[ "$INSTALL" == "1" ]]; then
-  echo "[android:capture] installDebug"
-  (cd android && ./gradlew :app:installDebug)
+  echo "[android:capture] installGithubDebug"
+  (cd android && ./gradlew :app:installGithubDebug)
 fi
 
 COMPONENT="${PKG}/${ACTIVITY}"

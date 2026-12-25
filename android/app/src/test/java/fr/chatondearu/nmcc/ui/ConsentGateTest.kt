@@ -51,7 +51,7 @@ class ConsentGateTest {
         val received = CopyOnWriteArrayList<String>()
         fakeInstance(received).use { server ->
             val base = "http://127.0.0.1:${server.localPort}"
-            rule.setContent { LoginScreen(onLoggedIn = {}) }
+            rule.setContent { LoginScreen(onLoggedIn = {}, httpsOnly = false) }
             rule.onNodeWithText("Adresse de l’instance").performTextInput(base)
             rule.onNodeWithText("Adresse e-mail").performTextInput("a@example.com")
             rule.onNodeWithText("Mot de passe").performTextInput("password")

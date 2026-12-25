@@ -1,5 +1,17 @@
 # Android release signing
 
+Two variants, one package id and app signing key
+([ADR-017](../foam/decisions/ADR-017-google-play-distribution.md)):
+
+| Variant | Output | Channel | SMS filter | `http://` instance |
+| ------- | ------ | ------- | ---------- | ------------------ |
+| `github` (default) | APK | GitHub Releases, F-Droid | yes | allowed |
+| `play` | AAB | Google Play | no | refused (HTTPS only) |
+
+A phone can move between the two without reinstalling, if the version code does not go down.
+**A Play install over a GitHub install drops the SMS filter**, and an instance reached over
+`http://` stops syncing.
+
 Decision and risks: [ADR-015](../foam/decisions/ADR-015-android-release-signing.md). The
 encrypted key is `secrets/android-signing.sops.yaml`. `nix develop` provides JDK, Android SDK,
 `sops` and `age`; `mise install` provides `sops` and `age` alone.
@@ -65,7 +77,7 @@ Removing a recipient (`updatekeys` again) does not revoke copies already in git 
 
 - Keep the backup age private key offline, in two places if possible.
 - Losing all age keys loses the signing key, and with it the ability to update installed apps.
-- Play App Signing, later, receives this same key as the app signing key.
+- Play App Signing receives this same key as the app signing key.
 
 ## Release
 
@@ -89,6 +101,44 @@ Removing a recipient (`updatekeys` again) does not revoke copies already in git 
 4. Attach the APK to the GitHub release:
 
    ```bash
-   cp android/app/build/outputs/apk/release/app-release.apk nmcc-X.Y.Z.apk
+   cp android/app/build/outputs/apk/github/release/app-github-release.apk nmcc-X.Y.Z.apk
    gh release create vX.Y.Z nmcc-X.Y.Z.apk --verify-tag --generate-notes
    ```
+
+## Google Play bundle
+
+The AAB is signed with a separate **upload key** (ADR-015 amendment), kept in the same sops
+file. Create it once and commit the file:
+
+```bash
+nix develop -c pnpm android:signing:upload-key
+git add secrets/android-signing.sops.yaml
+git commit -m "chore(android): add the encrypted Play upload key"
+```
+
+Then, from the release commit:
+
+```bash
+nix develop -c pnpm android:bundle
+```
+
+It prints the path (`android/app/build/outputs/bundle/playRelease/app-play-release.aab`) and
+the upload certificate SHA-256, and fails if it cannot sign. Upload that file in the Play
+Console.
+
+### Lost or leaked upload key
+
+The Play Console account owner requests an upload key reset for the app (App signing page) and
+provides the certificate of a new key; see
+[Play Console help](https://support.google.com/googleplay/android-developer/answer/9842756).
+
+1. Remove the four `upload_*` entries with `nix develop -c sops secrets/android-signing.sops.yaml`.
+2. `nix develop -c pnpm android:signing:upload-key`, `nix develop -c pnpm android:bundle`,
+   commit the secrets file.
+3. Export the new certificate from the signed bundle and send it with the request:
+
+   ```bash
+   nix develop -c keytool -printcert -rfc -jarfile android/app/build/outputs/bundle/playRelease/app-play-release.aab > upload-certificate.pem
+   ```
+
+The app signing key does not change, so installed apps are not affected.

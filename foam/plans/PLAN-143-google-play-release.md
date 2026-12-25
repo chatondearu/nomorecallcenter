@@ -144,16 +144,16 @@ Today: `compileSdk` and `targetSdk` 35, AGP 8.7.3, Gradle 8.9.
 
 ## Slice 4 — Play variant (#147)
 
-- [ ] Flavor dimension with `github` (default) and `play`
-- [ ] Move `SmsFilterReceiver`, its manifest entry and both SMS permissions to `src/github`
-- [ ] SMS switch in `SettingsScreen.kt` and SMS wording in `AboutScreen.kt` hidden in `play`
-- [ ] HTTPS only in `play` (open question 1), with a clear error for an `http://` server
-- [ ] Check on the merged `play` manifest: no SMS permission, no SMS receiver
-- [ ] Signed AAB command in `scripts/android-signing.mjs` (`bundlePlayRelease`), signed with a
+- [x] Flavor dimension with `github` (default) and `play`
+- [x] Move `SmsFilterReceiver`, its manifest entry and both SMS permissions to `src/github`
+- [x] SMS switch in `SettingsScreen.kt` and SMS wording in `AboutScreen.kt` hidden in `play`
+- [x] HTTPS only in `play` (open question 1), with a clear error for an `http://` server
+- [x] Check on the merged `play` manifest: no SMS permission, no SMS receiver
+- [x] Signed AAB command in `scripts/android-signing.mjs` (`bundlePlayRelease`), signed with a
       separate upload key kept in the same sops file
-- [ ] Amend ADR-015: upload key for Play uploads only (its "two keys" rejection is revisited);
+- [x] Amend ADR-015: upload key for Play uploads only (its "two keys" rejection is revisited);
       the app signing key is unchanged; say how a lost upload key is reset in the console
-- [ ] Rename tasks and output paths: `package.json` parity scripts, `scripts/android-signing.mjs`,
+- [x] Rename tasks and output paths: `package.json` parity scripts, `scripts/android-signing.mjs`,
       CI workflows, `AGENTS.md`, `doc/android-release.md`, READMEs, `doc/local-development.md`
 
 ## Slice 5 — Play Console checklist (#148)

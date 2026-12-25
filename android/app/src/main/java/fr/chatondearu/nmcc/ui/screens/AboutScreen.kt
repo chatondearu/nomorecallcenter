@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import fr.chatondearu.nmcc.BuildConfig
 import fr.chatondearu.nmcc.ui.brand.BrandLogo
 import fr.chatondearu.nmcc.ui.brand.NmccIcons
 import fr.chatondearu.nmcc.ui.components.NavRow
@@ -58,9 +59,10 @@ fun AboutScreen() {
         SectionTitle("Ce que reçoit votre instance")
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Sans instance connectée, vos appels restent sur ce téléphone. La sauvegarde Android, si elle est activée, copie vos règles et vos réglages, pas votre historique.")
-            Text("Avec une instance, et seulement après votre accord : pour chaque appel reçu et analysé, et pour chaque SMS bloqué, le numéro, l’heure et le résultat (bloqué ou autorisé). Les appels que vous passez ne sont pas envoyés. Les autres membres n’en voient que le début du numéro.")
+            val blockedSms = if (BuildConfig.SMS_FILTER) ", et pour chaque SMS bloqué" else ""
+            Text("Avec une instance, et seulement après votre accord : pour chaque appel reçu et analysé$blockedSms, le numéro, l’heure et le résultat (bloqué ou autorisé). Les appels que vous passez ne sont pas envoyés. Les autres membres voient le début du numéro, et l’heure et le résultat des 50 derniers appels de l’instance, sans savoir de quel compte ils viennent.")
             Text("L’instance reçoit aussi vos règles, vos propositions à la liste partagée, et votre adresse e-mail et votre mot de passe à la connexion.")
-            Text("Un administrateur peut révéler un numéro ; chaque révélation est consignée.")
+            Text("Un administrateur peut révéler un numéro ; chaque révélation est consignée. Les propositions à la liste partagée lui sont affichées en entier, sans trace.")
             Text("Votre carnet de contacts n’est jamais envoyé. Si vous autorisez l’accès aux contacts, les appels de vos contacts sont analysés, donc envoyés eux aussi.")
         }
     }

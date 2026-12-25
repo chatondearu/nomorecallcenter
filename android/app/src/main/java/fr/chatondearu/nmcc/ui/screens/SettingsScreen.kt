@@ -34,13 +34,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.screening.hasContactsPermission
+import fr.chatondearu.nmcc.sms.rememberSmsFilterSetting
 import fr.chatondearu.nmcc.ui.components.NavRow
 import fr.chatondearu.nmcc.ui.components.SettingsSection
 import fr.chatondearu.nmcc.ui.components.Snackbars
 import fr.chatondearu.nmcc.ui.components.SwitchRow
 import kotlinx.coroutines.launch
-
-private val smsPermissions = arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
 
 private fun Context.granted(permission: String) =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
@@ -54,7 +53,8 @@ private fun Context.openAppSettings() {
 data class SettingsState(
     val contactsOnly: Boolean = false,
     val blockHidden: Boolean = false,
-    val sms: Boolean = false,
+    /** Null: no SMS switch (`play` variant). */
+    val sms: Boolean? = false,
     val notifyBlocked: Boolean = false,
     /** From the session, not from the stored e-mail. */
     val signedIn: Boolean = false,
@@ -87,16 +87,12 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val contactsOnly by app.prefs.contactsOnly.collectAsState(initial = false)
     val blockHidden by app.prefs.blockHiddenNumbers.collectAsState(initial = false)
-    val smsFilter by app.prefs.smsFilter.collectAsState(initial = true)
     val notifyBlocked by app.prefs.notifyBlocked.collectAsState(initial = false)
     val email by app.prefs.email.collectAsState(initial = "")
     val baseUrl by app.prefs.baseUrl.collectAsState(initial = "")
 
-    fun smsGranted() = smsPermissions.all { activity.granted(it) }
-    var smsAccess by remember { mutableStateOf(smsGranted()) }
     var contactsAccess by remember { mutableStateOf(hasContactsPermission(activity)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        smsAccess = smsGranted()
         contactsAccess = hasContactsPermission(activity)
     }
     var testing by rememberSaveable { mutableStateOf(false) }
@@ -113,11 +109,7 @@ fun SettingsScreen(
         scope.launch { app.prefs.setNotifyBlocked(granted) }
         if (!granted) refused("Notifications refusées : aucune ne sera affichée.")
     }
-    val smsRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        smsAccess = smsGranted()
-        scope.launch { app.prefs.setSmsFilter(smsAccess) }
-        if (!smsAccess) refused("Accès aux SMS refusé : le filtrage des SMS reste désactivé.")
-    }
+    val smsSetting = rememberSmsFilterSetting(::refused)
 
     val version = remember {
         activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty()
@@ -127,7 +119,7 @@ fun SettingsScreen(
         state = SettingsState(
             contactsOnly = contactsOnly && contactsAccess,
             blockHidden = blockHidden,
-            sms = smsFilter && smsAccess,
+            sms = smsSetting?.on,
             notifyBlocked = notifyBlocked,
             signedIn = app.api.hasSessionCookie(baseUrl),
             email = email,
@@ -143,13 +135,7 @@ fun SettingsScreen(
                 }
             },
             onBlockHidden = { on -> scope.launch { app.prefs.setBlockHiddenNumbers(on) } },
-            onSms = { on ->
-                if (on && !smsAccess) {
-                    smsRequest.launch(smsPermissions)
-                } else {
-                    scope.launch { app.prefs.setSmsFilter(on) }
-                }
-            },
+            onSms = { on -> smsSetting?.onChange?.invoke(on) },
             onNotify = { on ->
                 if (on && Build.VERSION.SDK_INT >= 33 && !activity.granted(Manifest.permission.POST_NOTIFICATIONS)) {
                     notifyRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -211,12 +197,14 @@ fun SettingsContent(state: SettingsState, actions: SettingsActions) {
                 state.blockHidden,
                 actions.onBlockHidden,
             )
-            SwitchRow(
-                "Filtrer aussi les SMS (expérimental)",
-                "Écarte les SMS des numéros bloqués. Seul le numéro de l’expéditeur est lu, jamais le texte. Peut rester sans effet sur ce téléphone.",
-                state.sms,
-                actions.onSms,
-            )
+            state.sms?.let { sms ->
+                SwitchRow(
+                    "Filtrer aussi les SMS (expérimental)",
+                    "Écarte les SMS des numéros bloqués. Seul le numéro de l’expéditeur est lu, jamais le texte. Peut rester sans effet sur ce téléphone.",
+                    sms,
+                    actions.onSms,
+                )
+            }
             NavRow("Tester un numéro", "Voir ce que ferait le filtrage, sans rien enregistrer.", actions.onTestNumber)
         }
         SettingsSection("Notifications") {

@@ -63,7 +63,8 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
           Le compte, l’heure, les huit premiers chiffres du numéro et une empreinte.
-          Il peut voir les numéros&nbsp;: l’interface les révèle un à la fois et consigne chaque révélation. En envoyant des
+          Il peut voir les numéros&nbsp;: l’interface les révèle un à la fois et consigne chaque révélation. Les propositions à la liste
+          partagée lui sont affichées en entier, sans trace. En envoyant des
           numéros d’essai et en comparant les empreintes, il pourrait aussi en retrouver sans trace. La personne qui gère
           le serveur a accès à la base, où ils sont en clair.
         </p>
@@ -76,7 +77,7 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
           <span>+33 1 99 00 0<span class="text-system-outline" aria-hidden="true">• ••</span></span>
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
-          Des totaux, les débuts de numéro les plus fréquents et, pour les appels récents, leur début.
+          Des totaux, les débuts de numéro les plus fréquents et, pour les 50 derniers appels, leur début, l’heure et le résultat.
           Jamais le compte concerné ni l’empreinte. Ce n’est pas un anonymat&nbsp;: les huit premiers chiffres
           désignent une tranche d’environ mille numéros français.
         </p>

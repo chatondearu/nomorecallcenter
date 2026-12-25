@@ -17,7 +17,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Set by `pnpm android:release` (ADR-015). Without it a release build stays unsigned.
+    // Set by `pnpm android:release` (app signing key) and `pnpm android:bundle` (Play upload
+    // key), ADR-015. Without it a release build stays unsigned.
     val releaseKeystore = System.getenv("NMCC_KEYSTORE_FILE")
     signingConfigs {
         if (releaseKeystore != null) {

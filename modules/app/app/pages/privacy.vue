@@ -34,7 +34,7 @@ const h3 = 'text-title-md mt-md'
         <h2 :class="h2">
           Politique de confidentialité de NoMoreCallCenter
         </h2>
-        <p>Dernière mise à jour&nbsp;: 24 décembre 2026. Application Android NoMoreCallCenter (paquet <code>fr.chatondearu.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
+        <p>Dernière mise à jour&nbsp;: 25 décembre 2026. Application Android NoMoreCallCenter (paquet <code>fr.chatondearu.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
 
         <h3 :class="h3">
           Éditeur, responsable du traitement et contact
@@ -112,9 +112,9 @@ const h3 = 'text-title-md mt-md'
         </h3>
         <ul>
           <li>Vous&nbsp;: vos appels, vos règles et vos statistiques.</li>
-          <li>L’administrateur de l’instance&nbsp;: les comptes (e-mail, rôle), les invitations, les propositions, et pour chaque appel le compte, l’heure, le résultat, les huit premiers chiffres et une empreinte. Il peut révéler un numéro, un à la fois, et chaque révélation est consignée. En envoyant des numéros d’essai et en comparant les empreintes, il pourrait aussi en retrouver sans trace.</li>
+          <li>L’administrateur de l’instance&nbsp;: les comptes (e-mail, rôle), les invitations, les propositions, et pour chaque appel le compte, l’heure, le résultat, les huit premiers chiffres et une empreinte. Il peut révéler un numéro, un à la fois, et chaque révélation est consignée. Les propositions à la liste partagée lui sont affichées en entier, sans que cette consultation soit consignée. En envoyant des numéros d’essai et en comparant les empreintes, il pourrait aussi en retrouver sans trace.</li>
           <li>La personne qui gère le serveur&nbsp;: toute la base, où les numéros sont en clair.</li>
-          <li>Les autres membres&nbsp;: des totaux, les débuts de numéro les plus fréquents et le début des appels récents, sans le compte concerné. Ce n’est pas un anonymat. Une proposition acceptée ajoute son numéro ou préfixe, en entier, à la liste partagée que reçoivent tous les membres.</li>
+          <li>Les autres membres&nbsp;: des totaux, les débuts de numéro les plus fréquents et, pour les 50 derniers appels de l’instance, le début du numéro, l’heure et le résultat, sans le compte concerné. Ce n’est pas un anonymat. Une proposition acceptée ajoute son numéro ou préfixe, en entier, à la liste partagée que reçoivent tous les membres.</li>
         </ul>
 
         <h3 :class="h3">
@@ -174,7 +174,7 @@ const h3 = 'text-title-md mt-md'
         <h2 :class="h2">
           NoMoreCallCenter privacy policy
         </h2>
-        <p>Last updated: 24 December 2026. NoMoreCallCenter Android app (package <code>fr.chatondearu.nmcc</code>) and its server, the “instance”.</p>
+        <p>Last updated: 25 December 2026. NoMoreCallCenter Android app (package <code>fr.chatondearu.nmcc</code>) and its server, the “instance”.</p>
 
         <h3 :class="h3">
           Publisher, data controller and contact
@@ -252,9 +252,9 @@ const h3 = 'text-title-md mt-md'
         </h3>
         <ul>
           <li>You: your calls, rules and statistics.</li>
-          <li>The instance administrator: accounts (e-mail, role), invitations, proposals, and for each call the account, time, result, first eight digits and a hash. They can reveal numbers one at a time, and each reveal is recorded. By sending test numbers and comparing hashes, they could also find numbers without a trace.</li>
+          <li>The instance administrator: accounts (e-mail, role), invitations, proposals, and for each call the account, time, result, first eight digits and a hash. They can reveal numbers one at a time, and each reveal is recorded. Shared-list proposals are shown to them in full, and viewing them is not recorded. By sending test numbers and comparing hashes, they could also find numbers without a trace.</li>
           <li>The person running the server: the whole database, where numbers are in clear.</li>
-          <li>Other members: totals, the most frequent number prefixes and the prefix of recent calls, without the account concerned. This is not anonymity. An approved proposal adds its number or prefix, in full, to the shared list that every member receives.</li>
+          <li>Other members: totals, the most frequent number prefixes and, for the 50 latest calls on the instance, the number prefix, time and result, without the account concerned. This is not anonymity. An approved proposal adds its number or prefix, in full, to the shared list that every member receives.</li>
         </ul>
 
         <h3 :class="h3">

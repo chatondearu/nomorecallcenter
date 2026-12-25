@@ -39,6 +39,12 @@ jobs:
       - name: Debug build and matcher tests, without secrets
         run: ./android/gradlew -p android :matcher:test :app:assembleDebug
 
+      # ADR-017: fails if the merged `play` manifest has an SMS permission or receiver.
+      - name: Play manifest check
+        run: >-
+          ./android/gradlew -p android :app:testPlayDebugUnitTest
+          --tests '*PlayVariantTest.theMergedManifestHasNoSmsPermissionNorReceiver'
+
       - name: Setup and signed release with throwaway keys
         run: pnpm android:signing:test
         env:
