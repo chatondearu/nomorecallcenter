@@ -57,7 +57,8 @@ run if either file exists.
 
 ## Adding a workstation
 
-1. On the new machine, create its key (step 1 above) and copy the public key
+1. On the new machine, create its key (step 1 above, with `age-keygen -pq` once the secrets
+   are rekeyed) and copy the public key
    (`age-keygen -y ~/.config/sops/age/keys.txt`).
 2. On a machine that can already decrypt, append that public key to the comma-separated `age:`
    line of `.sops.yaml`, then:
@@ -78,6 +79,65 @@ Removing a recipient (`updatekeys` again) does not revoke copies already in git 
 - Keep the backup age private key offline, in two places if possible.
 - Losing all age keys loses the signing key, and with it the ability to update installed apps.
 - Play App Signing receives this same key as the app signing key.
+
+## First Play release (once, in this order)
+
+Run on the up-to-date default branch, on a machine that can decrypt the secrets. Commits go
+through a branch and a PR as usual.
+
+1. **Rekey to post-quantum age keys.** Append a new identity to the workstation key file (keep
+   the old one, it is needed to decrypt), and write a new backup key to an offline medium:
+
+   ```bash
+   mise exec -- age-keygen -pq >> ~/.config/sops/age/keys.txt
+   mise exec -- age-keygen -pq -o /path/to/usb/nmcc-backup-age-pq.txt
+   nix develop -c pnpm android:signing:rekey age1pq1<backup public key>
+   ```
+
+   The recipients become exactly the `age1pq1` identities of the local key file and that backup
+   key. Other workstations must be added again (below). If it fails, `.sops.yaml` and the
+   secrets are left as they were; after a kill or a power cut, `git restore .sops.yaml secrets`.
+   Check the new backup key alone decrypts (step 4 of the first setup, with the new file).
+
+   **Rekeying does not protect the ciphertext already in public git history**: the old keys
+   still open it, and it holds the same signing key. Keep or destroy them accordingly.
+
+2. Commit:
+
+   ```bash
+   git add .sops.yaml secrets
+   git commit -m "chore(android): rekey the signing secrets to post-quantum age keys"
+   ```
+
+3. **Create the upload key** and commit:
+
+   ```bash
+   nix develop -c pnpm android:signing:upload-key
+   git add secrets/android-signing.sops.yaml
+   git commit -m "chore(android): add the encrypted Play upload key"
+   ```
+
+4. **Export the app signing key.** In the Play Console (App signing, "export and upload a key
+   from a Java keystore"), download `encryption_public_key.pem` and `pepk.jar`, outside the
+   repository. Then:
+
+   ```bash
+   nix develop -c pnpm android:signing:play-export ~/Downloads/nmcc-play/encryption_public_key.pem ~/Downloads/nmcc-play/pepk.jar ~/Downloads/nmcc-play/app-signing-key.zip
+   ```
+
+   It runs PEPK with `--rsa-aes-encryption --include-cert` on the app signing key (alias
+   `nmcc`, not the upload key). The passwords go to PEPK on stdin through a small Java
+   launcher, because PEPK itself only prompts on a terminal. If the command Play Console shows
+   uses other flags, stop and compare.
+
+5. Upload the zip in the Play Console **before the first release**, then delete it:
+
+   ```bash
+   rm ~/Downloads/nmcc-play/app-signing-key.zip
+   ```
+
+6. Build the bundle (`pnpm android:bundle`, [below](#google-play-bundle)) and upload it to
+   internal testing.
 
 ## Release
 
@@ -108,15 +168,8 @@ Removing a recipient (`updatekeys` again) does not revoke copies already in git 
 ## Google Play bundle
 
 The AAB is signed with a separate **upload key** (ADR-015 amendment), kept in the same sops
-file. Create it once and commit the file:
-
-```bash
-nix develop -c pnpm android:signing:upload-key
-git add secrets/android-signing.sops.yaml
-git commit -m "chore(android): add the encrypted Play upload key"
-```
-
-Then, from the release commit:
+file, created once ([first Play release](#first-play-release-once-in-this-order)). From the
+release commit:
 
 ```bash
 nix develop -c pnpm android:bundle

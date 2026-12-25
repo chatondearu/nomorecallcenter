@@ -44,6 +44,8 @@
     "android:emulator:daemon": "ANDROID_EMULATOR_DAEMON=1 bash scripts/android-emulator.sh",
     "android:design:capture": "bash scripts/android-design-capture.sh",
     "android:signing:setup": "node scripts/android-signing.mjs setup",
+    "android:signing:rekey": "node scripts/android-signing.mjs rekey",
+    "android:signing:play-export": "node scripts/android-signing.mjs play-export",
     "android:signing:test": "node --test scripts/android-signing.test.mjs",
     "android:release": "node scripts/android-signing.mjs release",
     "android:signing:upload-key": "node scripts/android-signing.mjs upload-key",
