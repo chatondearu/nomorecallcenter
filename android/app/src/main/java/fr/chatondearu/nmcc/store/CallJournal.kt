@@ -2,6 +2,7 @@ package fr.chatondearu.nmcc.store
 
 import fr.chatondearu.nmcc.matcher.ScreenAction
 import fr.chatondearu.nmcc.matcher.ScreenDecision
+import fr.chatondearu.nmcc.matcher.ScreenReason
 import fr.chatondearu.nmcc.matcher.normalizeNumber
 import fr.chatondearu.nmcc.network.SyncListEntry
 import org.json.JSONArray
@@ -36,30 +37,20 @@ data class JournalEntry(
         get() = listOfNotNull(if (blocked) "Bloqué" else "Autorisé", source?.label).joinToString(" · ")
 }
 
-/**
- * Names the source of [decision], following the order of `decideScreen`: allow rule,
- * contacts-only, list, block rule.
- */
-fun matchSource(
-    decision: ScreenDecision,
-    listEntries: List<SyncListEntry>,
-    contactsOnly: Boolean,
-): MatchSource? {
-    val matched = decision.matchedPattern
-    if (decision.action == ScreenAction.ALLOW) {
-        return when {
-            matched != null -> MatchSource.RULE
-            contactsOnly && decision.normalizedNumber != null -> MatchSource.CONTACT
-            else -> null
+/** Names the source of [decision], from the screening step that took it. */
+fun matchSource(decision: ScreenDecision, listEntries: List<SyncListEntry>): MatchSource? =
+    when (decision.reason) {
+        ScreenReason.HIDDEN -> MatchSource.HIDDEN.takeIf { decision.action == ScreenAction.BLOCK }
+        ScreenReason.USER_ALLOW, ScreenReason.USER_BLOCK -> MatchSource.RULE
+        ScreenReason.CONTACT -> MatchSource.CONTACT
+        ScreenReason.NOT_IN_CONTACTS -> MatchSource.NOT_IN_CONTACTS
+        ScreenReason.LIST -> {
+            val entry = listEntries.firstOrNull { it.active && normalizeNumber(it.pattern) == decision.matchedPattern }
+            // Bundled entries carry an "npv-" id; anything else came from the instance.
+            if (entry?.id?.startsWith("npv-") == true) MatchSource.LIST_ARCEP else MatchSource.LIST_SHARED
         }
+        ScreenReason.NO_MATCH -> null
     }
-    if (decision.normalizedNumber == null) return MatchSource.HIDDEN
-    if (matched == null) return MatchSource.NOT_IN_CONTACTS
-    val entry = listEntries.firstOrNull { it.active && normalizeNumber(it.pattern) == matched }
-        ?: return MatchSource.RULE
-    // Bundled entries carry an "npv-" id; anything else came from the instance.
-    return if (entry.id.startsWith("npv-")) MatchSource.LIST_ARCEP else MatchSource.LIST_SHARED
-}
 
 /** Newest first. Entries written before allowed calls were journaled have no action: blocked. */
 fun parseJournal(raw: String): List<JournalEntry> {

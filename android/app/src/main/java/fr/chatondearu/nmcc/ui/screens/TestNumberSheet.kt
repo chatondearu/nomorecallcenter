@@ -35,7 +35,6 @@ import fr.chatondearu.nmcc.matcher.ScreenAction
 import fr.chatondearu.nmcc.matcher.ScreenDecision
 import fr.chatondearu.nmcc.prefs.AppPrefs
 import fr.chatondearu.nmcc.screening.decideIncoming
-import fr.chatondearu.nmcc.screening.hasContactsPermission
 import fr.chatondearu.nmcc.store.LocalRuleStore
 import fr.chatondearu.nmcc.store.MatchSource
 import fr.chatondearu.nmcc.store.OfflineBootstrap
@@ -55,8 +54,7 @@ data class NumberTest(val number: String, val decision: ScreenDecision, val sour
 suspend fun testNumber(context: Context, prefs: AppPrefs, store: LocalRuleStore, raw: String): NumberTest {
     OfflineBootstrap.ensureBundledList(context, prefs)
     val decision = decideIncoming(context, prefs, store, raw)
-    val contactsOnly = prefs.getContactsOnly() && hasContactsPermission(context)
-    return NumberTest(raw, decision, matchSource(decision, store.loadAllListEntries(), contactsOnly))
+    return NumberTest(raw, decision, matchSource(decision, store.loadAllListEntries()))
 }
 
 private fun lastScreenedCall(raw: String): String? = runCatching {

@@ -87,7 +87,7 @@ fun ContactsDisclosure(onAccept: () -> Unit, onRefuse: () -> Unit) {
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("L’application lit votre carnet d’adresses, sur ce téléphone, pour reconnaître les appels de vos contacts et ne laisser passer qu’eux. Le carnet n’est jamais envoyé.")
+                Text("L’application lit votre carnet d’adresses, sur ce téléphone, pour reconnaître les appels de vos contacts. Ils passent toujours, sauf ceux que vous bloquez vous-même ; avec « Contacts uniquement », les autres appels sont rejetés. Le carnet n’est jamais envoyé.")
                 Text("Si une instance est connectée, les appels de vos contacts lui sont envoyés comme les autres : numéro, heure et résultat.")
             }
         },

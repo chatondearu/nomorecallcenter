@@ -234,6 +234,54 @@ class RuleMatcherTest {
         assertEquals(ScreenAction.BLOCK, contactsOnlyHidden.action)
     }
 
+    /** The PRD-172 screening table, row by row, in both modes. */
+    @Test
+    fun screeningOrder_everyRowInBothModes() {
+        val listed = "0162000000"
+        val unlisted = "0102030405"
+        val list = listOf(ListEntry("33162"))
+        val allow = PersonalRule(listed, MatchType.EXACT, effect = RuleEffect.ALLOW)
+        val block = PersonalRule(listed, MatchType.EXACT, effect = RuleEffect.BLOCK)
+
+        for (contactsOnly in listOf(false, true)) {
+            fun check(
+                action: ScreenAction,
+                reason: ScreenReason,
+                number: String?,
+                rules: List<PersonalRule> = emptyList(),
+                contact: Boolean = false,
+                blockHidden: Boolean = false,
+            ) {
+                val decision = decideScreen(number, list, rules, now, blockHidden, contactsOnly, contact)
+                val row = "number=$number rules=$rules contact=$contact contactsOnly=$contactsOnly"
+                assertEquals(action, decision.action, row)
+                assertEquals(reason, decision.reason, row)
+            }
+            val hidden = if (contactsOnly) ScreenAction.BLOCK else ScreenAction.ALLOW
+
+            // 1. Hidden number.
+            check(hidden, ScreenReason.HIDDEN, null)
+            check(ScreenAction.BLOCK, ScreenReason.HIDDEN, null, blockHidden = true)
+            // 2. User allow beats a user block, a list and "not a contact".
+            check(ScreenAction.ALLOW, ScreenReason.USER_ALLOW, listed, listOf(block, allow))
+            check(ScreenAction.ALLOW, ScreenReason.USER_ALLOW, listed, listOf(block, allow), contact = true)
+            // 3. User block, contact or not.
+            check(ScreenAction.BLOCK, ScreenReason.USER_BLOCK, listed, listOf(block))
+            check(ScreenAction.BLOCK, ScreenReason.USER_BLOCK, listed, listOf(block), contact = true)
+            // 4. A contact rings, even if listed.
+            check(ScreenAction.ALLOW, ScreenReason.CONTACT, listed, contact = true)
+            check(ScreenAction.ALLOW, ScreenReason.CONTACT, unlisted, contact = true)
+            // 5 to 7. Not a contact.
+            if (contactsOnly) {
+                check(ScreenAction.BLOCK, ScreenReason.NOT_IN_CONTACTS, listed)
+                check(ScreenAction.BLOCK, ScreenReason.NOT_IN_CONTACTS, unlisted)
+            } else {
+                check(ScreenAction.BLOCK, ScreenReason.LIST, listed)
+                check(ScreenAction.ALLOW, ScreenReason.NO_MATCH, unlisted)
+            }
+        }
+    }
+
     @Test
     fun expandCountryPrefixPatterns_otherCountryInternationalOnly() {
         assertEquals(listOf("324712"), expandCountryPrefixPatterns("32", "04712"))

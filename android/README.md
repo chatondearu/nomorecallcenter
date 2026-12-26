@@ -39,6 +39,12 @@ test and the rules screen read both.
   consent, and never sent to another server. Signing out forgets the consent. The
   contacts prompt has its own disclosure.
 
+## Call screening order
+
+First match wins (PRD-172): hidden number (setting), personal allow, personal block,
+device contact (rings), "Contacts only" (blocks the rest), block lists. Contacts are looked
+up on the phone whenever `READ_CONTACTS` is granted.
+
 ## Verify (no Android SDK required)
 
 ```bash

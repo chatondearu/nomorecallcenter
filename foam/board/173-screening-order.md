@@ -1,6 +1,6 @@
 ---
 title: "feat(android): contacts ring by default, new screening order"
-status: ready
+status: in-progress
 priority: P1
 updated: 2026-12-26
 github_issue: 173
