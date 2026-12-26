@@ -31,8 +31,8 @@ class JournalRuleTest {
     /** Request line and body of each call to the fake instance. */
     private val received = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String>>()
 
-    /** An instance that already holds a rule added on another device. */
-    private fun fakeInstance(): ServerSocket {
+    /** An instance that already holds a rule added on another device, or only [synced]. */
+    private fun fakeInstance(synced: String? = null): ServerSocket {
         var created = 0
         val server = ServerSocket(0)
         thread(isDaemon = true) {
@@ -58,7 +58,7 @@ class JournalRuleTest {
                             }
                             // Every rule comes back without "active": the server says on.
                             request.startsWith("GET /api/rules/sync") ->
-                                """{"rules":[${rule("elsewhere", "33612000000")},${rule("new", "905321234567")},${rule("new2", "905321234568")}]}"""
+                                """{"rules":[${synced ?: "${rule("elsewhere", "33612000000")},${rule("new", "905321234567")},${rule("new2", "905321234568")}"}]}"""
                             else -> "{}"
                         }
                         socket.getOutputStream().write(
@@ -188,6 +188,33 @@ class JournalRuleTest {
 
         undo().getOrThrow()
         assertEquals(before, rulesOf(number))
+    }
+
+    @Test
+    fun undoingOnATemporaryServerAllowCreatesItAgain() = runBlocking {
+        val app = NmccApp.instance
+        val number = "33465000004"
+        val expiresAt = java.time.Instant.now().plusSeconds(3600).toString()
+        val allow = """{"id":"tmp","pattern":"$number","matchType":"exact","ttlPreset":"1h",""" +
+            """"expiresAt":"$expiresAt","effect":"allow"}"""
+        fakeInstance(allow).use { server ->
+            val base = "http://127.0.0.1:${server.localPort}"
+            app.prefs.setBaseUrl(base)
+            app.api.signIn(base, "a@example.com", "password")
+            app.store.saveRules(app.api.syncRules(base))
+            received.clear()
+
+            app.sync.allowNumber(number).getOrThrow().invoke().getOrThrow()
+
+            val changes = received.filterNot { it.first.startsWith("GET ") }
+            assertEquals(
+                listOf("POST /api/rules/tmp/make-permanent", "DELETE /api/rules/tmp", "POST /api/rules"),
+                changes.map { it.first.substringBefore(" HTTP") },
+            )
+            val created = JSONObject(changes.last().second)
+            assertEquals("1h" to "allow", created.getString("ttlPreset") to created.getString("effect"))
+            app.prefs.setBaseUrl("")
+        }
     }
 
     @Test
