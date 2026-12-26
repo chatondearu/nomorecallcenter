@@ -45,6 +45,10 @@ First match wins (PRD-172): hidden number (setting), personal allow, personal bl
 device contact (rings), "Contacts only" (blocks the rest), block lists. Contacts are looked
 up on the phone whenever `READ_CONTACTS` is granted.
 
+The `github` SMS filter uses the same order, without the hidden-number and "Contacts only"
+steps: a contact's SMS is delivered even from a listed range. Alphanumeric sender IDs are
+never looked up in contacts.
+
 ## Verify (no Android SDK required)
 
 ```bash
