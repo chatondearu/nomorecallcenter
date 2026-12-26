@@ -217,7 +217,7 @@ private fun ContactsSection(state: SettingsState, onContactsOnly: (Boolean) -> U
         Column(Modifier.selectableGroup()) {
             RadioRow(
                 "Mes contacts sonnent toujours",
-                "Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.",
+                "Par défaut. Avec l’accès aux contacts, ils passent avant les listes, sauf si une règle « Bloquer » de vous les vise. Sans cet accès, ils sont filtrés comme les autres numéros.",
                 selected = !state.contactsOnly,
             ) { onContactsOnly(false) }
             RadioRow(

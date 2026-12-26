@@ -639,11 +639,17 @@
                 <button type="button" class="btn btn--filled btn--block">Enregistrer la règle</button>
               </div>
               <div class="section">
-                <h4 class="section__title">Filtrage</h4>
-                <label class="list-item">
-                  <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros inconnus sont rejetés.</span></span>
-                  <input type="checkbox" role="switch" class="switch">
-                </label>
+                <h4 class="section__title">Contacts</h4>
+                <div role="radiogroup" aria-label="Mode des contacts">
+                  <label class="list-item">
+                    <input type="radio" name="k-mode" checked>
+                    <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut.</span></span>
+                  </label>
+                  <label class="list-item">
+                    <input type="radio" name="k-mode">
+                    <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros inconnus sont rejetés.</span></span>
+                  </label>
+                </div>
               </div>
               <div class="section">
                 <h4 class="section__title">Instance</h4>
