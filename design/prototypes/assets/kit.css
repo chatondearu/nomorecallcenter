@@ -788,6 +788,14 @@ label.list-item:hover {
   --_layer: color-mix(in srgb, currentColor var(--state-hover), transparent);
 }
 
+.list-item input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--um3-primary);
+}
+
 .list-item__leading {
   flex: none;
   display: grid;

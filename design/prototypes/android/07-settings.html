@@ -13,7 +13,7 @@
 <body>
   <!--
     Paramètres (route `settings`). foam/design-audit/REPORT.md, part 4, step 1.
-    AND-13  Four sections: Filtrage, Notifications, Instance, À propos. Instance is one row:
+    AND-13  Five sections: Contacts (PRD-172), Filtrage, Notifications, Instance, À propos. Instance is one row:
             not connected → "Connecter une instance" (opens 08-instance, which owns the
             address); connected → e-mail, address, "Se déconnecter" as a text button.
             No "Enregistrer l'URL", no permanent "Enregistré".
@@ -57,12 +57,23 @@
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
         <div class="device__content">
+          <!-- PRD-172: the two contacts modes, contacts ring by default. -->
+          <div class="section">
+            <h3 class="section__title">Contacts</h3>
+            <div role="radiogroup" aria-label="Mode des contacts">
+              <label class="list-item">
+                <input type="radio" name="mode-main" checked>
+                <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.</span></span>
+              </label>
+              <label class="list-item">
+                <input type="radio" name="mode-main">
+                <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.</span></span>
+              </label>
+            </div>
+            <p class="text-body-md muted" style="padding: var(--space-sm) var(--space-md)">Votre carnet n’est jamais envoyé. Avec une instance et l’accès accordé, les numéros des contacts qui appellent lui sont envoyés.</p>
+          </div>
           <div class="section">
             <h3 class="section__title">Filtrage</h3>
-            <label class="list-item">
-              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.</span></span>
-              <input type="checkbox" role="switch" class="switch">
-            </label>
             <label class="list-item">
               <span class="list-item__body"><span class="list-item__headline">Bloquer les numéros masqués</span><br><span class="list-item__support">Les appels sans numéro sont rejetés.</span></span>
               <input type="checkbox" role="switch" class="switch" checked>
@@ -120,13 +131,23 @@
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
         <div class="device__content">
+          <!-- The choice stays on the default and the snackbar says why and how to fix it (AND-14). -->
+          <div class="section">
+            <h3 class="section__title">Contacts</h3>
+            <div role="radiogroup" aria-label="Mode des contacts">
+              <label class="list-item">
+                <input type="radio" name="mode-refused" checked>
+                <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.</span></span>
+              </label>
+              <label class="list-item">
+                <input type="radio" name="mode-refused">
+                <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.</span></span>
+              </label>
+            </div>
+            <p class="text-body-md muted" style="padding: var(--space-sm) var(--space-md)">Votre carnet n’est jamais envoyé. Avec une instance et l’accès accordé, les numéros des contacts qui appellent lui sont envoyés.</p>
+          </div>
           <div class="section">
             <h3 class="section__title">Filtrage</h3>
-            <!-- The switch stays off and the snackbar says why and how to fix it (AND-14). -->
-            <label class="list-item">
-              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.</span></span>
-              <input type="checkbox" role="switch" class="switch">
-            </label>
             <label class="list-item">
               <span class="list-item__body"><span class="list-item__headline">Bloquer les numéros masqués</span><br><span class="list-item__support">Les appels sans numéro sont rejetés.</span></span>
               <input type="checkbox" role="switch" class="switch" checked>
@@ -165,6 +186,40 @@
         <div class="toast" role="status">
           <span>Accès aux contacts refusé : « Contacts uniquement » reste désactivé.</span>
           <button type="button" class="btn btn--text">Ouvrir les réglages</button>
+        </div>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ==================================================== access revoked -->
+    <figure class="state">
+      <figcaption class="state__label">« Contacts uniquement » choisi, accès retiré ensuite</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
+        <div class="device__content">
+          <div class="section">
+            <h3 class="section__title">Contacts</h3>
+            <div role="radiogroup" aria-label="Mode des contacts">
+              <label class="list-item">
+                <input type="radio" name="mode-revoked">
+                <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.</span></span>
+              </label>
+              <label class="list-item">
+                <input type="radio" name="mode-revoked" checked>
+                <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.</span></span>
+              </label>
+            </div>
+            <div class="banner banner--watch" role="alert" style="margin: var(--space-xs) var(--space-md)">
+              <span>« Contacts uniquement » est inactif : l’accès aux contacts manque. Les règles et les listes s’appliquent seules.</span>
+              <button type="button" class="btn btn--text">Autoriser l’accès</button>
+            </div>
+            <p class="text-body-md muted" style="padding: var(--space-sm) var(--space-md)">Votre carnet n’est jamais envoyé. Avec une instance et l’accès accordé, les numéros des contacts qui appellent lui sont envoyés.</p>
+          </div>
         </div>
         <nav class="nav-bar" aria-label="Navigation principale">
           <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>

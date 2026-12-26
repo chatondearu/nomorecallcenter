@@ -226,11 +226,20 @@
         <header class="app-bar"><h2 class="app-bar__title">Paramètres</h2></header>
         <div class="device__content">
           <div class="section">
+            <h3 class="section__title">Contacts</h3>
+            <div role="radiogroup" aria-label="Mode des contacts">
+              <label class="list-item">
+                <input type="radio" name="mode" checked>
+                <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.</span></span>
+              </label>
+              <label class="list-item">
+                <input type="radio" name="mode">
+                <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.</span></span>
+              </label>
+            </div>
+          </div>
+          <div class="section">
             <h3 class="section__title">Filtrage</h3>
-            <label class="list-item">
-              <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.</span></span>
-              <input type="checkbox" role="switch" class="switch">
-            </label>
             <label class="list-item">
               <span class="list-item__body"><span class="list-item__headline">Bloquer les numéros masqués</span><br><span class="list-item__support">Les appels sans numéro sont rejetés.</span></span>
               <input type="checkbox" role="switch" class="switch" checked>
