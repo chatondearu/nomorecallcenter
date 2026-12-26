@@ -212,6 +212,12 @@ request logs). It offers no accounts to the public: as operator of your server y
 controller of your members’ data, and they send their access and deletion requests to
 you. Update the page when the app or server starts collecting something else.
 
+## Terms of service page
+
+The API app also serves `/terms` (French and English, no sign-in). The text is the
+publisher’s: it names Neo Matix Limited and Irish law, and says that the operator of an
+instance is responsible for it and its users and may set their own rules.
+
 ## Android client
 
 See [`android/README.md`](../android/README.md) (debug/release APK/AAB, F-Droid notes).

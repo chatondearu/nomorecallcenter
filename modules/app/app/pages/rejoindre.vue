@@ -249,6 +249,7 @@ const link = 'text-system-primary underline underline-offset-2'
         <a :href="repoUrl" :class="link" rel="noreferrer">Code source</a>
         <a :href="`${repoUrl}/blob/main/LICENSE`" :class="link" rel="noreferrer">Licence AGPL-3.0</a>
         <a href="/privacy" :class="link">Confidentialité</a>
+        <a href="/terms" :class="link">Conditions d’utilisation</a>
       </nav>
     </footer>
   </div>

@@ -224,6 +224,7 @@ const card = 'flex flex-col gap-md rounded-card border border-system-outline-var
       <nav class="flex flex-wrap gap-md text-body-md" aria-label="Pied de page">
         <a href="/account-deletion" class="site-link">Suppression de compte</a>
         <a href="/privacy" class="site-link">Confidentialité</a>
+        <a href="/terms" class="site-link">Conditions d’utilisation</a>
       </nav>
     </footer>
   </div>

@@ -7,6 +7,7 @@ const links = [
   { label: 'Licence AGPL-3.0', href: `${repoUrl}/blob/main/LICENSE` },
   { label: 'Données ARCEP', href: `${repoUrl}/blob/main/NOTICE` },
   { label: 'Confidentialité', href: '/privacy' },
+  { label: 'Conditions d’utilisation', href: '/terms' },
 ]
 </script>
 
