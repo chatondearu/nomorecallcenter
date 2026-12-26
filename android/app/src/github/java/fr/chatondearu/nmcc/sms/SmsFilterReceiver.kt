@@ -6,7 +6,7 @@ import android.content.Intent
 import android.provider.Telephony
 import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.matcher.ScreenAction
-import fr.chatondearu.nmcc.matcher.decideScreen
+import fr.chatondearu.nmcc.screening.numberIsDeviceContact
 import fr.chatondearu.nmcc.store.OfflineBootstrap
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -30,7 +30,7 @@ class SmsFilterReceiver : BroadcastReceiver() {
 
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
         for (msg in messages) {
-            val decision = decideScreen(msg.originatingAddress, list, rules)
+            val decision = decideSms(msg.originatingAddress, list, rules) { numberIsDeviceContact(context, it) }
             if (decision.action == ScreenAction.BLOCK) {
                 abortBroadcast()
                 app.events.enqueueAfterScreen(decision)
