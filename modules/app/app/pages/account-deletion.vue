@@ -64,6 +64,7 @@ const h3 = 'text-title-md mt-md'
         </h3>
         <DeletionScope lang="fr" />
         <p><a class="site-link" href="/privacy#fr">Politique de confidentialité</a></p>
+        <p><a class="site-link" href="/terms#fr">Conditions d’utilisation</a></p>
       </article>
 
       <article id="en" lang="en" class="flex flex-col gap-sm border-t border-system-outline-variant pt-xl scroll-mt-lg">
@@ -104,6 +105,7 @@ const h3 = 'text-title-md mt-md'
         </h3>
         <DeletionScope lang="en" />
         <p><a class="site-link" href="/privacy#en">Privacy policy</a></p>
+        <p><a class="site-link" href="/terms#en">Terms of service</a></p>
       </article>
     </main>
   </div>
