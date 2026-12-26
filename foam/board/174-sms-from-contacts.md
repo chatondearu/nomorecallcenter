@@ -1,6 +1,6 @@
 ---
 title: "feat(android): contacts' SMS pass the GitHub SMS filter"
-status: ready
+status: in-progress
 priority: P2
 updated: 2026-12-26
 github_issue: 174
