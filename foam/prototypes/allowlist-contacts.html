@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype : numéros autorisés et contacts · nomorecallcenter</title>
+<meta name="claude:search" content="Prototype cliquable de l'application Android nomorecallcenter : autoriser un numéro qu'une liste de blocage rejetterait. On peut autoriser un appel depuis l'historique, gérer les numéros autorisés et choisir le mode des contacts. Données fictives, aucune application réelle.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Values copied from design/prototypes/assets/tokens.css and kit.css (subset). */
+:root {
+  color-scheme: light;
+  --primary: #0f6b57; --on-primary: #fff; --primary-c: #a2f2d9; --on-primary-c: #005141;
+  --sec-c: #cde9de; --on-sec-c: #344c44; --error: #ba1a1a;
+  --surface: #f5fbf7; --on-surface: #171d1b; --on-var: #3f4945;
+  --c-lowest: #fff; --c-low: #eff5f1; --c: #e9efeb; --c-high: #e3eae5; --c-highest: #dee4e0;
+  --outline: #6f7975; --outline-var: #bfc9c4; --inv: #2b322f; --on-inv: #ecf2ee; --inv-primary: #86d6be;
+  --blocked-c: #ffdbd1; --on-blocked-c: #3a0a00; --allowed-c: #83f8cd; --on-allowed-c: #002116;
+  --watch-c: #ffdf9c; --on-watch-c: #251a00;
+  --font: "Roboto Flex", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #86d6be; --on-primary: #00382c; --primary-c: #005141; --on-primary-c: #a2f2d9;
+    --sec-c: #344c44; --on-sec-c: #cde9de; --error: #ffb4ab;
+    --surface: #0f1512; --on-surface: #dee4e0; --on-var: #bfc9c4;
+    --c-lowest: #090f0d; --c-low: #171d1b; --c: #1b211f; --c-high: #252b29; --c-highest: #303634;
+    --outline: #89938e; --outline-var: #3f4945; --inv: #dee4e0; --on-inv: #2b322f; --inv-primary: #0f6b57;
+    --blocked-c: #7c2d14; --on-blocked-c: #ffdbd1; --allowed-c: #00513c; --on-allowed-c: #83f8cd;
+    --watch-c: #5b4300; --on-watch-c: #ffdf9c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #86d6be; --on-primary: #00382c; --primary-c: #005141; --on-primary-c: #a2f2d9;
+  --sec-c: #344c44; --on-sec-c: #cde9de; --error: #ffb4ab;
+  --surface: #0f1512; --on-surface: #dee4e0; --on-var: #bfc9c4;
+  --c-lowest: #090f0d; --c-low: #171d1b; --c: #1b211f; --c-high: #252b29; --c-highest: #303634;
+  --outline: #89938e; --outline-var: #3f4945; --inv: #dee4e0; --on-inv: #2b322f; --inv-primary: #0f6b57;
+  --blocked-c: #7c2d14; --on-blocked-c: #ffdbd1; --allowed-c: #00513c; --on-allowed-c: #83f8cd;
+  --watch-c: #5b4300; --on-watch-c: #ffdf9c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--c-low); color: var(--on-surface); font: 400 1rem/1.5rem var(--font); }
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.page { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; padding: 16px; }
+.intro { width: 100%; max-width: 412px; font-size: .875rem; line-height: 1.25rem; }
+.intro h1 { font: 500 1.25rem/1.75rem var(--font); margin-bottom: 8px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--watch-c); color: var(--on-watch-c); font: 500 .75rem/1.25rem var(--font); margin-bottom: 8px; }
+.intro p { margin-bottom: 8px; color: var(--on-var); }
+.intro fieldset { border: 1px solid var(--outline-var); border-radius: 12px; margin: 0 0 8px; padding: 8px 12px; }
+.intro legend { font-weight: 500; padding: 0 4px; }
+.intro label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-right: 12px; }
+
+.device { position: relative; display: flex; flex-direction: column; width: 412px; max-width: 100%; height: min(860px, calc(100vh - 32px)); min-height: 620px; border: 1px solid var(--outline-var); border-radius: 28px; background: var(--surface); overflow: hidden; }
+.screen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.app-bar { display: flex; align-items: center; min-height: 64px; padding: 0 4px; }
+.app-bar h2 { flex: 1; padding: 0 12px; font: 400 1.375rem/1.75rem var(--font); }
+.content { flex: 1; overflow-y: auto; min-height: 0; padding-bottom: 16px; }
+.content.with-fab { padding-bottom: 96px; }
+.nav { display: flex; min-height: 80px; background: var(--c); }
+.nav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: none; color: var(--on-var); font: 500 .75rem/1rem var(--font); }
+.nav svg { box-sizing: content-box; padding: 4px 18px; border-radius: 99px; }
+.nav button[aria-current] { color: var(--on-surface); }
+.nav button[aria-current] svg { background: var(--sec-c); color: var(--on-sec-c); }
+.icon { flex: none; width: 24px; height: 24px; }
+.row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: none; text-align: left; }
+button.row:hover, label.row:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
+label.row { cursor: pointer; }
+.row > .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.head { display: block; font-variant-numeric: tabular-nums; }
+.sup { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--on-var); }
+.lead { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; }
+.lead.blocked { background: var(--blocked-c); color: var(--on-blocked-c); }
+.lead.allowed { background: var(--allowed-c); color: var(--on-allowed-c); }
+.time { font-size: .75rem; color: var(--on-var); font-variant-numeric: tabular-nums; }
+.divided > li + li { border-top: 1px solid var(--outline-var); }
+.rule { display: flex; align-items: center; padding-right: 4px; }
+.title { padding: 16px 16px 8px; font: 500 .875rem/1.25rem var(--font); color: var(--primary); }
+.note { padding: 8px 16px; font-size: .875rem; line-height: 1.25rem; color: var(--on-var); }
+.banner { margin: 4px 16px 8px; padding: 8px 12px; border-radius: 12px; background: var(--watch-c); color: var(--on-watch-c); font-size: .875rem; line-height: 1.25rem; }
+.banner .btn { color: inherit; padding: 0; text-decoration: underline; }
+.card { margin: 0 16px; padding: 24px 16px; border-radius: 12px; background: var(--primary); color: var(--on-primary); }
+.card strong { display: block; font: 500 1.375rem/1.75rem var(--font); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px solid transparent; border-radius: 99px; background: none; color: var(--primary); font: 500 .875rem/1.25rem var(--font); }
+.btn.filled { background: var(--primary); color: var(--on-primary); }
+.btn.block { width: 100%; }
+.btn:disabled { background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent); cursor: not-allowed; }
+.icon-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--on-var); }
+.tabs { display: flex; border-bottom: 1px solid var(--outline-var); }
+.tabs button { flex: 1; min-height: 48px; padding: 4px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--on-var); font: 500 .875rem/1.15rem var(--font); }
+.tabs button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+.switch { appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border: 2px solid var(--outline); border-radius: 99px; background: var(--c-highest); cursor: pointer; }
+.switch::before { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 99px; background: var(--outline); }
+.switch:checked { border-color: var(--primary); background: var(--primary); }
+.switch:checked::before { top: 2px; left: 22px; width: 24px; height: 24px; background: var(--on-primary); }
+input[type="radio"], input[type="checkbox"]:not(.switch) { width: 20px; height: 20px; accent-color: var(--primary); flex: none; }
+.fab { position: absolute; right: 16px; bottom: 96px; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--primary-c); color: var(--on-primary-c); font: 500 .875rem/1.25rem var(--font); box-shadow: 0 4px 8px 3px rgb(0 0 0 / .15); }
+.menu { position: absolute; z-index: 2; right: 8px; display: flex; flex-direction: column; min-width: 12rem; padding: 8px 0; border-radius: 4px; background: var(--c); box-shadow: 0 4px 8px 3px rgb(0 0 0 / .2); }
+.menu button { min-height: 48px; padding: 0 16px; border: 0; background: none; text-align: left; }
+.form { display: flex; flex-direction: column; gap: 20px; padding: 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font: 500 .875rem/1.25rem var(--font); }
+.field input[type="text"], .field input[type="tel"], .field select { width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--outline); border-radius: 4px; background: var(--surface); }
+.field input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.support { font-size: .75rem; line-height: 1rem; color: var(--on-var); }
+.support.error { color: var(--error); }
+.segmented { display: flex; border: 1px solid var(--outline); border-radius: 99px; overflow: hidden; }
+.segmented button, .chips button { min-height: 44px; border: 0; background: none; font: 500 .875rem/1.25rem var(--font); }
+.segmented button { flex: 1; padding: 0 8px; }
+.segmented button + button { border-left: 1px solid var(--outline); }
+.segmented button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--sec-c); color: var(--on-sec-c); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { padding: 0 12px; border: 1px solid var(--outline); border-radius: 8px; }
+.overlay { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: rgb(0 0 0 / .4); }
+.overlay.center { justify-content: center; padding: 24px; }
+.sheet { max-height: 92%; overflow-y: auto; padding: 16px 0; border-radius: 24px 24px 0 0; background: var(--c-low); }
+.sheet h3 { padding: 0 16px; font: 400 1.375rem/1.75rem var(--font); font-variant-numeric: tabular-nums; }
+.dialog { padding: 24px; border-radius: 24px; background: var(--c-high); max-height: 100%; overflow-y: auto; }
+.dialog h3 { font: 400 1.5rem/2rem var(--font); margin-bottom: 12px; }
+.dialog p { margin-bottom: 8px; font-size: .875rem; line-height: 1.25rem; color: var(--on-var); }
+.dialog .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.toast { position: absolute; z-index: 5; left: 16px; right: 16px; bottom: 96px; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; border-radius: 4px; background: var(--inv); color: var(--on-inv); font-size: .875rem; line-height: 1.25rem; box-shadow: 0 4px 8px 3px rgb(0 0 0 / .2); }
+.toast span { flex: 1; padding: 8px 0; }
+.toast .btn { color: var(--inv-primary); }
+.result { margin: 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--c); }
+@media (max-width: 480px) {
+  .page { padding: 0; gap: 0; }
+  .intro { padding: 16px; }
+  .device { width: 100%; height: 100vh; height: 100dvh; border-width: 1px 0 0; border-radius: 0; }
+}
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.8 12 4l8 6.8V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M9.75 20v-4.25a2.25 2.25 0 0 1 4.5 0V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20M4.5 6.5h.5M4.5 12h.5M4.5 17.5h.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/></g></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.75"/><circle cx="9" cy="16.5" r="2.75"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19.5 12h-15M10.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m6.1 6.1 11.8 11.8"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.75 4.75L19 7.25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5.5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/></g></symbol>
+</svg>
+
+<main class="page">
+  <div class="intro">
+    <span class="badge">Prototype, pas l'application</span>
+    <h1>Numéros autorisés et contacts</h1>
+    <p>Numéros fictifs (tranches réservées aux œuvres de fiction). Ici, +33 1 99… et +33 2 61 91… jouent le rôle de tranches bloquées. Rien n'est enregistré : recharger la page remet tout à zéro.</p>
+    <p>À essayer : Historique → un appel bloqué → « Autoriser ce numéro » ; Règles → Autorisés ; Paramètres → Contacts.</p>
+    <fieldset id="sim-perm">
+      <legend>Simuler : accès aux contacts</legend>
+      <label><input type="radio" name="perm" value="none" checked> Jamais demandé</label>
+      <label><input type="radio" name="perm" value="granted"> Accordé</label>
+      <label><input type="radio" name="perm" value="denied"> Refusé</label>
+    </fieldset>
+    <fieldset id="sim-theme">
+      <legend>Thème</legend>
+      <label><input type="radio" name="theme" value="" checked> Système</label>
+      <label><input type="radio" name="theme" value="light"> Clair</label>
+      <label><input type="radio" name="theme" value="dark"> Sombre</label>
+    </fieldset>
+  </div>
+  <div class="device" id="device">
+    <div class="screen" id="screen"></div>
+    <div id="layer"></div>
+    <div class="toast" id="toast" role="status" hidden><span></span><button type="button" class="btn"></button></div>
+  </div>
+</main>
+
+<script>
+'use strict'
+const $ = (id) => document.getElementById(id)
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`
+const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+/* ---- State ---- */
+let nextId = 10
+const state = {
+  screen: 'journal', tab: 'allow', mode: 'allow-contacts', perm: 'none', blockHidden: false,
+  rules: [
+    { id: 1, pattern: '33465710023', type: 'prefix', effect: 'block', ttl: '7d', on: true },
+    { id: 2, pattern: '33639980117', type: 'exact', effect: 'allow', ttl: 'permanent', on: true },
+    { id: 3, pattern: '33353010012', type: 'exact', effect: 'allow', ttl: '30d', on: true },
+  ],
+  list: [
+    { pattern: '33199', on: true, source: 'Liste ARCEP' },
+    { pattern: '3326191', on: true, source: 'Liste partagée' },
+  ],
+  form: null, sheet: null, menu: null, dialog: null, test: { number: '01 99 00 01 42', contact: false, result: '' },
+}
+const journal = [
+  { day: 'Aujourd’hui', time: '14:02', number: '33199000142', blocked: true, source: 'Liste ARCEP', pattern: '33199' },
+  { day: 'Aujourd’hui', time: '11:47', number: '33639980117', blocked: false, source: 'règle personnelle' },
+  { day: 'Aujourd’hui', time: '09:15', number: '33261910077', blocked: true, source: 'Liste partagée', pattern: '3326191' },
+  { day: 'Hier', time: '18:20', number: '33465710023', blocked: true, source: 'règle personnelle', pattern: '33465710023' },
+  { day: 'Hier', time: '12:31', number: null, blocked: true, source: 'numéros masqués' },
+]
+const durations = { '1h': '1 heure', '24h': '24 heures', '7d': '7 jours', '30d': '30 jours' }
+
+/* ---- Numbers ---- */
+function normalize(raw) {
+  let d = String(raw).replace(/\D/g, '')
+  if (d.startsWith('00')) d = d.slice(2)
+  if (d.startsWith('0')) d = '33' + d.slice(1)
+  return d.length >= 2 && d.length <= 15 ? d : null
+}
+function format(d) {
+  if (d.startsWith('33')) {
+    const rest = d.slice(3)
+    return `+33 ${d[2] || ''} ${(rest.match(/.{1,2}/g) || []).join(' ')}`.trim()
+  }
+  return '+' + d
+}
+const title = (rule) => format(rule.pattern) + (rule.type === 'prefix' ? '…' : '')
+const matches = (number, rule) => rule.type === 'prefix' ? number.startsWith(rule.pattern) : number === rule.pattern
+const ruleFor = (number, effect) => state.rules.find((r) => r.on && r.effect === effect && matches(number, r))
+const strictActive = () => state.mode === 'strict' && state.perm === 'granted'
+
+/* The proposed screening order (see allowlist-contacts.md). */
+function decide(number, isContact) {
+  const res = (blocked, why) => ({ blocked, why })
+  // Without READ_CONTACTS, Android never hands a contact's call to the app.
+  if (isContact && state.perm !== 'granted') return res(false, 'contact : Android ne soumet pas cet appel au filtrage')
+  if (number === null) return res(state.blockHidden || strictActive(), 'numéros masqués')
+  if (ruleFor(number, 'allow')) return res(false, 'numéro autorisé')
+  if (ruleFor(number, 'block')) return res(true, 'règle personnelle')
+  if (isContact) return res(false, 'contact')
+  if (strictActive()) return res(true, 'hors contacts')
+  const entry = state.list.find((e) => e.on && number.startsWith(e.pattern))
+  if (entry) return res(true, `${entry.source}, ${format(entry.pattern)}…`)
+  return res(false, 'aucune règle')
+}
+
+/* Returns { error } or { pattern }. */
+function check(form) {
+  const typed = form.number.trim()
+  if (!typed) return { error: '' }
+  if (!/^[+\d\s().-]+$/.test(typed)) return { error: 'Utilisez des chiffres, des espaces ou le signe +.' }
+  let d = typed.replace(/\D/g, '')
+  if (d.length < 2) return { error: '' }
+  if (typed.startsWith('+') || d.startsWith('00')) d = d.replace(/^00/, '')
+  else if (form.country && !d.startsWith(form.country)) d = form.country + d.replace(/^0/, '')
+  if (d.length > 15) return { error: 'Numéro trop long. Vérifiez-le.' }
+  if (form.type === 'exact' && d.startsWith('33') && d.length !== 11) {
+    const missing = 11 - d.length
+    return { error: missing > 0
+      ? `Numéro incomplet : il manque ${missing} chiffre${missing > 1 ? 's' : ''}. Complétez-le, ou choisissez « Début de numéro ».`
+      : 'Numéro trop long. Vérifiez-le, ou choisissez « Début de numéro ».' }
+  }
+  const twin = state.rules.find((r) => r.pattern === d && r.type === form.type && r.effect === form.effect)
+  if (twin) return { error: `Une règle existe déjà pour ${title(twin)}.` }
+  return { pattern: d }
+}
+
+/* ---- Snackbar ---- */
+let toastTimer
+function toast(text, action, run) {
+  const box = $('toast')
+  const button = box.querySelector('button')
+  box.querySelector('span').textContent = text
+  button.hidden = !action
+  button.textContent = action || ''
+  button.onclick = () => { box.hidden = true; run(); render() }
+  box.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { box.hidden = true }, 10000)
+}
+
+function addRule(rule, message) {
+  const added = { id: nextId++, on: true, ...rule }
+  state.rules.push(added)
+  toast(message || `Règle ${title(added)} ajoutée`, 'Annuler', () => { state.rules = state.rules.filter((r) => r.id !== added.id) })
+}
+function removeRule(id) {
+  const index = state.rules.findIndex((r) => r.id === id)
+  const [gone] = state.rules.splice(index, 1)
+  toast(`Règle ${title(gone)} supprimée`, 'Annuler', () => { state.rules.splice(index, 0, gone) })
+}
+
+/* ---- Views ---- */
+const appBar = (text, back) => `<header class="app-bar">${back ? `<button type="button" class="icon-btn" data-act="go" data-arg="${back}" aria-label="Retour">${icon('back')}</button>` : ''}<h2>${text}</h2></header>`
+
+function callRow(call, index) {
+  const name = call.number ? format(call.number) : 'Numéro masqué'
+  return `<li><button type="button" class="row" data-act="open" data-arg="${index}" data-key="call-${index}">
+    <span class="lead ${call.blocked ? 'blocked' : 'allowed'}">${icon(call.blocked ? 'block' : 'check')}</span>
+    <span class="body"><span class="head">${name}</span><span class="sup">${call.blocked ? 'Bloqué' : 'Autorisé'} · ${call.source}</span></span>
+    <span class="time">${call.time}</span></button></li>`
+}
+
+const views = {
+  home() {
+    return `${appBar('nomorecallcenter')}<div class="content">
+      <div class="card"><strong>Protection active</strong>${strictActive()
+        ? 'Contacts uniquement : les numéros inconnus sont rejetés'
+        : 'Rejet silencieux des numéros bloqués. Vos contacts sonnent.'}</div>
+      <h3 class="title">Derniers appels</h3><ul>${journal.slice(0, 3).map(callRow).join('')}</ul>
+      <button type="button" class="btn" data-act="go" data-arg="journal">Tout l’historique</button></div>`
+  },
+  journal() {
+    let day = ''
+    const rows = journal.map((call, i) => {
+      const head = call.day === day ? '' : `<li><h3 class="title">${(day = call.day)}</h3></li>`
+      return head + callRow(call, i)
+    }).join('')
+    return `${appBar('Historique', 'home')}<div class="content"><ul>${rows}</ul>
+      <p class="note">Les 100 derniers appels filtrés. Les tests de numéro n’y figurent pas.</p></div>`
+  },
+  rules() {
+    const of = (effect) => state.rules.filter((r) => r.effect === effect)
+    const tab = (key, label) => `<button type="button" role="tab" aria-selected="${state.tab === key}" data-act="tab" data-arg="${key}" data-key="tab-${key}">${label}</button>`
+    let body = ''
+    let fab = ''
+    if (state.tab === 'list') {
+      body = `<p class="note">Débuts de numéro bloqués pour tous les membres. Pour laisser passer une seule personne, gardez la tranche et ajoutez son numéro dans « Autorisés ».</p>
+        <ul class="divided">${state.list.map((e, i) => `<li><label class="row"><span class="body"><span class="head">${format(e.pattern)}…</span><span class="sup">Bloquer · ${e.source}${e.on ? '' : ' · désactivée'}</span></span>
+        <input type="checkbox" role="switch" class="switch" data-change="list" data-arg="${i}" data-key="list-${i}" ${e.on ? 'checked' : ''}></label></li>`).join('')}</ul>`
+    } else {
+      const rows = of(state.tab)
+      const allow = state.tab === 'allow'
+      fab = `<button type="button" class="fab" data-act="new" data-arg="${state.tab}" data-key="fab">${icon('add')}${allow ? 'Autoriser un numéro' : 'Bloquer un numéro'}</button>`
+      const intro = allow ? '<p class="note">Ces numéros sonnent toujours, même s’ils sont dans une tranche bloquée.</p>' : ''
+      body = !rows.length
+        ? `${intro}<p class="note" style="text-align:center;padding-top:64px">${allow ? '<b>Aucun numéro autorisé</b><br>Ajoutez ici une personne ou un professionnel dont le numéro est dans une tranche bloquée.' : '<b>Aucune règle de blocage</b>'}</p>`
+        : `${intro}<ul class="divided">${rows.map((r) => `<li class="rule">
+          <label class="row"><span class="body"><span class="head">${title(r)}</span><span class="sup">${allow ? 'Autoriser' : 'Bloquer'} · ${r.ttl === 'permanent' ? 'permanente' : `expire dans ${durations[r.ttl]}`}${r.on ? '' : ' · désactivée'}</span></span>
+          <input type="checkbox" role="switch" class="switch" data-change="rule" data-arg="${r.id}" data-key="rule-${r.id}" ${r.on ? 'checked' : ''}></label>
+          <button type="button" class="icon-btn" data-act="menu" data-arg="${r.id}" data-key="more-${r.id}" aria-haspopup="menu" aria-expanded="${state.menu?.id === r.id}" aria-label="Actions pour la règle ${title(r)}">${icon('more')}</button></li>`).join('')}</ul>`
+    }
+    return `${appBar('Règles')}<div class="tabs" role="tablist" aria-label="Listes de règles">${tab('block', `Bloqués (${of('block').length})`)}${tab('allow', `Autorisés (${of('allow').length})`)}${tab('list', `Liste partagée (${state.list.length})`)}</div>
+      <div class="content with-fab">${body}</div>${fab}`
+  },
+  form() {
+    const f = state.form
+    const seg = (field, options) => `<div class="segmented" role="group">${options.map(([v, l]) => `<button type="button" data-act="set" data-arg="${field}:${v}" data-key="${field}-${v}" aria-pressed="${f[field] === v}">${l}</button>`).join('')}</div>`
+    const countries = [['33', 'France (+33)'], ['32', 'Belgique (+32)'], ['41', 'Suisse (+41)'], ['352', 'Luxembourg (+352)']]
+    return `${appBar(f.effect === 'allow' ? 'Autoriser un numéro' : 'Bloquer un numéro', 'rules')}<div class="content">
+      <form class="form" id="rule-form" novalidate>
+        <label class="field"><span>Pays</span><select data-change="country" data-key="country">${countries.map(([v, l]) => `<option value="${v}" ${f.country === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <div class="field"><label for="number"><span>Numéro ou début de numéro</span></label>
+          <input id="number" type="tel" inputmode="tel" autocomplete="off" data-input="number" data-key="number" value="${esc(f.number)}" aria-describedby="number-help">
+          <span class="support" id="number-help" aria-live="polite"></span></div>
+        <div class="field"><span>La règle s’applique à</span>${seg('type', [['exact', 'Numéro exact'], ['prefix', 'Début de numéro']])}</div>
+        <div class="field"><span>Effet</span>${seg('effect', [['block', 'Bloquer'], ['allow', 'Autoriser']])}</div>
+        <div class="field"><span>Durée</span><div class="chips">${[['1h', '1 h'], ['24h', '24 h'], ['7d', '7 j'], ['30d', '30 j'], ['permanent', 'Permanente']].map(([v, l]) => `<button type="button" data-act="set" data-arg="ttl:${v}" data-key="ttl-${v}" aria-pressed="${f.ttl === v}">${l}</button>`).join('')}</div></div>
+        <button type="submit" class="btn filled block" id="save">Enregistrer la règle</button>
+      </form></div>`
+  },
+  stats() {
+    return `${appBar('Statistiques')}<div class="content"><p class="note">Écran inchangé, non repris dans ce prototype.</p></div>`
+  },
+  settings() {
+    const option = (value, label, support) => `<label class="row"><input type="radio" name="mode" data-change="mode" data-arg="${value}" data-key="mode-${value}" ${state.mode === value ? 'checked' : ''}><span class="body"><span class="head">${label}</span><span class="sup">${support}</span></span></label>`
+    let notice = ''
+    if (state.mode === 'strict' && state.perm !== 'granted') {
+      notice = `<div class="banner" role="alert">« Contacts uniquement » est inactif : l’accès aux contacts manque. Les règles et les listes s’appliquent seules. <button type="button" class="btn" data-act="ask">Autoriser l’accès</button></div>`
+    } else if (state.perm === 'denied') {
+      notice = `<div class="banner">Accès aux contacts refusé. Vos contacts sonnent toujours ; « Contacts uniquement » demande cet accès. <button type="button" class="btn" data-act="system">Ouvrir les réglages</button></div>`
+    }
+    return `${appBar('Paramètres')}<div class="content">
+      <h3 class="title">Contacts</h3>
+      <div role="radiogroup" aria-label="Mode des contacts">
+        ${option('allow-contacts', 'Mes contacts sonnent toujours', 'Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.')}
+        ${option('strict', 'Contacts uniquement', 'Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.')}
+      </div>${notice}
+      <p class="note">Votre carnet n’est jamais envoyé. Avec une instance et l’accès accordé, les numéros des contacts qui appellent lui sont envoyés.</p>
+      <h3 class="title">Filtrage</h3>
+      <label class="row"><span class="body"><span class="head">Bloquer les numéros masqués</span><span class="sup">Les appels sans numéro sont rejetés.</span></span><input type="checkbox" role="switch" class="switch" data-change="hidden" data-key="hidden" ${state.blockHidden ? 'checked' : ''}></label>
+      <button type="button" class="row" data-act="go" data-arg="test" data-key="to-test"><span class="body"><span class="head">Tester un numéro</span><span class="sup">Voir ce que ferait le filtrage, sans rien enregistrer.</span></span></button></div>`
+  },
+  test() {
+    const t = state.test
+    return `${appBar('Tester un numéro', 'settings')}<div class="content"><form class="form" id="test-form">
+      <p class="sup">Aucun appel n’est passé. Essayez 01 99 00 01 42 (tranche bloquée) ou 06 39 98 01 17 (autorisé).</p>
+      <label class="field"><span>Numéro à tester</span><input type="tel" data-input="test" data-key="test" value="${esc(t.number)}" autocomplete="off"></label>
+      <label class="row" style="padding:0"><input type="checkbox" data-change="contact" data-key="contact" ${t.contact ? 'checked' : ''}><span class="body">Simulation : ce numéro est dans mes contacts</span></label>
+      <button type="submit" class="btn filled block">Tester ce numéro</button></form>
+      <div class="result" role="status" ${t.result ? '' : 'hidden'}>${t.result}</div></div>`
+  },
+}
+
+function sheetView() {
+  const call = journal[state.sheet]
+  const action = (act, glyph, label, support) => `<button type="button" class="row" data-act="${act}">${icon(glyph)}<span class="body"><span class="head">${label}</span>${support ? `<span class="sup">${support}</span>` : ''}</span></button>`
+  let actions = ''
+  if (call.number) {
+    const exact = state.rules.find((r) => r.on && r.effect === 'allow' && r.type === 'exact' && r.pattern === call.number)
+    if (ruleFor(call.number, 'allow')) {
+      actions = `<p class="note">Ce numéro est autorisé : il sonnera.</p>${exact ? action('unallow', 'block', 'Retirer des numéros autorisés') : ''}`
+    } else if (call.blocked) {
+      actions = action('allow', 'check', 'Autoriser ce numéro', 'En permanence. La tranche reste bloquée pour les autres.')
+    }
+  }
+  return `<div class="overlay" data-act="close-outside"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h3 id="sheet-title">${call.number ? format(call.number) : 'Numéro masqué'}</h3>
+    <p class="note">${call.blocked ? 'Bloqué' : 'Autorisé'} ${call.day.toLowerCase()} à ${call.time} · ${call.source}</p>
+    ${actions}${call.number ? '' : '<p class="note">Sans numéro, il n’y a rien à autoriser.</p>'}
+    <button type="button" class="btn" data-act="close">Fermer</button></div></div>`
+}
+
+function dialogView() {
+  const system = state.dialog === 'system'
+  return `<div class="overlay center"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h3 id="dialog-title">${system ? 'Autoriser nomorecallcenter à accéder à vos contacts ?' : 'Accès à vos contacts'}</h3>
+    ${system ? '<p>Demande système Android (simulée).</p>' : '<p>L’application lit votre carnet d’adresses, sur ce téléphone, pour reconnaître les appels de vos contacts et ne laisser passer qu’eux et les numéros autorisés. Le carnet n’est jamais envoyé.</p><p>Si une instance est connectée, les appels de vos contacts lui sont envoyés comme les autres : numéro, heure et résultat.</p>'}
+    <div class="actions"><button type="button" class="btn" data-act="refuse">Refuser</button><button type="button" class="btn" data-act="accept">${system ? 'Autoriser' : 'J’accepte'}</button></div></div></div>`
+}
+
+function menuView() {
+  const rule = state.rules.find((r) => r.id === state.menu.id)
+  return `<div class="overlay" style="background:none" data-act="close-outside"><div class="menu" role="menu" style="top:${state.menu.top}px">
+    ${rule.ttl === 'permanent' ? '' : '<button type="button" role="menuitem" data-act="renew">Prolonger</button><button type="button" role="menuitem" data-act="forever">Rendre permanente</button>'}
+    <button type="button" role="menuitem" data-act="delete" style="color:var(--error)">Supprimer</button></div></div>`
+}
+
+function navBar() {
+  const at = { form: 'rules', test: 'settings', journal: 'home' }[state.screen] || state.screen
+  return `<nav class="nav" aria-label="Navigation principale">${[['home', 'home', 'Accueil'], ['rules', 'list', 'Règles'], ['stats', 'chart', 'Statistiques'], ['settings', 'settings', 'Paramètres']]
+    .map(([key, glyph, label]) => `<button type="button" data-act="go" data-arg="${key}" data-key="nav-${key}" ${at === key ? 'aria-current="page"' : ''}>${icon(glyph)}${label}</button>`).join('')}</nav>`
+}
+
+let shown = ''
+let returnKey = ''
+function render() {
+  const focus = document.activeElement?.dataset?.key
+  const scroll = shown === state.screen ? $('screen').querySelector('.content')?.scrollTop : 0
+  const overlay = state.dialog ? dialogView() : state.sheet !== null ? sheetView() : state.menu ? menuView() : ''
+  $('screen').innerHTML = views[state.screen]() + navBar()
+  $('layer').innerHTML = overlay
+  $('screen').inert = !!overlay
+  shown = state.screen
+  $('screen').querySelector('.content').scrollTop = scroll || 0
+  validate()
+  document.querySelector(`[name="perm"][value="${state.perm}"]`).checked = true
+  if (overlay) $('layer').querySelector('button').focus({ preventScroll: true })
+  else {
+    const target = focus || returnKey
+    if (target) $('screen').querySelector(`[data-key="${target}"]`)?.focus({ preventScroll: true })
+    returnKey = ''
+  }
+}
+
+function validate(submitted) {
+  if (state.screen !== 'form') return
+  const f = state.form
+  const { error, pattern } = check(f)
+  const help = $('number-help')
+  help.className = 'support' + (error ? ' error' : '')
+  help.textContent = error || (pattern
+    ? `Sera enregistré : ${format(pattern)}${f.type === 'prefix' ? '…' : ''}. ${f.effect === 'allow' ? 'Autorise' : 'Bloque'} ${f.ttl === 'permanent' ? 'en permanence' : `pendant ${durations[f.ttl]}`} ${f.type === 'exact' ? 'ce numéro' : 'tous les numéros qui commencent ainsi'}.`
+    : 'Saisissez au moins 2 chiffres pour enregistrer.')
+  $('number').setAttribute('aria-invalid', String(!!error))
+  $('save').disabled = !pattern
+  return submitted ? pattern : undefined
+}
+
+/* ---- Events ---- */
+function setMode(mode) {
+  if (mode === 'strict' && state.perm !== 'granted') return ask()
+  state.mode = mode
+  toast(mode === 'strict' ? 'Seuls vos contacts et les numéros autorisés sonnent' : 'Vos contacts sonnent toujours')
+}
+function refused() {
+  toast('Accès aux contacts refusé : « Contacts uniquement » reste désactivé.', 'Ouvrir les réglages', () => openSystem())
+}
+function ask() {
+  if (state.perm === 'denied') refused()
+  else state.dialog = 'disclosure'
+}
+function openSystem() {
+  state.perm = 'granted'
+  toast('Réglages Android (simulé) : accès aux contacts accordé')
+}
+
+const actions = {
+  go: (arg) => { state.screen = arg },
+  tab: (arg) => { state.tab = arg },
+  open: (arg) => { state.sheet = Number(arg); returnKey = `call-${arg}` },
+  close: () => { state.sheet = null; state.menu = null },
+  'close-outside': () => actions.close(),
+  allow: () => {
+    const number = journal[state.sheet].number
+    state.sheet = null
+    addRule({ pattern: number, type: 'exact', effect: 'allow', ttl: 'permanent' }, `${format(number)} autorisé`)
+  },
+  unallow: () => {
+    const number = journal[state.sheet].number
+    state.sheet = null
+    removeRule(state.rules.find((r) => r.effect === 'allow' && r.type === 'exact' && r.pattern === number).id)
+  },
+  new: (arg) => {
+    state.form = { country: '33', number: '', type: arg === 'allow' ? 'exact' : 'prefix', effect: arg, ttl: arg === 'allow' ? 'permanent' : '7d' }
+    state.screen = 'form'
+    returnKey = 'number'
+  },
+  set: (arg) => { const [field, value] = arg.split(':'); state.form[field] = value },
+  menu: (arg, el) => {
+    const top = el.getBoundingClientRect().bottom - $('device').getBoundingClientRect().top
+    state.menu = { id: Number(arg), top: Math.min(top, $('device').clientHeight - 180) }
+    returnKey = `more-${arg}`
+  },
+  renew: () => { toast('Règle prolongée'); state.menu = null },
+  forever: () => { state.rules.find((r) => r.id === state.menu.id).ttl = 'permanent'; state.menu = null; toast('Règle rendue permanente') },
+  delete: () => { const id = state.menu.id; state.menu = null; removeRule(id) },
+  ask,
+  system: openSystem,
+  accept: () => {
+    if (state.dialog === 'disclosure') { state.dialog = 'system'; return }
+    state.dialog = null
+    state.perm = 'granted'
+    setMode('strict')
+  },
+  refuse: () => {
+    const system = state.dialog === 'system'
+    state.dialog = null
+    if (system) { state.perm = 'denied'; refused() }
+  },
+}
+const changes = {
+  list: (arg, el) => { state.list[arg].on = el.checked },
+  rule: (arg, el) => { state.rules.find((r) => r.id === Number(arg)).on = el.checked },
+  mode: (arg) => setMode(arg),
+  hidden: (_, el) => { state.blockHidden = el.checked },
+  contact: (_, el) => { state.test.contact = el.checked; state.test.result = '' },
+  country: (_, el) => { state.form.country = el.value },
+}
+
+$('device').addEventListener('click', (event) => {
+  const el = event.target.closest('[data-act]')
+  if (!el || (el.dataset.act === 'close-outside' && el !== event.target)) return
+  actions[el.dataset.act](el.dataset.arg, el)
+  render()
+})
+$('device').addEventListener('change', (event) => {
+  const el = event.target.closest('[data-change]')
+  if (!el) return
+  changes[el.dataset.change](el.dataset.arg, el)
+  render()
+})
+$('device').addEventListener('input', (event) => {
+  const kind = event.target.dataset.input
+  if (kind === 'number') { state.form.number = event.target.value; validate() }
+  if (kind === 'test') state.test.number = event.target.value
+})
+$('device').addEventListener('submit', (event) => {
+  event.preventDefault()
+  if (event.target.id === 'rule-form') {
+    const pattern = validate(true)
+    if (!pattern) return
+    const { type, effect, ttl } = state.form
+    state.tab = effect
+    state.screen = 'rules'
+    addRule({ pattern, type, effect, ttl })
+  } else {
+    const number = normalize(state.test.number)
+    if (!number) state.test.result = 'Saisissez un numéro (2 à 15 chiffres).'
+    else {
+      const res = decide(number, state.test.contact)
+      state.test.result = `<b>${format(number)} ${res.blocked ? 'serait bloqué' : 'sonnerait'}</b><span class="sup">Raison : ${res.why}</span>`
+    }
+  }
+  render()
+})
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !(state.dialog || state.menu || state.sheet !== null)) return
+  if (state.dialog) actions.refuse()
+  else actions.close()
+  render()
+})
+$('sim-perm').addEventListener('change', (event) => { state.perm = event.target.value; render() })
+$('sim-theme').addEventListener('change', (event) => {
+  if (event.target.value) document.documentElement.dataset.theme = event.target.value
+  else delete document.documentElement.dataset.theme
+})
+render()
+</script>
+</body>
+</html>

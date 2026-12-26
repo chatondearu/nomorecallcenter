@@ -19,6 +19,10 @@ Map of Content (MOC). Start here before product or architecture decisions.
 - [[features/shipped|Shipped]]
 - [[features/backlog|Backlog]]
 
+## Prototypes
+
+- Allow list and contacts (draft): [`prototypes/allowlist-contacts.html`](prototypes/allowlist-contacts.html) · [[prototypes/allowlist-contacts|design note]]
+
 ## Architecture
 
 - _(Add topic notes under `foam/architecture/` and link ADRs here.)_
