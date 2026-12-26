@@ -34,7 +34,7 @@ const h3 = 'text-title-md mt-md'
         <h2 :class="h2">
           Politique de confidentialité de NoMoreCallCenter
         </h2>
-        <p>Dernière mise à jour&nbsp;: 25 décembre 2026. Application Android NoMoreCallCenter (paquet <code>net.neomatix.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
+        <p>Dernière mise à jour&nbsp;: 26 décembre 2026. Application Android NoMoreCallCenter (paquet <code>net.neomatix.nmcc</code>) et son serveur, l’«&nbsp;instance&nbsp;».</p>
 
         <h3 :class="h3">
           Éditeur, responsable du traitement et contact
@@ -77,7 +77,7 @@ const h3 = 'text-title-md mt-md'
         </h3>
         <ul>
           <li>Filtrage d’appels&nbsp;: l’application reçoit le numéro des appels entrants pour les autoriser ou les bloquer. Les appels que vous passez ne sont ni enregistrés ni envoyés.</li>
-          <li>Contacts (facultatif)&nbsp;: le numéro appelant est comparé à vos contacts sur le téléphone. Le carnet de contacts n’est jamais envoyé. Si vous accordez l’accès, les appels de vos contacts sont analysés, et leurs numéros envoyés comme les autres.</li>
+          <li>Contacts (facultatif)&nbsp;: si vous accordez l’accès, le numéro appelant, ou celui que vous testez, est comparé à vos contacts sur le téléphone, quel que soit le réglage. Vos contacts passent toujours, sauf ceux que vous bloquez vous-même. Le carnet de contacts n’est jamais envoyé. Les appels de vos contacts sont alors analysés, et leurs numéros envoyés comme les autres. <strong>Jusqu’à la version 0.5.1, la comparaison n’a lieu qu’avec le réglage «&nbsp;Contacts uniquement&nbsp;».</strong></li>
           <li>SMS (facultatif, réception et lecture&nbsp;; APK GitHub uniquement, la version Google Play n’a aucune autorisation SMS)&nbsp;: pour chaque SMS reçu, l’application lit le numéro de l’expéditeur pour le filtrer. Elle n’enregistre ni n’envoie le contenu des messages et ne lit pas les messages déjà stockés. Seul l’expéditeur d’un SMS bloqué est transmis à l’instance.</li>
           <li>Notifications (facultatif, pour signaler un appel bloqué) et accès à Internet (pour joindre votre instance).</li>
         </ul>
@@ -176,7 +176,7 @@ const h3 = 'text-title-md mt-md'
         <h2 :class="h2">
           NoMoreCallCenter privacy policy
         </h2>
-        <p>Last updated: 25 December 2026. NoMoreCallCenter Android app (package <code>net.neomatix.nmcc</code>) and its server, the “instance”.</p>
+        <p>Last updated: 26 December 2026. NoMoreCallCenter Android app (package <code>net.neomatix.nmcc</code>) and its server, the “instance”.</p>
 
         <h3 :class="h3">
           Publisher, data controller and contact
@@ -219,7 +219,7 @@ const h3 = 'text-title-md mt-md'
         </h3>
         <ul>
           <li>Call screening: the app receives the number of incoming calls to allow or block them. Calls you make are neither recorded nor sent.</li>
-          <li>Contacts (optional): the caller’s number is compared with your contacts on the phone. Your contact list is never uploaded. If you grant access, calls from your contacts are screened, and their numbers sent like the others.</li>
+          <li>Contacts (optional): if you grant access, the caller’s number, or a number you test, is compared with your contacts on the phone, whatever the setting. Your contacts always get through, except those you block yourself. Your contact list is never uploaded. Calls from your contacts are then screened, and their numbers sent like the others. <strong>Up to version 0.5.1, the comparison only happens with the “Contacts only” setting.</strong></li>
           <li>SMS (optional, receive and read; GitHub APK only, the Google Play version has no SMS permission): for each incoming SMS, the app reads the sender’s number to filter it. It neither stores nor sends message content and does not read stored messages. Only the sender of a blocked SMS is sent to the instance.</li>
           <li>Notifications (optional, to tell you about a blocked call) and Internet access (to reach your instance).</li>
         </ul>

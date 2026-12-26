@@ -50,14 +50,12 @@ class NmccCallScreeningService : CallScreeningService() {
                     .put("at", at)
                     .toString(),
             )
-            val contactsOnly =
-                app.prefs.getContactsOnly() && hasContactsPermission(this@NmccCallScreeningService)
             val entry = JournalEntry(
                 number = decision.normalizedNumber ?: HIDDEN_NUMBER,
                 pattern = decision.matchedPattern.orEmpty(),
                 at = at,
                 blocked = block,
-                source = matchSource(decision, app.store.loadAllListEntries(), contactsOnly),
+                source = matchSource(decision, app.store.loadAllListEntries()),
             )
             app.prefs.appendJournal(entry)
             if (block && app.prefs.getNotifyBlocked()) {

@@ -9,7 +9,8 @@ import fr.chatondearu.nmcc.store.LocalRuleStore
 
 /**
  * Device prefs + local contact check, then the pure matcher.
- * Contacts-only is ignored when READ_CONTACTS is missing so a denied permission does not block everyone.
+ * The contact is looked up in both modes, when READ_CONTACTS is granted.
+ * Contacts-only is ignored when it is missing so a denied permission does not block everyone.
  */
 suspend fun decideIncoming(
     context: Context,
@@ -20,7 +21,7 @@ suspend fun decideIncoming(
 ): ScreenDecision {
     val contactsOnly = prefs.getContactsOnly() && hasContactsPermission(context)
     val number = normalizeNumber(rawNumber)
-    val isContact = number != null && contactsOnly && numberIsDeviceContact(context, number)
+    val isContact = number != null && numberIsDeviceContact(context, number)
     return decideScreen(
         rawNumber = rawNumber,
         listEntries = store.loadListEntries(),

@@ -35,7 +35,8 @@ const tag = 'rounded-lg bg-system-surface-container-high px-sm py-0.5 text-label
         </p>
         <p class="max-w-[36rem] text-system-on-surface-variant">
           Le numéro complet, dans votre historique. Votre carnet de contacts n’est pas envoyé. Si vous autorisez
-          l’application à le lire, les appels de vos contacts sont analysés, et leurs numéros envoyés comme les autres.
+          l’application à le lire, vos contacts passent toujours, sauf ceux que vous bloquez, et leurs appels sont
+          analysés, leurs numéros envoyés comme les autres.
         </p>
       </li>
       <li class="grid gap-sm border-t border-system-outline-variant py-lg">

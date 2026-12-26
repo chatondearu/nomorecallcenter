@@ -38,11 +38,23 @@ data class PersonalRule(
     val effect: RuleEffect = RuleEffect.BLOCK,
 )
 
+/** The screening step that decided the call. */
+enum class ScreenReason {
+    HIDDEN,
+    USER_ALLOW,
+    USER_BLOCK,
+    CONTACT,
+    NOT_IN_CONTACTS,
+    LIST,
+    NO_MATCH,
+}
+
 data class ScreenDecision(
     val action: ScreenAction,
     /** Digits-only caller number used for matching, or null if unavailable. */
     val normalizedNumber: String?,
-    /** Matched pattern when blocked; null when allowed. */
+    val reason: ScreenReason,
+    /** Pattern of the rule or list entry that matched, else null. */
     val matchedPattern: String? = null,
 )
 
@@ -108,13 +120,15 @@ fun expandCountryPrefixPatterns(countryCallingCode: String, rawLocal: String): L
 }
 
 /**
- * Screening order (PRD-28):
+ * Screening order (PRD-172), first match wins:
  * 1. No caller number → block only if hidden-number blocking or contacts-only is on.
- * 2. Active personal allow wins over shared-list blocks, personal blocks, and contacts-only.
- * 3. Contacts-only and the number is not a device contact → block.
- * 4. Shared list or active personal block → silent reject.
- * 5. Otherwise allow.
- * Shared list entries are prefix matches. Contacts are not uploaded; [isDeviceContact] is local.
+ * 2. Active personal allow → allow.
+ * 3. Active personal block → block, contact or not.
+ * 4. Device contact → allow, even if listed.
+ * 5. Contacts-only → block.
+ * 6. Block list entry → block.
+ * 7. Otherwise allow.
+ * List entries are prefix matches. Contacts are not uploaded; [isDeviceContact] is local.
  */
 fun decideScreen(
     rawNumber: String?,
@@ -128,38 +142,36 @@ fun decideScreen(
     val number = normalizeNumber(rawNumber)
     if (number == null) {
         val block = blockHiddenNumbers || contactsOnly
-        return ScreenDecision(if (block) ScreenAction.BLOCK else ScreenAction.ALLOW, null)
+        val action = if (block) ScreenAction.BLOCK else ScreenAction.ALLOW
+        return ScreenDecision(action, null, ScreenReason.HIDDEN)
     }
 
-    for (rule in personalRules) {
-        if (rule.effect != RuleEffect.ALLOW) continue
-        if (!isRuleActive(rule.expiresAtEpochMs, nowEpochMs)) continue
-        val pattern = normalizeNumber(rule.pattern) ?: continue
-        if (matchesPattern(number, pattern, rule.matchType)) {
-            return ScreenDecision(ScreenAction.ALLOW, number, pattern)
-        }
+    fun matchingRule(effect: RuleEffect): String? = personalRules.firstNotNullOfOrNull { rule ->
+        if (rule.effect != effect || !isRuleActive(rule.expiresAtEpochMs, nowEpochMs)) return@firstNotNullOfOrNull null
+        normalizeNumber(rule.pattern)?.takeIf { matchesPattern(number, it, rule.matchType) }
     }
 
-    if (contactsOnly && !isDeviceContact) {
-        return ScreenDecision(ScreenAction.BLOCK, number)
+    matchingRule(RuleEffect.ALLOW)?.let {
+        return ScreenDecision(ScreenAction.ALLOW, number, ScreenReason.USER_ALLOW, it)
+    }
+    matchingRule(RuleEffect.BLOCK)?.let {
+        return ScreenDecision(ScreenAction.BLOCK, number, ScreenReason.USER_BLOCK, it)
+    }
+
+    if (isDeviceContact) {
+        return ScreenDecision(ScreenAction.ALLOW, number, ScreenReason.CONTACT)
+    }
+    if (contactsOnly) {
+        return ScreenDecision(ScreenAction.BLOCK, number, ScreenReason.NOT_IN_CONTACTS)
     }
 
     for (entry in listEntries) {
         if (!entry.active) continue
         val pattern = normalizeNumber(entry.pattern) ?: continue
         if (matchesPattern(number, pattern, MatchType.PREFIX)) {
-            return ScreenDecision(ScreenAction.BLOCK, number, pattern)
+            return ScreenDecision(ScreenAction.BLOCK, number, ScreenReason.LIST, pattern)
         }
     }
 
-    for (rule in personalRules) {
-        if (rule.effect != RuleEffect.BLOCK) continue
-        if (!isRuleActive(rule.expiresAtEpochMs, nowEpochMs)) continue
-        val pattern = normalizeNumber(rule.pattern) ?: continue
-        if (matchesPattern(number, pattern, rule.matchType)) {
-            return ScreenDecision(ScreenAction.BLOCK, number, pattern)
-        }
-    }
-
-    return ScreenDecision(ScreenAction.ALLOW, number)
+    return ScreenDecision(ScreenAction.ALLOW, number, ScreenReason.NO_MATCH)
 }
