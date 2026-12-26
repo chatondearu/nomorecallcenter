@@ -38,6 +38,8 @@ Blocking is one-way. A shared list or a personal block cannot be overridden by a
 
 ### Functional — screening order
 
+**Amended 2026-12-26**: [[PRD-172-allow-and-contacts-modes|PRD-172]] replaces this order once shipped.
+
 On an incoming call, decide in this order:
 
 1. No caller number: **block** if “block hidden numbers” or “contacts only” is on; otherwise allow.

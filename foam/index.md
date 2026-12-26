@@ -96,6 +96,8 @@ Index: [[decisions/index|All ADRs]]
 | [[plans/PLAN-134-arcep-npv-seed\|PLAN-134]] ARCEP NPV from one source | draft |
 | [[prd/PRD-143-google-play-release\|PRD-143]] First Google Play release | approved |
 | [[plans/PLAN-143-google-play-release\|PLAN-143]] First Google Play release | draft |
+| [[prd/PRD-172-allow-and-contacts-modes\|PRD-172]] Allow numbers, two contacts modes | approved |
+| [[plans/PLAN-172-allow-and-contacts-modes\|PLAN-172]] Allow numbers, two contacts modes | draft |
 
 Design direction epic: [#68](https://github.com/chatondearu/nomorecallcenter/issues/68) (audit: [`design-audit/REPORT.md`](design-audit/REPORT.md)). Execution status: `foam/board/` cards `69-…` to `82-…` and `84-…` to `86-…`.
 

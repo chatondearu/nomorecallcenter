@@ -15,6 +15,16 @@ Users need one-off spam blocks with duration (or forever), synced across devices
 3. **Lifecycle**: renew (restart preset from now), convert to permanent, delete; on expiry the rule stops blocking.
 4. **Global push**: from a personal rule or recent hit, CTA **« Proposer l'ajout à la liste globale »** creates a **moderated proposal** — never auto-publishes to the instance list.
 
+## Amendment (2026-12-26): allows, precedence, contacts
+
+[[../prd/PRD-172-allow-and-contacts-modes|PRD-172]].
+
+1. A personal rule may **allow**; a one-tap allow is permanent.
+2. Order: personal allow, then personal block, then device contact (rings), then
+   "contacts only" (blocks others), then block lists. A personal block beats a contact.
+3. Contacts ring by default. In the GitHub APK the SMS filter uses the same order, without
+   "contacts only".
+
 ## Alternatives considered
 
 | Alternative | Why rejected |
