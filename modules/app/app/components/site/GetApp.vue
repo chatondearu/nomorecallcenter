@@ -17,11 +17,11 @@ const outlined = '!border-system-on-primary-container !text-system-on-primary-co
           Pour Android 10 ou plus récent. L’application est distribuée hors de Google Play&nbsp;:
           Android vous demandera d’autoriser l’installation.
         </p>
-        <Button :href="releasesUrl" class="site-btn-lg">
-          Télécharger l’APK (pré-version)
+        <Button :href="`${releasesUrl}/latest`" class="site-btn-lg">
+          Télécharger l’APK
         </Button>
         <p class="text-body-md">
-          Il n’y a pas encore de version stable&nbsp;: seules des pré-versions de débogage sont publiées sur GitHub.
+          Le lien mène à la dernière version stable, publiée sur GitHub.
         </p>
         <div class="flex flex-wrap items-center gap-3">
           <Button variant="outlined" :href="repoUrl" :class="outlined">
