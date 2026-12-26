@@ -224,7 +224,7 @@ private fun EntrySheet(
     allow: AllowState?,
     onAllow: (String) -> Unit,
     onRemoveAllow: (String) -> Unit,
-    onPrefill:(number: String, effect: String) -> Unit,
+    onPrefill: (number: String, effect: String) -> Unit,
     onBlockForGood: (String) -> Unit,
     signedIn: Boolean,
     onPropose: (String) -> Unit,
