@@ -161,6 +161,59 @@ class JournalRuleTest {
     }
 
     @Test
+    fun oneTapAllowsForGoodAndItsUndoRemovesTheRule() = runBlocking {
+        val app = NmccApp.instance
+        app.prefs.setBaseUrl("")
+        val number = "33465000001"
+
+        val undo = app.sync.allowNumber(number).getOrThrow()
+        assertEquals(AllowState(exact = true, prefix = null, permanent = true), stateOf(number))
+
+        undo().getOrThrow()
+        assertEquals(AllowState(exact = false, prefix = null, permanent = false), stateOf(number))
+    }
+
+    @Test
+    fun aTemporaryAllowBecomesPermanentWithoutATwin() = runBlocking {
+        val app = NmccApp.instance
+        app.prefs.setBaseUrl("")
+        val number = "33465000002"
+        app.sync.createPersonalRule(number, "exact", "1h", null, "allow").getOrThrow()
+        val before = rulesOf(number)
+        assertEquals(true, stateOf(number).offersAllow(blockedCall = false))
+
+        val undo = app.sync.allowNumber(number).getOrThrow()
+        assertEquals(before.map { it.id to null }, rulesOf(number).map { it.id to it.expiresAt })
+        assertEquals(false, stateOf(number).offersAllow(blockedCall = true))
+
+        undo().getOrThrow()
+        assertEquals(before, rulesOf(number))
+    }
+
+    @Test
+    fun removingAnAllowKeepsThePrefixThatAlsoCoversTheNumber() = runBlocking {
+        val app = NmccApp.instance
+        app.prefs.setBaseUrl("")
+        val number = "33465000003"
+        app.sync.createPersonalRule(number, "exact", "permanent", null, "allow").getOrThrow()
+        app.sync.createPersonalRule("3346500000", "prefix", "permanent", null, "allow").getOrThrow()
+        val before = rulesOf(number)
+
+        val undo = app.sync.removeAllow(number).getOrThrow()
+        assertEquals(emptyList<SyncRule>(), rulesOf(number))
+        assertEquals(AllowState(exact = false, prefix = "3346500000", permanent = true), stateOf(number))
+
+        undo().getOrThrow()
+        assertEquals(before, rulesOf(number))
+        // The prefix would cover the other tests' numbers: the store is shared.
+        app.store.saveRules(app.store.loadSyncRules().filterNot { it.pattern == "3346500000" })
+    }
+
+    private suspend fun rulesOf(number: String) = NmccApp.instance.store.loadSyncRules().filter { it.pattern == number }
+
+    private suspend fun stateOf(number: String) = allowStateOf(NmccApp.instance.store.loadSyncRules(), number)
+
+    @Test
     fun callerNumbersAreNotWrittenToTheBackedUpPreferences() = runBlocking {
         val app = NmccApp.instance
         // Opens the private store first: its migration must not be what moves the values below.

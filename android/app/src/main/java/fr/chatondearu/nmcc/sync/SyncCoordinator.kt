@@ -88,6 +88,67 @@ class SyncCoordinator(
         return runCatching { results.forEach { it.getOrThrow() } }
     }
 
+    /**
+     * One-tap permanent allow of a full international [number]. An exact allow already there
+     * (temporary, expired or switched off) is made permanent instead of getting a twin.
+     * @return the undo, back to the rules as they were.
+     */
+    suspend fun allowNumber(number: String): Result<suspend () -> Result<Unit>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val base = prefs.getBaseUrl()
+            val signedIn = base.isNotBlank() && api.hasSessionCookie(base)
+            // Signed out, a server rule cannot be changed: an offline one is added next to it.
+            val previous = store.loadSyncRules().filter {
+                it.isExactAllowOf(number) && (signedIn || it.id.startsWith("local-"))
+            }
+            val undo: suspend () -> Result<Unit> = if (previous.isEmpty()) {
+                val created = createPersonalRule(number, "exact", "permanent", null, "allow").getOrThrow()
+                val delete: suspend () -> Result<Unit> = {
+                    val results = created.map { deletePersonalRule(it) }
+                    runCatching { results.forEach { it.getOrThrow() } }
+                }
+                delete
+            } else {
+                previous.forEach { makeRulePermanent(it.id).getOrThrow() }
+                val restore: suspend () -> Result<Unit> = { restoreAllows(previous) }
+                restore
+            }
+            undo
+        }
+    }
+
+    /**
+     * Removes the exact allows of [number]; a prefix that covers it stays.
+     * @return the undo.
+     */
+    suspend fun removeAllow(number: String): Result<suspend () -> Result<Unit>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val removed = store.loadSyncRules().filter { it.isExactAllowOf(number) && it.isInForce() }
+            removed.forEach { deletePersonalRule(it.id).getOrThrow() }
+            val undo: suspend () -> Result<Unit> = { restoreAllows(removed) }
+            undo
+        }
+    }
+
+    /**
+     * Puts [previous] back. An offline rule comes back as it was; the server cannot set an end
+     * date, so a temporary rule of the instance restarts its duration, and an expired one is dropped.
+     */
+    private suspend fun restoreAllows(previous: List<SyncRule>): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val (offline, server) = previous.partition { it.id.startsWith("local-") }
+            val present = store.loadSyncRules().map { it.id }.toSet()
+            val (kept, lost) = server.partition { it.expiresAt == null && it.id in present }
+            lost.filter { it.id in present }.forEach { deletePersonalRule(it.id).getOrThrow() }
+            val alive = lost.filter { it.expiresAt == null || isAhead(it.expiresAt) }
+            restorePersonalRules(alive, alive.filterNot { it.active }).getOrThrow()
+            // Last: every call to the instance replaces the stored rules.
+            kept.forEach { store.setPersonalRuleActive(it.id, it.active) }
+            val ids = offline.map { it.id }.toSet()
+            store.saveRules(store.loadSyncRules().filterNot { it.id in ids } + offline)
+        }
+    }
+
     suspend fun renewRule(ruleId: String): Result<Unit> = changeLifetime(ruleId, permanent = false)
 
     suspend fun makeRulePermanent(ruleId: String): Result<Unit> = changeLifetime(ruleId, permanent = true)
