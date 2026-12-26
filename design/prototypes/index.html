@@ -105,7 +105,7 @@
             <tr><td data-label="Fichier"><a class="link" href="android/01-onboarding.html">android/01-onboarding.html</a></td><td data-label="Écran">Premier lancement (nouveau)</td><td data-label="États">valeur · demande du rôle · rôle refusé</td><td data-label="Constats">AND-06</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
             <tr><td data-label="Fichier"><a class="link" href="android/02-home.html">android/02-home.html</a></td><td data-label="Écran">Accueil</td><td data-label="États">active · inactive · rôle indisponible · contacts uniquement · journal vide</td><td data-label="Constats">AND-01, AND-14, AND-19</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
             <tr><td data-label="Fichier"><a class="link" href="android/03-journal.html">android/03-journal.html</a></td><td data-label="Écran">Historique + fiche d'un appel (nouveau)</td><td data-label="États">groupé par jour · actions · vide</td><td data-label="Constats">AND-04, AND-16, AND-02</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
-            <tr><td data-label="Fichier"><a class="link" href="android/04-rules.html">android/04-rules.html</a></td><td data-label="Écran">Règles</td><td data-label="États">Personnelles · Liste partagée · vide · menu de ligne · annulation</td><td data-label="Constats">AND-03, AND-07, AND-10, AND-11, AND-20</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
+            <tr><td data-label="Fichier"><a class="link" href="android/04-rules.html">android/04-rules.html</a></td><td data-label="Écran">Règles</td><td data-label="États">Bloqués · Autorisés · Liste partagée · vide · menu de ligne · annulation</td><td data-label="Constats">AND-03, AND-07, AND-10, AND-11, AND-20</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
             <tr><td data-label="Fichier"><a class="link" href="android/05-rule-form.html">android/05-rule-form.html</a></td><td data-label="Écran">Ajouter / modifier une règle</td><td data-label="États">vide · aperçu · erreur de saisie · enregistrée</td><td data-label="Constats">AND-08, AND-09</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
             <tr><td data-label="Fichier"><a class="link" href="android/06-stats.html">android/06-stats.html</a></td><td data-label="Écran">Statistiques</td><td data-label="États">appareil · portées distantes désactivées · chargement · données · vide</td><td data-label="Constats">AND-12, AND-21, AND-22</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
             <tr><td data-label="Fichier"><a class="link" href="android/07-settings.html">android/07-settings.html</a></td><td data-label="Écran">Paramètres</td><td data-label="États">sections · autorisation refusée · outil de test · À propos</td><td data-label="Constats">AND-13, AND-15, AND-25</td><td data-label="Avancement"><span class="pill pill--allowed">Prête</span></td></tr>
@@ -569,7 +569,8 @@
           <div class="device android">
             <header class="app-bar"><h4 class="app-bar__title">Règles</h4></header>
             <div class="tabs" role="tablist" aria-label="Listes">
-              <button type="button" class="tab" role="tab" aria-selected="true">Personnelles</button>
+              <button type="button" class="tab" role="tab" aria-selected="true">Bloqués</button>
+              <button type="button" class="tab" role="tab" aria-selected="false">Autorisés</button>
               <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée</button>
             </div>
             <main class="device__content">
@@ -583,13 +584,6 @@
                 </li>
                 <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
                   <label class="list-item">
-                    <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
-                    <input type="checkbox" role="switch" class="switch" checked>
-                  </label>
-                  <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
-                </li>
-                <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
-                  <label class="list-item">
                     <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · désactivée</span></span>
                     <input type="checkbox" role="switch" class="switch">
                   </label>
@@ -597,7 +591,7 @@
                 </li>
               </ul>
             </main>
-            <button type="button" class="fab" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</button>
+            <button type="button" class="fab" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Bloquer un numéro</button>
             <div class="toast" role="status">
               <span>Règle +33 4 65 supprimée</span>
               <button type="button" class="btn btn--text">Annuler</button>
