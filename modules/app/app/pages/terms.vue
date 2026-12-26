@@ -105,7 +105,19 @@ const h3 = 'text-title-md mt-md'
         <h3 :class="h3">
           Modifications
         </h3>
-        <p>Nous pouvons modifier ces conditions. La version en vigueur est publiée sur cette page, avec sa date.</p>
+        <p>
+          Nous pouvons modifier ces conditions. Un changement important est annoncé au moins 30 jours avant de s’appliquer,
+          sur cette page et dans les notes de version, avec sa raison. Si vous ne l’acceptez pas, vous pouvez cesser d’utiliser
+          l’application et le site. La version en vigueur est publiée sur cette page, avec sa date.
+        </p>
+
+        <h3 :class="h3">
+          Langue
+        </h3>
+        <p>
+          En cas de divergence entre les versions française et anglaise, la version anglaise prévaut,
+          sans vous priver de vos droits impératifs de consommateur.
+        </p>
 
         <h3 :class="h3">
           Droit applicable
@@ -192,7 +204,19 @@ const h3 = 'text-title-md mt-md'
         <h3 :class="h3">
           Changes
         </h3>
-        <p>We may change these terms. The current version is published on this page, with its date.</p>
+        <p>
+          We may change these terms. A significant change is announced at least 30 days before it takes effect,
+          on this page and in the release notes, with the reason for it. If you do not accept it, you can stop using
+          the app and the website. The current version is published on this page, with its date.
+        </p>
+
+        <h3 :class="h3">
+          Language
+        </h3>
+        <p>
+          If the French and English versions differ, the English version prevails,
+          without removing your mandatory rights as a consumer.
+        </p>
 
         <h3 :class="h3">
           Governing law
