@@ -73,7 +73,7 @@ private fun lastScreenedCall(raw: String): String? = runCatching {
 }.getOrNull()
 
 @Composable
-fun TestNumberSheetContent(onOpenRules: () -> Unit) {
+fun TestNumberSheetContent(onOpenRules: (RulesTab) -> Unit) {
     val app = NmccApp.instance
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -116,7 +116,10 @@ fun TestNumberSheetContent(onOpenRules: () -> Unit) {
                                 .joinToString(", ")
                                 .let { if (it.isEmpty()) "Aucune règle ne correspond" else "Règle appliquée : $it" },
                         )
-                        if (pattern != null) TextButton(onOpenRules) { Text("Voir la règle") }
+                        if (pattern != null) {
+                            val tab = rulesTab(test.source, test.decision.action == ScreenAction.BLOCK)
+                            TextButton({ onOpenRules(tab) }) { Text("Voir la règle") }
+                        }
                     }
                 }
             }

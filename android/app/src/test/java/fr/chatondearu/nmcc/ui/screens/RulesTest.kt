@@ -3,6 +3,7 @@ package fr.chatondearu.nmcc.ui.screens
 import fr.chatondearu.nmcc.matcher.MatchType
 import fr.chatondearu.nmcc.matcher.RuleEffect
 import fr.chatondearu.nmcc.network.SyncRule
+import fr.chatondearu.nmcc.store.MatchSource
 import fr.chatondearu.nmcc.ui.components.formatExpiry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -40,6 +41,15 @@ class RulesTest {
     fun durationsAreSaidInWords() {
         assertEquals("expire demain", formatExpiry("2026-12-23T10:00:00Z", now))
         assertEquals("expire dans 7 jours", formatExpiry("2026-12-29T08:59:00Z", now))
+    }
+
+    @Test
+    fun aDecisionLeadsToTheTabOfItsRule() {
+        assertEquals(RulesTab.SHARED, rulesTab(MatchSource.LIST_ARCEP, blocked = true))
+        assertEquals(RulesTab.BLOCKED, rulesTab(MatchSource.RULE, blocked = true))
+        assertEquals(RulesTab.ALLOWED, rulesTab(MatchSource.RULE, blocked = false))
+        assertEquals("rule-form?effect=allow&match=exact&ttl=permanent", newRuleRoute(RulesTab.ALLOWED))
+        assertEquals("rule-form", newRuleRoute(RulesTab.BLOCKED))
     }
 
     @Test

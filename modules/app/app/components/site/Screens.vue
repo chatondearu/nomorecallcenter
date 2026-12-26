@@ -16,7 +16,7 @@ const screens = [
     screen: 'rules',
     title: 'Règles',
     body: 'Bloquez ou autorisez un numéro, pour une heure ou pour de bon.',
-    alt: 'Écran Règles : cinq règles personnelles pour bloquer ou autoriser, avec leur durée, et le bouton Ajouter une règle.',
+    alt: 'Écran Règles : les règles de blocage avec leur durée, les onglets Bloqués, Autorisés et Liste partagée, et le bouton Bloquer un numéro.',
   },
   {
     screen: 'stats',

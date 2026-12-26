@@ -1,6 +1,6 @@
 ---
 title: "feat(android): blocked, allowed and shared-list tabs on rules"
-status: ready
+status: in-progress
 priority: P2
 updated: 2026-12-26
 github_issue: 176

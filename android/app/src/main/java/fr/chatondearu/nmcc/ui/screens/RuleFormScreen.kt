@@ -69,8 +69,9 @@ fun RuleFormScreen(
     prefillNumber: String?,
     prefillEffect: String?,
     prefillMatch: String?,
+    prefillTtl: String?,
     snackbars: Snackbars,
-    onSaved: () -> Unit,
+    onSaved: (RuleEffect) -> Unit,
     onOpenRules: () -> Unit,
 ) {
     val app = NmccApp.instance
@@ -81,7 +82,7 @@ fun RuleFormScreen(
     var number by rememberSaveable { mutableStateOf(prefillNumber.orEmpty()) }
     var matchType by rememberSaveable { mutableStateOf(prefillMatch ?: "prefix") }
     var effect by rememberSaveable { mutableStateOf(prefillEffect ?: "block") }
-    var ttlPreset by rememberSaveable { mutableStateOf("7d") }
+    var ttlPreset by rememberSaveable { mutableStateOf(prefillTtl ?: "7d") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val draft = RuleDraft(countryCode, number, matchType, effect, ttlPreset)
@@ -109,7 +110,7 @@ fun RuleFormScreen(
                             }
                         }
                     }
-                    onSaved()
+                    onSaved(draft.ruleEffect)
                 },
                 onFailure = {
                     saving = false

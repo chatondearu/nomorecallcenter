@@ -32,6 +32,7 @@ import fr.chatondearu.nmcc.ui.screens.RuleActions
 import fr.chatondearu.nmcc.ui.screens.RuleDraft
 import fr.chatondearu.nmcc.ui.screens.RuleFormContent
 import fr.chatondearu.nmcc.ui.screens.RulesContent
+import fr.chatondearu.nmcc.ui.screens.RulesTab
 import fr.chatondearu.nmcc.ui.screens.listRows
 import fr.chatondearu.nmcc.ui.screens.ruleRows
 import fr.chatondearu.nmcc.ui.screens.HomeContent
@@ -118,16 +119,20 @@ class ScreenCaptureTest {
         NmccFrame(route, remember { SnackbarHostState() }, onTab = {}, onBack = {}, fab = fab, content = content)
     }
 
+    @Composable
+    private fun Rules(tab: RulesTab) {
+        Framed("rules", fab = { AddRuleFab(tab) {} }) {
+            RulesContent(rules, shared, tab = tab, onTab = {}, actions = RuleActions(), now = now)
+        }
+    }
+
     private val screens: Map<String, @Composable () -> Unit> = mapOf(
         "onboarding" to { OnboardingContent(STEP_VALUE, {}, {}, {}, {}) },
         "consent" to { ConsentContent("https://appels.example.org", {}, {}, {}) },
         "home" to { Framed("home") { HomeContent(Protection.ACTIVE, calls, {}, {}, now) } },
         "journal" to { Framed("journal") { JournalContent(calls, {}, {}, now) } },
-        "rules" to {
-            Framed("rules", fab = { AddRuleFab {} }) {
-                RulesContent(rules, shared, sharedTab = false, onTab = {}, actions = RuleActions(), now = now)
-            }
-        },
+        "rules" to { Rules(RulesTab.BLOCKED) },
+        "rules-allowed" to { Rules(RulesTab.ALLOWED) },
         "rule-form" to { Framed("rule-form") { RuleFormContent(RuleDraft(), null, false, {}, {}) } },
         "settings" to {
             Framed("settings") {

@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -28,8 +29,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.chatondearu.nmcc.NmccApp
+import fr.chatondearu.nmcc.matcher.RuleEffect
 import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.store.OfflineBootstrap
 import fr.chatondearu.nmcc.ui.brand.NmccIcons
@@ -54,7 +57,7 @@ data class RuleActions(
 
 /** Personal rules and the shared list (AND-03, 07, 10, 11, 20). */
 @Composable
-fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars: Snackbars) {
+fun RulesScreen(tab: RulesTab, onTab: (RulesTab) -> Unit, snackbars: Snackbars) {
     val app = NmccApp.instance
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -113,7 +116,7 @@ fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars:
         signedIn = app.api.hasSessionCookie(baseUrl),
         rules = rules ?: return,
         entries = entries ?: return,
-        sharedTab = sharedTab,
+        tab = tab,
         onTab = onTab,
         actions = RuleActions(
             onToggle = { row, on -> scope.launch { row.ids.forEach { app.store.setPersonalRuleActive(it, on) } } },
@@ -145,35 +148,60 @@ fun RulesScreen(sharedTab: Boolean, onTab: (shared: Boolean) -> Unit, snackbars:
 fun RulesContent(
     rules: List<RuleRowModel>,
     entries: List<ListRowModel>,
-    sharedTab: Boolean,
-    onTab: (shared: Boolean) -> Unit,
+    tab: RulesTab,
+    onTab: (RulesTab) -> Unit,
     actions: RuleActions,
     now: Instant = Instant.now(),
     signedIn: Boolean = false,
 ) {
+    val (allowed, blocked) = rules.partition { it.effect == RuleEffect.ALLOW }
     Column(Modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = if (sharedTab) 1 else 0) {
-            Tab(!sharedTab, onClick = { onTab(false) }, text = { Text("Personnelles (${rules.size})") })
-            Tab(sharedTab, onClick = { onTab(true) }, text = { Text("Liste partagée (${entries.size})") })
+        PrimaryTabRow(selectedTabIndex = tab.ordinal) {
+            listOf(
+                RulesTab.BLOCKED to "Bloqués (${blocked.size})",
+                RulesTab.ALLOWED to "Autorisés (${allowed.size})",
+                RulesTab.SHARED to "Liste partagée (${entries.size})",
+            ).forEach { (value, label) ->
+                Tab(tab == value, onClick = { onTab(value) }, text = { Text(label, textAlign = TextAlign.Center) })
+            }
         }
-        if (sharedTab) SharedList(entries, actions) else PersonalList(rules, actions, now, signedIn)
+        // A list per tab: the scroll position and an open menu do not carry over.
+        key(tab) {
+            when (tab) {
+                RulesTab.BLOCKED -> PersonalList(blocked, tab, actions, now, signedIn)
+                RulesTab.ALLOWED -> PersonalList(allowed, tab, actions, now, signedIn)
+                RulesTab.SHARED -> SharedList(entries, actions)
+            }
+        }
     }
 }
 
 @Composable
-private fun PersonalList(rules: List<RuleRowModel>, actions: RuleActions, now: Instant, signedIn: Boolean) {
+private fun PersonalList(
+    rules: List<RuleRowModel>,
+    tab: RulesTab,
+    actions: RuleActions,
+    now: Instant,
+    signedIn: Boolean,
+) {
+    val allow = tab == RulesTab.ALLOWED
     if (rules.isEmpty()) {
         // Its one action is the FAB of the frame.
         EmptyState(
             NmccIllustration.Regles,
-            "Aucune règle personnelle",
-            "Bloquez ou autorisez un numéro, ou tous les numéros qui commencent de la même façon.",
+            if (allow) "Aucun numéro autorisé" else "Aucune règle de blocage",
+            if (allow) {
+                "Ajoutez ici une personne ou un professionnel dont le numéro est dans une tranche bloquée."
+            } else {
+                "Bloquez un numéro, ou tous les numéros qui commencent de la même façon."
+            },
             Modifier.fillMaxSize(),
         )
         return
     }
     // Room under the last row for the FAB.
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+        if (allow) item { TabNote("Ces numéros sonnent toujours, même s’ils sont dans une tranche bloquée.") }
         items(rules, key = { it.ids.first() }) { row ->
             RuleRow(
                 title = row.title,
@@ -259,12 +287,9 @@ private fun SharedList(entries: List<ListRowModel>, actions: RuleActions) {
     val (arcep, added) = entries.partition { it.arcep }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Text(
+            TabNote(
                 "Débuts de numéro bloqués pour tous les membres. Désactivez ceux que vous voulez " +
                     "laisser passer sur ce téléphone.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
             )
         }
         listOf("Liste partagée" to added, "Liste ARCEP" to arcep).forEach { (source, rows) ->
@@ -284,10 +309,20 @@ private fun SharedList(entries: List<ListRowModel>, actions: RuleActions) {
 }
 
 @Composable
-fun AddRuleFab(onClick: () -> Unit) {
+private fun TabNote(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+    )
+}
+
+@Composable
+fun AddRuleFab(tab: RulesTab, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
         icon = { Icon(NmccIcons.Add, contentDescription = null) },
-        text = { Text("Ajouter une règle") },
+        text = { Text(if (tab == RulesTab.ALLOWED) "Autoriser un numéro" else "Bloquer un numéro") },
     )
 }

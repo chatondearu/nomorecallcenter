@@ -70,7 +70,7 @@ fun callingCodeOf(digits: String): String? =
 fun JournalScreen(
     eventKey: String?,
     snackbars: Snackbars,
-    onOpenRules: () -> Unit,
+    onOpenRules: (RulesTab) -> Unit,
     onPrefillRule: (number: String, effect: String) -> Unit,
     onTestNumber: () -> Unit,
 ) {
@@ -107,7 +107,7 @@ fun JournalScreen(
             val created = result.getOrDefault(emptyList())
             when {
                 result.isFailure -> snackbars.show(result.exceptionOrNull()?.message ?: "Échec du blocage")
-                created.isEmpty() -> snackbars.show("Une règle bloque déjà ce numéro", "Voir") { onOpenRules() }
+                created.isEmpty() -> snackbars.show("Une règle bloque déjà ce numéro", "Voir") { onOpenRules(RulesTab.BLOCKED) }
                 else -> snackbars.show("${formatPhone(number)} bloqué définitivement", "Annuler") {
                     if (created.map { app.sync.deletePersonalRule(it) }.any { it.isFailure }) {
                         snackbars.show("Échec de l’annulation : supprimez la règle dans Règles")
@@ -140,7 +140,7 @@ fun JournalScreen(
             },
             onOpenRules = {
                 openKey = null
-                onOpenRules()
+                onOpenRules(rulesTab(open.source, open.blocked))
             },
         )
     }
