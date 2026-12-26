@@ -145,7 +145,7 @@ private fun ProtectionCard(protection: Protection, onActivate: () -> Unit, modif
                         )
                         Text(
                             when (protection) {
-                                Protection.ACTIVE -> "Rejet silencieux des numéros bloqués"
+                                Protection.ACTIVE -> "Rejet silencieux des numéros bloqués. Vos contacts sonnent."
                                 Protection.CONTACTS_ONLY -> "Contacts uniquement : les numéros inconnus sont rejetés"
                                 Protection.INACTIVE -> "Le filtrage d’appels n’est pas activé sur ce téléphone : aucun appel n’est bloqué."
                                 Protection.UNAVAILABLE -> "Ce téléphone ne propose pas le filtrage d’appels. nomorecallcenter ne peut pas y bloquer d’appels."

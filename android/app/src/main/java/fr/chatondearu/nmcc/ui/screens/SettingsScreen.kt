@@ -11,12 +11,19 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -29,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -36,9 +44,11 @@ import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.screening.hasContactsPermission
 import fr.chatondearu.nmcc.sms.rememberSmsFilterSetting
 import fr.chatondearu.nmcc.ui.components.NavRow
+import fr.chatondearu.nmcc.ui.components.RadioRow
 import fr.chatondearu.nmcc.ui.components.SettingsSection
 import fr.chatondearu.nmcc.ui.components.Snackbars
 import fr.chatondearu.nmcc.ui.components.SwitchRow
+import fr.chatondearu.nmcc.ui.theme.LocalNmccExtendedColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -52,7 +62,9 @@ private fun Context.openAppSettings() {
 }
 
 data class SettingsState(
+    /** The stored choice; it only applies with [contactsAccess]. */
     val contactsOnly: Boolean = false,
+    val contactsAccess: Boolean = false,
     val blockHidden: Boolean = false,
     /** Null: no SMS switch (`play` variant). */
     val sms: Boolean? = false,
@@ -109,8 +121,12 @@ fun SettingsScreen(
 
     val contactsRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         contactsAccess = granted
-        scope.launch { app.prefs.setContactsOnly(granted) }
-        if (!granted) refused("Accès aux contacts refusé : « Contacts uniquement » reste désactivé.")
+        // A refusal leaves the stored mode: default when choosing, inactive with a warning after a revocation.
+        if (granted) {
+            scope.launch { app.prefs.setContactsOnly(true) }
+        } else {
+            refused("Accès aux contacts refusé : « Contacts uniquement » reste désactivé.")
+        }
     }
     val notifyRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         scope.launch { app.prefs.setNotifyBlocked(granted) }
@@ -124,7 +140,8 @@ fun SettingsScreen(
 
     SettingsContent(
         state = SettingsState(
-            contactsOnly = contactsOnly && contactsAccess,
+            contactsOnly = contactsOnly,
+            contactsAccess = contactsAccess,
             blockHidden = blockHidden,
             sms = smsSetting?.on,
             notifyBlocked = notifyBlocked,
@@ -193,17 +210,58 @@ fun SettingsScreen(
     }
 }
 
-/** Four sections (AND-13). */
+/** The two contacts modes (PRD-172), with a warning when the stored one cannot apply. */
+@Composable
+private fun ContactsSection(state: SettingsState, onContactsOnly: (Boolean) -> Unit) {
+    SettingsSection("Contacts") {
+        Column(Modifier.selectableGroup()) {
+            RadioRow(
+                "Mes contacts sonnent toujours",
+                "Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.",
+                selected = !state.contactsOnly,
+            ) { onContactsOnly(false) }
+            RadioRow(
+                "Contacts uniquement",
+                "Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.",
+                selected = state.contactsOnly,
+            ) { onContactsOnly(true) }
+        }
+        if (state.contactsOnly && !state.contactsAccess) {
+            val colors = LocalNmccExtendedColors.current
+            Surface(
+                color = colors.statusWatchContainer,
+                contentColor = colors.onStatusWatchContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                Column(Modifier.padding(start = 12.dp, top = 8.dp, end = 12.dp)) {
+                    Text(
+                        "« Contacts uniquement » est inactif : l’accès aux contacts manque. Les règles et les listes s’appliquent seules.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    TextButton(
+                        onClick = { onContactsOnly(true) },
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onStatusWatchContainer),
+                        contentPadding = PaddingValues(0.dp),
+                    ) { Text("Autoriser l’accès") }
+                }
+            }
+        }
+        Text(
+            "Votre carnet n’est jamais envoyé. Avec une instance et l’accès accordé, les numéros des contacts qui appellent lui sont envoyés.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+    }
+}
+
+/** Five sections (AND-13, plus Contacts). */
 @Composable
 fun SettingsContent(state: SettingsState, actions: SettingsActions) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        ContactsSection(state, actions.onContactsOnly)
         SettingsSection("Filtrage") {
-            SwitchRow(
-                "Contacts uniquement",
-                "Les numéros hors contacts sont rejetés. Votre carnet n’est pas envoyé ; avec une instance, les numéros de vos contacts qui appellent le sont.",
-                state.contactsOnly,
-                actions.onContactsOnly,
-            )
             SwitchRow(
                 "Bloquer les numéros masqués",
                 "Les appels sans numéro sont rejetés.",

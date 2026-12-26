@@ -92,7 +92,7 @@ const node = 'min-h-16 flex flex-wrap items-center gap-x-md gap-y-sm rounded-2xl
     </div>
 
     <p class="mt-lg max-w-[44rem] text-system-on-surface-variant">
-      Deux réglages complètent les listes&nbsp;: n’accepter que vos contacts, et rejeter les numéros masqués.
+      Vos contacts sonnent toujours, sauf ceux que vous bloquez vous-même. Deux réglages complètent les listes&nbsp;: n’accepter que vos contacts, et rejeter les numéros masqués.
     </p>
   </section>
 </template>

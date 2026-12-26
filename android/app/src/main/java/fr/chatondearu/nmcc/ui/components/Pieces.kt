@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -111,6 +113,17 @@ fun SwitchRow(title: String, support: String, checked: Boolean, onCheckedChange:
         headlineContent = { Text(title) },
         supportingContent = { Text(support) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+    )
+}
+
+/** One choice of a group; wrap the group in `Modifier.selectableGroup()`. */
+@Composable
+fun RadioRow(title: String, support: String, selected: Boolean, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(support) },
     )
 }
 
