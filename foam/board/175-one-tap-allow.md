@@ -1,6 +1,6 @@
 ---
 title: "feat(android): one-tap permanent allow from the journal"
-status: in-progress
+status: done
 priority: P1
 updated: 2026-12-26
 github_issue: 175
