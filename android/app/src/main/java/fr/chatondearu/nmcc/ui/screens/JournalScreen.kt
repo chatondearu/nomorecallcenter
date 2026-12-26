@@ -39,10 +39,13 @@ import fr.chatondearu.nmcc.NmccApp
 import fr.chatondearu.nmcc.matcher.MatchType
 import fr.chatondearu.nmcc.matcher.RuleEffect
 import fr.chatondearu.nmcc.matcher.normalizeNumber
+import fr.chatondearu.nmcc.network.ApiException
 import fr.chatondearu.nmcc.network.SyncRule
 import fr.chatondearu.nmcc.store.JournalEntry
 import fr.chatondearu.nmcc.store.MatchSource
 import fr.chatondearu.nmcc.store.parseJournal
+import fr.chatondearu.nmcc.sync.AllowState
+import fr.chatondearu.nmcc.sync.allowStateOf
 import fr.chatondearu.nmcc.ui.brand.NmccIcons
 import fr.chatondearu.nmcc.ui.brand.NmccIllustration
 import fr.chatondearu.nmcc.ui.components.EmptyState
@@ -117,10 +120,44 @@ fun JournalScreen(
         }
     }
 
+    val allow by produceState<AllowState?>(null, open.key) {
+        value = open.digits?.let { allowStateOf(app.store.loadSyncRules(), it) }
+    }
+
+    // On the snackbar scope: the change and its undo survive leaving the screen.
+    fun changeAllow(done: String, failed: String, change: suspend () -> Result<suspend () -> Result<Unit>>) {
+        openKey = null
+        snackbars.launch {
+            change().fold(
+                onSuccess = { undo ->
+                    snackbars.show(done, "Annuler") {
+                        if (undo().isFailure) snackbars.show("Échec de l’annulation : vérifiez dans Règles")
+                    }
+                },
+                onFailure = {
+                    // 409: the instance keeps expired rules, which the phone no longer sees.
+                    val twin = (it as? ApiException)?.status == 409
+                    snackbars.show(if (twin) "L’instance a déjà une ancienne règle pour ce numéro" else failed)
+                },
+            )
+        }
+    }
+
     ModalBottomSheet(onDismissRequest = { openKey = null }) {
         EntrySheet(
             entry = open,
             rule = rule,
+            allow = allow,
+            onAllow = { number ->
+                changeAllow("${formatPhone(number)} autorisé", "Échec de l’autorisation") {
+                    app.sync.allowNumber(number)
+                }
+            },
+            onRemoveAllow = { number ->
+                changeAllow("${formatPhone(number)} retiré des numéros autorisés", "Échec du retrait") {
+                    app.sync.removeAllow(number)
+                }
+            },
             onPrefill = { number, effect ->
                 openKey = null
                 onPrefillRule(number, effect)
@@ -184,7 +221,10 @@ fun JournalContent(
 private fun EntrySheet(
     entry: JournalEntry,
     rule: SyncRule?,
-    onPrefill: (number: String, effect: String) -> Unit,
+    allow: AllowState?,
+    onAllow: (String) -> Unit,
+    onRemoveAllow: (String) -> Unit,
+    onPrefill:(number: String, effect: String) -> Unit,
     onBlockForGood: (String) -> Unit,
     signedIn: Boolean,
     onPropose: (String) -> Unit,
@@ -203,8 +243,27 @@ private fun EntrySheet(
             )
         }
         entry.digits?.let { number ->
+            allow?.let {
+                if (it.allowed) {
+                    Text(
+                        if (it.prefix == null) {
+                            "Ce numéro est autorisé : il sonnera."
+                        } else {
+                            "Autorisé par le début de numéro ${formatPhone(it.prefix)}… : il sonnera."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+                if (it.offersAllow(entry.blocked)) {
+                    Action("Autoriser ce numéro", NmccIcons.CheckCircle, support = "En permanence.") { onAllow(number) }
+                }
+                if (it.exact) {
+                    Action("Retirer des numéros autorisés", NmccIcons.Block) { onRemoveAllow(number) }
+                }
+            }
             if (entry.blocked) {
-                Action("Autoriser ce numéro", NmccIcons.CheckCircle) { onPrefill(number, "allow") }
                 Action("Bloquer définitivement", NmccIcons.Block) { onBlockForGood(number) }
             } else {
                 Action("Bloquer ce numéro", NmccIcons.Block) { onPrefill(number, "block") }
