@@ -264,7 +264,10 @@ private fun EntrySheet(
                 }
             }
             if (entry.blocked) {
-                Action("Bloquer définitivement", NmccIcons.Block) { onBlockForGood(number) }
+                // An allow wins over a block: offering it would report a block that does nothing.
+                if (allow?.allowed == false) {
+                    Action("Bloquer définitivement", NmccIcons.Block) { onBlockForGood(number) }
+                }
             } else {
                 Action("Bloquer ce numéro", NmccIcons.Block) { onPrefill(number, "block") }
             }
