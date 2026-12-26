@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +17,7 @@ import fr.chatondearu.nmcc.sync.fakeInstance
 import fr.chatondearu.nmcc.ui.components.Snackbars
 import fr.chatondearu.nmcc.ui.screens.LoginScreen
 import fr.chatondearu.nmcc.ui.screens.SettingsScreen
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -98,5 +100,23 @@ class ConsentGateTest {
         click("J’accepte")
         rule.waitForIdle()
         assertEquals(listOf(Manifest.permission.READ_CONTACTS), requested().requestedPermissions.toList())
+    }
+
+    @Test
+    fun storedContactsOnlySurvivesAMissingPermission() {
+        runBlocking { app.prefs.setContactsOnly(true) }
+        rule.setContent {
+            val scope = rememberCoroutineScope()
+            val snackbars = remember { Snackbars(SnackbarHostState(), scope) }
+            SettingsScreen(rule.activity, snackbars, {}, {}, {})
+        }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Autoriser l’accès").fetchSemanticsNodes().size == 1 }
+        rule.onNodeWithText("Contacts uniquement").assertIsSelected()
+
+        click("Autoriser l’accès")
+        click("Refuser")
+        rule.onNodeWithText("Autoriser l’accès").assertExists()
+        assertEquals(true, runBlocking { app.prefs.contactsOnly.first() })
+        runBlocking { app.prefs.setContactsOnly(false) }
     }
 }

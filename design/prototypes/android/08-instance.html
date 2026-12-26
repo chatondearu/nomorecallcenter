@@ -230,13 +230,14 @@
             <div role="radiogroup" aria-label="Mode des contacts">
               <label class="list-item">
                 <input type="radio" name="mode" checked>
-                <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut. Les règles et les listes filtrent les autres numéros. Une règle « Bloquer » que vous créez reste prioritaire.</span></span>
+                <span class="list-item__body"><span class="list-item__headline">Mes contacts sonnent toujours</span><br><span class="list-item__support">Par défaut. Avec l’accès aux contacts, ils passent avant les listes, sauf si une règle « Bloquer » de vous les vise. Sans cet accès, ils sont filtrés comme les autres numéros.</span></span>
               </label>
               <label class="list-item">
                 <input type="radio" name="mode">
                 <span class="list-item__body"><span class="list-item__headline">Contacts uniquement</span><br><span class="list-item__support">Seuls vos contacts et les numéros autorisés sonnent. Demande l’accès aux contacts.</span></span>
               </label>
             </div>
+            <p class="text-body-md muted" style="padding: var(--space-sm) var(--space-md)">Votre carnet n’est jamais envoyé. Avec une instance et l’accès accordé, les numéros des contacts qui appellent lui sont envoyés.</p>
           </div>
           <div class="section">
             <h3 class="section__title">Filtrage</h3>
