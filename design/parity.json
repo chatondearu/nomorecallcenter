@@ -82,6 +82,12 @@
   },
   {
     "surface": "android",
+    "screen": "rules-allowed",
+    "prototype": "android/04-rules.html",
+    "selector": "figure.state >> nth=1"
+  },
+  {
+    "surface": "android",
     "screen": "rule-form",
     "prototype": "android/05-rule-form.html",
     "selector": "figure.state >> nth=0"

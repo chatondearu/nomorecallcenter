@@ -6,6 +6,7 @@ import fr.chatondearu.nmcc.matcher.expandCountryPrefixPatterns
 import fr.chatondearu.nmcc.matcher.normalizeNumber
 import fr.chatondearu.nmcc.network.SyncListEntry
 import fr.chatondearu.nmcc.network.SyncRule
+import fr.chatondearu.nmcc.store.MatchSource
 import fr.chatondearu.nmcc.ui.components.formatExpiry
 import fr.chatondearu.nmcc.ui.components.formatPhone
 import java.time.Instant
@@ -33,6 +34,23 @@ data class RuleRowModel(val rules: List<SyncRule>, val expiresAt: String?, val e
 }
 
 fun effectWord(effect: RuleEffect): String = if (effect == RuleEffect.ALLOW) "Autoriser" else "Bloquer"
+
+/** The tabs of the rules screen: a personal rule sits in the tab of its effect. */
+enum class RulesTab { BLOCKED, ALLOWED, SHARED }
+
+fun rulesTab(effect: RuleEffect): RulesTab = if (effect == RuleEffect.ALLOW) RulesTab.ALLOWED else RulesTab.BLOCKED
+
+/** Where "see the rule" leads for a decision taken on a call or on a tested number. */
+fun rulesTab(source: MatchSource?, blocked: Boolean): RulesTab =
+    if (source == MatchSource.LIST_ARCEP || source == MatchSource.LIST_SHARED) {
+        RulesTab.SHARED
+    } else {
+        rulesTab(if (blocked) RuleEffect.BLOCK else RuleEffect.ALLOW)
+    }
+
+/** The rule form behind the button of a tab: its defaults follow the tab. */
+fun newRuleRoute(tab: RulesTab): String =
+    if (tab == RulesTab.ALLOWED) "rule-form?effect=allow&match=exact&ttl=permanent" else "rule-form"
 
 /** A prefix ends with an ellipsis, an exact number is printed in full. */
 fun formatPattern(pattern: String, matchType: MatchType): String =

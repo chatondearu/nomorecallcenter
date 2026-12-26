@@ -15,13 +15,15 @@
     Règles (route `rules`). foam/design-audit/REPORT.md, part 4, step 1.
     AND-03  Every personal rule is listed, sorted by expiry; the tab count equals the list.
             Duration is a property of each row, not a filter.
-    AND-07  Primary tabs switch the two lists. No chip on this screen any more.
+    AND-07  Primary tabs switch the lists. No chip on this screen any more.
+            PRD-172: personal rules are split by effect, "Bloqués" and "Autorisés"; the FAB
+            follows the tab, "Autoriser un numéro" opens an exact and permanent allow.
     AND-10  A row states its lifecycle in words ("expire dans 3 jours"); its menu offers
             Prolonger and Rendre permanente (API: rules/[id]/renew, make-permanent).
     AND-11  The whole row is the switch: <label class="list-item"> around the control.
     AND-20  Delete lives in the row menu, far from the switch, with an undo snackbar
             instead of a confirmation dialog.
-    Also: AND-08 list first, "Ajouter une règle" as an extended FAB (form: 05-rule-form);
+    Also: AND-08 list first, the add action as an extended FAB (form: 05-rule-form);
     X-03 "Liste partagée" / "Liste ARCEP"; X-04 no ids, no ISO dates; decision 3: "Proposer
     à la liste partagée" in the row menu of a block rule only.
     A prefix prints with a trailing ellipsis (+33 1 99…), an exact number in full.
@@ -49,13 +51,14 @@
   </header>
 
   <section class="states">
-    <!-- ====================================================== Personnelles -->
+    <!-- =========================================================== Bloqués -->
     <figure class="state">
-      <figcaption class="state__label">Personnelles</figcaption>
+      <figcaption class="state__label">Bloqués</figcaption>
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
         <div class="tabs" role="tablist" aria-label="Listes de règles">
-          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Bloqués (3)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Autorisés (2)</button>
           <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
         </div>
         <div class="device__content">
@@ -77,6 +80,38 @@
             </li>
             <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
               <label class="list-item">
+                <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
+                <input type="checkbox" role="switch" class="switch">
+              </label>
+              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            </li>
+          </ul>
+        </div>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Bloquer un numéro</a>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ========================================================= Autorisés -->
+    <figure class="state">
+      <figcaption class="state__label">Autorisés</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="false">Bloqués (3)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Autorisés (2)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content">
+          <p class="muted" style="padding: var(--space-md) var(--space-md) 0">Ces numéros sonnent toujours, même s’ils sont dans une tranche bloquée.</p>
+          <ul class="list list--divided">
+            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
+              <label class="list-item">
                 <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
                 <input type="checkbox" role="switch" class="switch" checked>
               </label>
@@ -89,16 +124,9 @@
               </label>
               <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
             </li>
-            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
-              <label class="list-item">
-                <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
-                <input type="checkbox" role="switch" class="switch">
-              </label>
-              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 2 61 91"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
-            </li>
           </ul>
         </div>
-        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Autoriser un numéro</a>
         <nav class="nav-bar" aria-label="Navigation principale">
           <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
           <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
@@ -114,7 +142,8 @@
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
         <div class="tabs" role="tablist" aria-label="Listes de règles">
-          <button type="button" class="tab" role="tab" aria-selected="false">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Bloqués (3)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Autorisés (2)</button>
           <button type="button" class="tab" role="tab" aria-selected="true">Liste partagée (38)</button>
         </div>
         <div class="device__content">
@@ -168,24 +197,53 @@
       </div>
     </figure>
 
-    <!-- ============================================================= empty -->
+    <!-- ====================================================== Bloqués vide -->
     <figure class="state">
-      <figcaption class="state__label">Vide (aucune règle personnelle)</figcaption>
+      <figcaption class="state__label">Vide (aucune règle de blocage)</figcaption>
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
         <div class="tabs" role="tablist" aria-label="Listes de règles">
-          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (0)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Bloqués (0)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Autorisés (2)</button>
           <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
         </div>
         <div class="device__content" style="justify-content: center">
           <!-- The one action of this empty state is the FAB just below it (AND-21). -->
           <div class="empty-state">
             <svg class="illustration" aria-hidden="true"><use href="#ill-regles"/></svg>
-            <p class="empty-state__title">Aucune règle personnelle</p>
-            <p>Bloquez ou autorisez un numéro, ou tous les numéros qui commencent de la même façon.</p>
+            <p class="empty-state__title">Aucune règle de blocage</p>
+            <p>Bloquez un numéro, ou tous les numéros qui commencent de la même façon.</p>
           </div>
         </div>
-        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Bloquer un numéro</a>
+        <nav class="nav-bar" aria-label="Navigation principale">
+          <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+          <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
+          <a class="nav-bar__item" href="06-stats.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistiques</a>
+          <a class="nav-bar__item" href="07-settings.html"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</a>
+        </nav>
+      </div>
+    </figure>
+
+    <!-- ==================================================== Autorisés vide -->
+    <figure class="state">
+      <figcaption class="state__label">Vide (aucun numéro autorisé)</figcaption>
+      <div class="device android">
+        <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
+        <div class="tabs" role="tablist" aria-label="Listes de règles">
+          <button type="button" class="tab" role="tab" aria-selected="false">Bloqués (3)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Autorisés (0)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
+        </div>
+        <div class="device__content" style="justify-content: center">
+          <!-- The one action of this empty state is the FAB just below it (AND-21). -->
+          <div class="empty-state">
+            <svg class="illustration" aria-hidden="true"><use href="#ill-regles"/></svg>
+            <p class="empty-state__title">Aucun numéro autorisé</p>
+            <p>Ajoutez ici une personne ou un professionnel dont le numéro est dans une tranche bloquée.</p>
+          </div>
+        </div>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Autoriser un numéro</a>
         <nav class="nav-bar" aria-label="Navigation principale">
           <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
           <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
@@ -201,7 +259,8 @@
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
         <div class="tabs" role="tablist" aria-label="Listes de règles">
-          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (5)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Bloqués (3)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Autorisés (2)</button>
           <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
         </div>
         <div class="device__content">
@@ -219,20 +278,6 @@
                 <input type="checkbox" role="switch" class="switch" checked>
               </label>
               <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 1 99" aria-haspopup="menu" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
-            </li>
-            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
-              <label class="list-item">
-                <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
-                <input type="checkbox" role="switch" class="switch" checked>
-              </label>
-              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 3 53 01 00 12"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
-            </li>
-            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
-              <label class="list-item">
-                <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
-                <input type="checkbox" role="switch" class="switch" checked>
-              </label>
-              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
             </li>
             <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
               <label class="list-item">
@@ -256,7 +301,7 @@
           <button type="button" class="menu__item" role="menuitem">Proposer à la liste partagée</button>
           <button type="button" class="menu__item menu__item--danger" role="menuitem">Supprimer</button>
         </div>
-        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <a class="fab" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Bloquer un numéro</a>
         <nav class="nav-bar" aria-label="Navigation principale">
           <a class="nav-bar__item" href="02-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
           <a class="nav-bar__item" href="04-rules.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Règles</a>
@@ -272,7 +317,8 @@
       <div class="device android">
         <header class="app-bar"><h2 class="app-bar__title">Règles</h2></header>
         <div class="tabs" role="tablist" aria-label="Listes de règles">
-          <button type="button" class="tab" role="tab" aria-selected="true">Personnelles (4)</button>
+          <button type="button" class="tab" role="tab" aria-selected="true">Bloqués (2)</button>
+          <button type="button" class="tab" role="tab" aria-selected="false">Autorisés (2)</button>
           <button type="button" class="tab" role="tab" aria-selected="false">Liste partagée (38)</button>
         </div>
         <div class="device__content">
@@ -286,20 +332,6 @@
             </li>
             <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
               <label class="list-item">
-                <span class="list-item__body"><span class="list-item__headline">+33 3 53 01 00 12</span><br><span class="list-item__support">Autoriser · expire dans 26 jours</span></span>
-                <input type="checkbox" role="switch" class="switch" checked>
-              </label>
-              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 3 53 01 00 12"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
-            </li>
-            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
-              <label class="list-item">
-                <span class="list-item__body"><span class="list-item__headline">+33 6 39 98 01 17</span><br><span class="list-item__support">Autoriser · permanente</span></span>
-                <input type="checkbox" role="switch" class="switch" checked>
-              </label>
-              <button type="button" class="icon-btn" aria-label="Actions pour la règle +33 6 39 98 01 17"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
-            </li>
-            <li class="cluster" style="--gap: 0; flex-wrap: nowrap">
-              <label class="list-item">
                 <span class="list-item__body"><span class="list-item__headline">+33 2 61 91…</span><br><span class="list-item__support">Bloquer · permanente · désactivée</span></span>
                 <input type="checkbox" role="switch" class="switch">
               </label>
@@ -308,7 +340,7 @@
           </ul>
         </div>
         <!-- The FAB rises above the snackbar. The snackbar names the object and offers undo (X-06, AND-20). -->
-        <a class="fab" href="05-rule-form.html" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Ajouter une règle</a>
+        <a class="fab" href="05-rule-form.html" style="bottom: 160px"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Bloquer un numéro</a>
         <div class="toast" role="status">
           <span>Règle +33 1 99… supprimée</span>
           <button type="button" class="btn btn--text">Annuler</button>

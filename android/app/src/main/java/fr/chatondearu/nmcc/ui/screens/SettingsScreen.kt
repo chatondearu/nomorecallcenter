@@ -83,7 +83,7 @@ fun SettingsScreen(
     snackbars: Snackbars,
     onOpenLogin: () -> Unit,
     onOpenAbout: () -> Unit,
-    onOpenRules: () -> Unit,
+    onOpenRules: (RulesTab) -> Unit,
 ) {
     val app = NmccApp.instance
     val scope = rememberCoroutineScope()
@@ -186,7 +186,7 @@ fun SettingsScreen(
             TestNumberSheetContent(
                 onOpenRules = {
                     testing = false
-                    onOpenRules()
+                    onOpenRules(it)
                 },
             )
         }
