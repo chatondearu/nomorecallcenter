@@ -16,8 +16,9 @@
     foam/design-audit/REPORT.md, part 4, step 1.
     AND-16  Rows are grouped by day ("Aujourd'hui", "Hier", "lun. 14 déc."), numbers are
             grouped and use tabular figures.
-    AND-04  Tapping a row opens a bottom sheet: allow this number (prefilled rule), block for
-            good, copy, and the rule that matched with a link to it.
+    AND-04  Tapping a row opens a bottom sheet: allow this number (one tap, no form), block for
+            good, copy, and the rule that matched with a link to it. Once allowed, the sheet says
+            so and offers "Retirer des numéros autorisés".
     AND-02  A number test writes nothing: no test row can appear here, and the footer says so.
     Decision 3: "Proposer à la liste partagée" is an entry action, for blocked calls only.
             For an allowed call the first action reads "Bloquer ce numéro" and the proposal is absent.
@@ -152,8 +153,8 @@
               <p class="muted">Bloqué aujourd'hui à 14:02</p>
             </div>
             <ul class="list">
-              <!-- Opens the rule form prefilled: this number, exact, Autoriser (AND-04). -->
-              <li><a class="list-item" href="05-rule-form.html"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="list-item__body">Autoriser ce numéro</span></a></li>
+              <!-- Acts at once: permanent exact allow, undo in the snackbar (PRD-172). -->
+              <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="list-item__body"><span class="list-item__headline">Autoriser ce numéro</span><br><span class="list-item__support">En permanence.</span></span></button></li>
               <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg><span class="list-item__body">Bloquer définitivement</span></button></li>
               <!-- Decision 3: blocked calls only. -->
               <li><button type="button" class="list-item"><svg class="icon" aria-hidden="true"><use href="#i-group"/></svg><span class="list-item__body">Proposer à la liste partagée</span></button></li>
