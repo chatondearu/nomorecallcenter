@@ -80,7 +80,8 @@ const node = 'min-h-16 flex flex-wrap items-center gap-x-md gap-y-sm rounded-2xl
         </h3>
         <p class="max-w-[34rem]">
           Bloquez ou autorisez un numéro, ou un début de numéro, pour la durée de votre choix.
-          Une autorisation l’emporte toujours sur un blocage.
+          Une autorisation l’emporte toujours sur un blocage. Un numéro pris dans une tranche bloquée
+          s’autorise depuis l’historique ou depuis l’onglet «&nbsp;Autorisés&nbsp;» des règles.
         </p>
         <!-- The presets of the app, shown as chips. Not controls. -->
         <ul class="mt-auto flex flex-wrap gap-sm pt-lg" aria-label="Durées proposées">
@@ -92,7 +93,13 @@ const node = 'min-h-16 flex flex-wrap items-center gap-x-md gap-y-sm rounded-2xl
     </div>
 
     <p class="mt-lg max-w-[44rem] text-system-on-surface-variant">
-      Vos contacts sonnent toujours, sauf ceux que vous bloquez vous-même. Deux réglages complètent les listes&nbsp;: n’accepter que vos contacts, et rejeter les numéros masqués.
+      Deux modes au choix. Par défaut, vos contacts sonnent toujours&nbsp;; avec l’accès aux contacts, ceux que vous bloquez vous-même sont rejetés.
+      En mode «&nbsp;Contacts uniquement&nbsp;», qui demande cet accès, seuls vos contacts et les numéros autorisés sonnent.
+      Un réglage à part rejette les numéros masqués.
+    </p>
+    <p class="mt-md max-w-[44rem] text-system-on-surface-variant">
+      APK GitHub uniquement&nbsp;: avec le filtre SMS et l’accès aux contacts, les SMS de vos contacts passent, sauf ceux des numéros que vous bloquez.
+      La version Google Play ne filtre pas les SMS.
     </p>
   </section>
 </template>

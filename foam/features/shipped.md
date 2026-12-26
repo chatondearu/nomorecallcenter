@@ -15,3 +15,5 @@ if you use kanban sync._
 
 Link substantial features to `prd/` and `foam/decisions/` — not every closed
 issue needs an ADR.
+
+- 0.6.0: allow a blocked number and two contacts modes — [[../prd/PRD-172-allow-and-contacts-modes|PRD-172]]

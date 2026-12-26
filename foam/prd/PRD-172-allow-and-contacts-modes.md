@@ -1,6 +1,6 @@
 # PRD-172 — Allow numbers that a list blocks, and two contacts modes
 
-- **Status**: approved (maintainer decisions of 2026-12-26)
+- **Status**: implemented (#173–#177 merged), ships in 0.6.0; device check #178 still open
 - **GitHub**: [#172](https://github.com/chatondearu/nomorecallcenter/issues/172)
 - **Date**: 2026-12-26
 - **Tags**: #product #android #privacy
@@ -19,11 +19,11 @@ contacts access granted a contact in a listed range is blocked.
 
 ## Goals
 
-- [ ] One tap on a journal call adds a **permanent** exact allow, with undo and removal
-- [ ] Allowed numbers have their own tab on the rules screen
-- [ ] Contacts are whitelisted **by default**; "Contacts only" stays as the second mode
-- [ ] A personal block beats a contact
-- [ ] GitHub APK: contacts' SMS pass the SMS filter
+- [x] One tap on a journal call adds a **permanent** exact allow, with undo and removal
+- [x] Allowed numbers have their own tab on the rules screen
+- [x] Contacts are whitelisted **by default**; "Contacts only" stays as the second mode
+- [x] A personal block beats a contact
+- [x] GitHub APK: contacts' SMS pass the SMS filter
 
 ## Non-goals
 

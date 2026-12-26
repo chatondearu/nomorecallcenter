@@ -9,13 +9,13 @@ const screens = [
   {
     screen: 'journal',
     title: 'Historique',
-    body: 'Chaque appel bloqué ou autorisé, avec la raison de la décision.',
+    body: 'Chaque appel bloqué ou autorisé, avec la raison de la décision. Depuis la fiche d’un appel, autorisez le numéro en un geste.',
     alt: 'Écran Historique : les appels bloqués et autorisés, jour par jour, avec la raison de chaque décision.',
   },
   {
     screen: 'rules',
     title: 'Règles',
-    body: 'Bloquez ou autorisez un numéro, pour une heure ou pour de bon.',
+    body: 'Trois onglets : bloqués, autorisés et liste partagée. Une règle vaut pour une heure ou pour de bon.',
     alt: 'Écran Règles : les règles de blocage avec leur durée, les onglets Bloqués, Autorisés et Liste partagée, et le bouton Bloquer un numéro.',
   },
   {
