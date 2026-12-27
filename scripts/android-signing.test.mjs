@@ -72,6 +72,56 @@ test('play-export refuses an output inside the repository', () => withRoot((root
 }))
 
 const has = (command, args) => spawnSync(command, args).status === 0
+
+const VERSION = readFileSync(join(import.meta.dirname, '../android/app/build.gradle.kts'), 'utf8')
+  .match(/versionName = "([^"]+)"/)[1]
+
+test('check-tag accepts only the tag of versionName', () => withRoot((root) => {
+  assert.equal(signing(root, ['check-tag'], { GITHUB_REF: `refs/tags/v${VERSION}` }).status, 0)
+  for (const ref of [`refs/heads/v${VERSION}`, `refs/tags/v${VERSION}-rc1`, '']) {
+    const result = signing(root, ['check-tag'], { GITHUB_REF: ref })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /does not match versionName/)
+  }
+}))
+
+const noJdk = !(has('keytool', ['-help']) && has('jarsigner', ['-help']) && has('jar', ['--version']))
+  && !process.env.NMCC_REQUIRE_SIGNING_TOOLS && 'keytool, jarsigner or jar missing'
+
+test('ci-sign signs with the key of the environment and checks its certificate', { skip: noJdk }, () => withRoot((root) => {
+  const password = 'throwaway-password'
+  const keystore = join(root, 'upload.p12')
+  const keytool = (...args) => spawnSync('keytool', [
+    ...args, '-keystore', keystore, '-alias', 'upload', '-storepass', password,
+  ], { encoding: 'utf8' })
+  assert.equal(keytool('-genkeypair', '-storetype', 'PKCS12', '-keyalg', 'RSA', '-keysize', '2048', '-dname', 'CN=test').status, 0)
+  const digest = keytool('-J-Duser.language=en', '-list', '-v').stdout
+    .match(/SHA256: ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})/)[1].replaceAll(':', '').toLowerCase()
+
+  writeFileSync(join(root, 'entry'), 'x')
+  const input = join(root, 'unsigned.aab')
+  assert.equal(spawnSync('jar', ['--create', '--file', input, '-C', root, 'entry']).status, 0)
+  const output = join(root, 'signed.aab')
+  const env = {
+    GITHUB_REF: `refs/tags/v${VERSION}`,
+    NMCC_EXPECTED_CERT_SHA256: digest,
+    ANDROID_UPLOAD_KEYSTORE_BASE64: readFileSync(keystore).toString('base64'),
+    ANDROID_UPLOAD_STORE_PASSWORD: password,
+    ANDROID_UPLOAD_KEY_ALIAS: 'upload',
+    ANDROID_UPLOAD_KEY_PASSWORD: password,
+  }
+
+  const signed = signing(root, ['ci-sign', input, output], env)
+  assert.equal(signed.status, 0, signed.stdout + signed.stderr)
+  assert.ok(existsSync(output))
+  assert.ok(!`${signed.stdout}${signed.stderr}`.includes(password))
+
+  const wrong = signing(root, ['ci-sign', input, output], { ...env, NMCC_EXPECTED_CERT_SHA256: '0'.repeat(64) })
+  assert.equal(wrong.status, 1)
+  assert.match(wrong.stderr, /expected 0{64}/)
+  assert.ok(!existsSync(output))
+}))
+
 const ready = has('sops', ['--version']) && has('age-keygen', ['--version'])
   && has('keytool', ['-help']) && Boolean(process.env.ANDROID_HOME)
 const skip = !ready && !process.env.NMCC_REQUIRE_SIGNING_TOOLS && 'sops, age, keytool or ANDROID_HOME missing'

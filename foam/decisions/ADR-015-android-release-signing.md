@@ -57,6 +57,16 @@ decision 4). It was the intended id, and the Play Console app already uses it. T
 journal, settings): Android treats the new id as another app. Until they uninstall it, both
 apps are installed side by side.
 
+## Amendment (2026-12-27): CI signs the Play AAB
+
+`.github/workflows/play-bundle.yml` builds the AAB of a `v*` tag and signs it with the
+**upload key** only, held as secrets of the environment `play-release` (maintainer approval,
+`v*` tags only). Gradle builds unsigned in a job without secrets; the approved job signs with
+`jarsigner` and runs no build code. CI gets **no age key** (this replaces "a CI key is added
+when CI signs" in decision 2) and never the app signing key: the GitHub APK stays built
+locally. `pnpm android:bundle` still works. Limits of the approval:
+[`doc/android-release.md`](../../doc/android-release.md#from-ci).
+
 ## Alternatives considered
 
 | Alternative | Why rejected |
