@@ -173,8 +173,43 @@ through a branch and a PR as usual.
 ## Google Play bundle
 
 The AAB is signed with a separate **upload key** (ADR-015 amendment), kept in the same sops
-file, created once ([first Play release](#first-play-release-once-in-this-order)). From the
-release commit:
+file, created once ([first Play release](#first-play-release-once-in-this-order)). The current
+upload key is **active on Play from 2026-12-29 05:22**: Play refuses bundles signed with it
+before.
+
+### From CI
+
+Pushing a `v*` tag starts `.github/workflows/play-bundle.yml`:
+
+1. `build` checks that the tag is `v<versionName>` and builds the AAB **unsigned**, without any
+   secret.
+2. `sign` waits for the **maintainer's approval**: open the run in the Actions tab, "Review
+   deployments", tick `play-release`, approve. It signs with `jarsigner` and fails unless the
+   certificate SHA-256 is
+   `3f7b07c4561ac0736486f444864aa60a6ad5bbcddc31962fdd54f4686dae0505`.
+3. `release` attaches the AAB to the GitHub release of the tag, draft included, if there is one.
+
+Download `nmcc-X.Y.Z-play.aab` from the release, or the `play-aab` artifact of the run (a zip),
+and upload it in the Play Console. If the release is created after the run, attach the file by
+hand. The APK is never built or signed by CI ([Release](#release)).
+
+The upload key is in the `play-release` environment as `ANDROID_UPLOAD_KEYSTORE_BASE64`,
+`ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and `ANDROID_UPLOAD_KEY_PASSWORD`.
+No age key and no app signing key are in CI. After an upload key reset, update these four
+secrets and the SHA-256 in the workflow.
+
+**Limits of the approval**:
+
+- It approves **everything at the tagged commit**, the workflow file and the signing script
+  included, and that commit does not have to be on the default branch. Before approving, check
+  that the run's commit is the reviewed release commit.
+- It does not inspect the bundle: a compromised build dependency would be signed like any other.
+- Whoever can change the environment or the tag ruleset (repository admins) can bypass it.
+- Play publication stays a separate, manual step.
+
+### Locally
+
+From the release commit:
 
 ```bash
 nix develop -c pnpm android:bundle
@@ -192,7 +227,8 @@ provides the certificate of a new key; see
 
 1. Remove the four `upload_*` entries with `nix develop -c sops secrets/android-signing.sops.yaml`.
 2. `nix develop -c pnpm android:signing:upload-key`, `nix develop -c pnpm android:bundle`,
-   commit the secrets file.
+   commit the secrets file. For CI, update the four secrets of the `play-release` environment
+   and the expected SHA-256 in `.github/workflows/play-bundle.yml`.
 3. Export the new certificate from the signed bundle and send it with the request:
 
    ```bash

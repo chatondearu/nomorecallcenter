@@ -1,0 +1,112 @@
+# Signed Play AAB of a version tag (ADR-015, doc/android-release.md). Three jobs, so that the
+# upload key never meets Gradle: an unsigned build, a signature the maintainer approves
+# (environment `play-release`), then the GitHub release. No cache: a tag run takes nothing
+# from another run. Publishing to Play stays manual.
+name: play-bundle
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: play-bundle-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Fails before anyone is asked to approve.
+      - run: node scripts/android-signing.mjs check-tag
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+
+      - name: Unsigned bundle
+        run: ./android/gradlew -p android --no-daemon :app:bundlePlayRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-aab
+          path: android/app/build/outputs/bundle/playRelease/app-play-release.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: play-release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-aab
+          path: unsigned
+
+      # The only step that sees the secrets. The keystore is removed by the script.
+      - name: Sign with the upload key
+        run: >-
+          node scripts/android-signing.mjs ci-sign
+          unsigned/app-play-release.aab "nmcc-${GITHUB_REF_NAME#v}-play.aab"
+        env:
+          NMCC_EXPECTED_CERT_SHA256: 3f7b07c4561ac0736486f444864aa60a6ad5bbcddc31962fdd54f4686dae0505
+          ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          ANDROID_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-aab
+          path: nmcc-*-play.aab
+          if-no-files-found: error
+
+  release:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: play-aab
+
+      - name: Attach to the GitHub release of the tag, if there is one (draft included)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if error=$(gh release view "$GITHUB_REF_NAME" 2>&1 >/dev/null); then
+            gh release upload "$GITHUB_REF_NAME" nmcc-*-play.aab --clobber
+          elif [[ $error == *"release not found"* ]]; then
+            echo "No release for $GITHUB_REF_NAME: the AAB is in the run artifacts only."
+          else
+            echo "$error" >&2
+            exit 1
+          fi

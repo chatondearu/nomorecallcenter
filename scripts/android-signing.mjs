@@ -1,6 +1,7 @@
 // Android release signing (ADR-015): `setup <backup-age-public-key>` once, then `release`
 // (GitHub APK, app signing key). For Google Play, `upload-key` and `play-export` once, then
 // `bundle` (AAB). `rekey` moves the secrets to post-quantum age keys.
+// CI (Play AAB only, no sops): `check-tag`, then `ci-sign`.
 // No secret is ever printed or passed in argv; plaintext only lives in a private temp dir.
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -307,12 +308,72 @@ function release() {
 
 function bundle() {
   const aab = build({ task: ':app:bundlePlayRelease', output: 'bundle/playRelease/app-play-release.aab', key: UPLOAD_KEY })
-  // apksigner does not read bundles; keytool reads the JAR signature. English for the label.
-  const report = run('keytool', ['-J-Duser.language=en', '-printcert', '-jarfile', aab])
-  const digest = report.match(/SHA256: ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})/)?.[1]
+  const [digest] = certificates(aab)
   if (!digest) throw new Error(`${aab} is not signed`)
   console.log(`Signed AAB: ${aab}`)
-  console.log(`Upload certificate SHA-256: ${digest.replaceAll(':', '').toLowerCase()}`)
+  console.log(`Upload certificate SHA-256: ${digest}`)
+}
+
+/** SHA-256 of the certificates that signed a bundle. */
+function certificates(aab) {
+  // apksigner does not read bundles; keytool reads the JAR signature. English for the label.
+  const report = run('keytool', ['-J-Duser.language=en', '-printcert', '-jarfile', aab])
+  return [...report.matchAll(/SHA256: ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})/g)]
+    .map(match => match[1].replaceAll(':', '').toLowerCase())
+}
+
+/** CI: the pushed tag must be `v<versionName>`. */
+function checkTag() {
+  const gradle = readFileSync(join(REPO, 'android/app/build.gradle.kts'), 'utf8')
+  const version = gradle.match(/^\s*versionName = "([^"]+)"/m)?.[1]
+  if (!version) throw new Error('no versionName in android/app/build.gradle.kts')
+  if (process.env.GITHUB_REF !== `refs/tags/v${version}`) {
+    throw new Error(`${process.env.GITHUB_REF || 'no ref'} does not match versionName ${version} (expected the tag v${version})`)
+  }
+}
+
+/**
+ * CI (play-workflow.yml): signs an unsigned AAB with the upload key of the environment, so that
+ * Gradle never sees it. No sops, no age key.
+ */
+function ciSign(...args) {
+  if (args.length !== 2) throw new Error('usage: android-signing.mjs ci-sign <unsigned.aab> <signed.aab>')
+  const [input, output] = args.map(path => resolve(path))
+  checkTag()
+  const env = (name) => {
+    if (!process.env[name]) throw new Error(`${name} is not set`)
+    return process.env[name]
+  }
+  const expected = env('NMCC_EXPECTED_CERT_SHA256')
+  const keystoreBase64 = env('ANDROID_UPLOAD_KEYSTORE_BASE64')
+  const alias = env('ANDROID_UPLOAD_KEY_ALIAS')
+  env('ANDROID_UPLOAD_STORE_PASSWORD')
+  env('ANDROID_UPLOAD_KEY_PASSWORD')
+  if (!existsSync(input)) throw new Error(`no file at ${input}`)
+
+  withPrivateDir((dir) => {
+    const keystore = join(dir, 'upload.p12')
+    writeFileSync(keystore, Buffer.from(keystoreBase64, 'base64'), { mode: 0o600 })
+    try {
+      run('jarsigner', [
+        '-keystore', keystore, '-storepass:env', 'ANDROID_UPLOAD_STORE_PASSWORD',
+        '-keypass:env', 'ANDROID_UPLOAD_KEY_PASSWORD',
+        '-sigalg', 'SHA256withRSA', '-digestalg', 'SHA-256',
+        '-signedjar', output, input, alias,
+      ])
+      const found = certificates(output)
+      if (!found.length || found.some(digest => digest !== expected)) {
+        throw new Error(`signing certificate SHA-256 is ${found.join(', ') || 'missing'}, expected ${expected}`)
+      }
+    }
+    catch (error) {
+      rmSync(output, { force: true })
+      throw error
+    }
+  })
+
+  console.log(`Signed AAB: ${output}`)
+  console.log(`Upload certificate SHA-256: ${expected}`)
 }
 
 const [command, ...args] = process.argv.slice(2)
@@ -323,7 +384,9 @@ try {
   else if (command === 'release') release()
   else if (command === 'upload-key') uploadKey()
   else if (command === 'bundle') bundle()
-  else throw new Error('usage: android-signing.mjs setup <backup-age-public-key> | rekey <backup-age1pq1-key> | release | upload-key | bundle | play-export <pem> <pepk.jar> <out.zip>')
+  else if (command === 'check-tag') checkTag()
+  else if (command === 'ci-sign') ciSign(...args)
+  else throw new Error('usage: android-signing.mjs setup <backup-age-public-key> | rekey <backup-age1pq1-key> | release | upload-key | bundle | play-export <pem> <pepk.jar> <out.zip> | check-tag | ci-sign <unsigned.aab> <signed.aab>')
 }
 catch (error) {
   console.error(`[android:signing] ${error.message}`)
