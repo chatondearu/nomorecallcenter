@@ -44,7 +44,7 @@ jobs:
           name: unsigned-aab
           path: android/app/build/outputs/bundle/playRelease/app-play-release.aab
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
 
   sign:
     needs: build
