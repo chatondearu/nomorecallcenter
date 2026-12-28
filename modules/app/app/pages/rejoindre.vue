@@ -1,8 +1,6 @@
 <script setup lang="ts">
+import { latestReleaseUrl, repoUrl } from '../utils/links'
 import { signupFailure } from '../utils/signup-errors'
-
-const releasesUrl = 'https://github.com/chatondearu/nomorecallcenter/releases'
-const repoUrl = 'https://github.com/chatondearu/nomorecallcenter'
 
 useHead({
   title: 'Rejoindre une instance · nomorecallcenter',
@@ -206,7 +204,7 @@ const link = 'text-system-primary underline underline-offset-2'
               <p class="text-system-on-surface-variant">
                 Pour Android 10 ou plus récent. Android vous demandera d’autoriser l’installation.
               </p>
-              <Button :href="releasesUrl">
+              <Button :href="latestReleaseUrl">
                 Télécharger depuis GitHub
               </Button>
             </div>

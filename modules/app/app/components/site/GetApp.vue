@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { releasesUrl, repoUrl } from '../../utils/links'
+import { latestReleaseUrl, repoUrl } from '../../utils/links'
 
 const instanceUrl = useInstanceUrl()
 const badge = 'h-8 w-8 flex flex-none items-center justify-center rounded-full bg-system-secondary-container text-label-lg text-system-on-secondary-container'
@@ -14,14 +14,17 @@ const outlined = '!border-system-on-primary-container !text-system-on-primary-co
           Un téléphone silencieux, un contrôle limpide.
         </h2>
         <p class="site-lead">
-          Pour Android 10 ou plus récent. L’application est distribuée hors de Google Play&nbsp;:
+          Pour Android 10 ou plus récent. En attendant Google Play, l’application s’installe avec son APK&nbsp;:
           Android vous demandera d’autoriser l’installation.
         </p>
-        <Button :href="`${releasesUrl}/latest`" class="site-btn-lg">
+        <Button :href="latestReleaseUrl" class="site-btn-lg">
           Télécharger l’APK
         </Button>
         <p class="text-body-md">
           Le lien mène à la dernière version stable, publiée sur GitHub.
+        </p>
+        <p class="rounded-full border border-solid border-system-on-primary-container px-md py-xs text-label-lg">
+          Bientôt sur Google Play
         </p>
         <div class="flex flex-wrap items-center gap-3">
           <Button variant="outlined" :href="repoUrl" :class="outlined">
